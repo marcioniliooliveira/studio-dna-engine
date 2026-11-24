@@ -129,14 +129,14 @@ class Collection {
     const tempPath = `${targetPath}.${crypto.randomBytes(6).toString('hex')}.tmp`;
     await fsp.writeFile(tempPath, content, 'utf-8');
 
-    const maxRetries = 5;
+    const maxRetries = 25;
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         await fsp.rename(tempPath, targetPath);
         return;
       } catch (err) {
-        if ((err.code === 'EPERM' || err.code === 'EBUSY') && attempt < maxRetries) {
-          await new Promise(resolve => setTimeout(resolve, attempt * 15));
+        if ((err.code === 'EPERM' || err.code === 'EBUSY' || err.code === 'EEXIST') && attempt < maxRetries) {
+          await new Promise(resolve => setTimeout(resolve, attempt * 20 + Math.floor(Math.random() * 15)));
           continue;
         }
         try {
