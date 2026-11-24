@@ -115,3 +115,7 @@ desktop.ini
 *.ntvs*
 *.njsproj
 *.sln
+
+# ── Archived Scratch & Ephemeral V4 Runs ─────────────────────────────────────
+_archive/
+runs/

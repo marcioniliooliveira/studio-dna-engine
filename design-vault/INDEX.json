@@ -3,9 +3,21 @@
   "version": "2.0.0",
   "updatedAt": "2026-08-28T15:45:00Z",
   "vaultTiers": {
-    "evidence": "Imutável: scrapes brutos, assets e manifests originais em copias/",
-    "patterns": "Curado: fórmulas matemáticas de motion, componentes 3D, combinações tipográficas e shaders",
-    "production_templates": "Certificado: esqueletos parametrizados com slots, tokens, golden tests e card técnico"
+    "evidence": "Imutável: capturas imutáveis raw-first + dna-ir-v3.json + hashes SHA-256 em design-vault/evidence/",
+    "patterns": "Curado: cápsulas + gl/summary.md + SKILL.md (<60 linhas) em design-vault/patterns/",
+    "templates": "Certificado: esqueletos parametrizados com status experimental | candidate | verified em design-vault/templates/"
+  },
+  "canonicalStructure": {
+    "evidenceDir": "design-vault/evidence",
+    "patternsDir": "design-vault/patterns",
+    "templatesDir": "design-vault/templates",
+    "legacyMapping": {
+      "elyse-residence-dev-webflow-io": "design-vault/elyse-residence-dev-webflow-io",
+      "khanhnguyen-design": "design-vault/khanhnguyen-design",
+      "op-xy-76-aura-build": "design-vault/op-xy-76-aura-build",
+      "bymonolog-com": "design-vault/bymonolog-com",
+      "jumpflex-com": "design-vault/jumpflex-com"
+    }
   },
   "promotionWorkflow": [
     "experimental",

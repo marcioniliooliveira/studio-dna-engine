@@ -42,3 +42,8 @@ temp-*/
 *.log
 *.bak
 *.tmp
+
+# Archived generic agents/skills
+_archive/
+_archive/**
+
