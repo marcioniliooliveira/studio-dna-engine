@@ -1,0 +1,88 @@
+{
+  "version": "3.0.0",
+  "description": "Studio DNA v4 Anti-Slop Governance — Universal Hard Blocks + Contextual Art Direction Guardrails",
+  "universalHardBlocks": {
+    "links": {
+      "id": "HARD-LINK-001",
+      "description": "Bloqueia links quebrados, sanitizados incorretamente (ex.: about:invalid#zCSafez) ou vazios",
+      "bannedHrefPatterns": [
+        "^about:invalid",
+        "^javascript:",
+        "^#$",
+        "^\\s*$"
+      ]
+    },
+    "mediaDiversity": {
+      "id": "HARD-MEDIA-001",
+      "description": "Impede reuso excessivo da mesma fotografia/mídia na página e exige alt descritivo",
+      "maxIdenticalAssetReusesPerPage": 2,
+      "requireAltOnContentImages": true
+    },
+    "structuralHygiene": {
+      "id": "HARD-STRUCT-001",
+      "description": "Impede cards aninhados em excesso, shadow soup, !important e vazamento fora de @scope/@layer",
+      "maxCardNestingDepth": 1,
+      "maxBoxShadowSpreadPx": 12,
+      "maxBoxShadowAlpha": 0.16,
+      "forbidImportantInCapsules": true,
+      "requireDonutScopeEnvelope": true
+    },
+    "copyIntegrity": {
+      "id": "HARD-COPY-001",
+      "description": "Bloqueia clichês genéricos de IA, placeholders e lorem ipsum",
+      "minConcreteFactsToAdjectivesRatio": 3.0,
+      "forbiddenTerms": [
+        "potencialize seus resultados",
+        "solução definitiva",
+        "experiência inovadora",
+        "impulsione seu negócio",
+        "next-gen platform",
+        "transforme sua jornada",
+        "tecnologia de ponta",
+        "resultados comprovados",
+        "sua empresa aqui",
+        "lorem ipsum",
+        "sample text",
+        "soluções completas",
+        "all-in-one solution",
+        "seamless integration",
+        "game-changer",
+        "leverage the power of ai"
+      ]
+    },
+    "psychophysicalContrast": {
+      "id": "HARD-APCA-001",
+      "algorithm": "APCA-0.0.98G-4g",
+      "minBodyLc": 75,
+      "minSecondaryLc": 60,
+      "minDisplayLc": 45
+    }
+  },
+  "contextualGuardrails": {
+    "description": "Ativados dinamicamente a partir do Art Direction IR e dos tokens Paint/Job do cliente; nunca sobrescrevem identidade oficial da marca.",
+    "banGenericAiPurpleGlow": {
+      "id": "CTX-COLOR-001",
+      "enabledUnlessBrandPrimaryHueInRange": [280, 315],
+      "bannedHexCodes": ["#7c3aed", "#6366f1", "#8b5cf6", "#a855f7", "#4f46e5"],
+      "maxBlurRadiusPx": 64
+    },
+    "asymmetryEnforcement": {
+      "id": "CTX-GRID-001",
+      "enabledWhenGridAsymmetryIndexAbove": 0.35,
+      "banSymmetricThreeCardIconRow": true
+    },
+    "typographyTension": {
+      "id": "CTX-TYPO-001",
+      "negativeTrackingAbovePx": 40,
+      "trackingRangeEm": [-0.05, -0.02],
+      "displayLineHeightRange": [0.9, 1.08],
+      "readingMeasureChRange": [48, 72]
+    },
+    "motionPhysics": {
+      "id": "CTX-MOT-001",
+      "bannedDefaultEasings": ["ease", "ease-in", "ease-out"],
+      "allowLinearOnlyFor": ["scroll-scrub", "clock-shader", "marquee"],
+      "requireLenisOnlyWhenScrollRegime": "inertia-smooth"
+    }
+  }
+}
