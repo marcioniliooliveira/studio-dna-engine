@@ -15,6 +15,7 @@ const fs = require('fs');
 const http = require('http');
 const { AntiSlopGate } = require('./anti-slop-gate');
 const { runImpeccableGate, ZERO_TOLERANCE_RULES } = require('./impeccable-gate');
+const { runFailFastQualityFunnel } = require('./fail-fast-qa-orchestrator');
 const { auditLayoutCollisions } = require('../constraints/geometry');
 
 const MIME_TYPES = {
@@ -549,9 +550,17 @@ class UnifiedQualityGate {
       if (server && server.listening) server.close();
     }
   }
+
+  /**
+   * Ponto de entrada V4 Fail-Fast (N0 -> N1 -> N2).
+   */
+  static async runV4FailFast(options) {
+    return runFailFastQualityFunnel(options);
+  }
 }
 
 module.exports = {
   UnifiedQualityGate,
-  runImpeccableGate
+  runImpeccableGate,
+  runV4FailFast: UnifiedQualityGate.runV4FailFast
 };

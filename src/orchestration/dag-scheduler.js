@@ -2,6 +2,7 @@
 
 const { TaskResultWire } = require('./contracts');
 const { isDeepStrictEqual } = require('node:util');
+const { executeParallelVariants } = require('./parallel-variant-runner');
 
 function schedulerError(code, message) {
   const error = new Error(message);
@@ -473,5 +474,6 @@ module.exports = {
   scheduleBlueprint,
   pathsIntersect,
   tasksConflict,
-  getTaskWriteLocks
+  getTaskWriteLocks,
+  executeParallelVariants
 };
