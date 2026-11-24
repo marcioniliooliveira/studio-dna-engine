@@ -1,0 +1,3907 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" data-scope="page">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Framer Workspace Base — Fresco Architecture</title>
+  <style>
+    :root {
+      /* ── Chrome Store Geometry (--framerInternalUI-*) ───────────────────── */
+      --framerInternalUI-tabContentWidth: 264px;
+      --framerInternalUI-propertyPanelWidth: 288px;
+      --framerInternalUI-automationRunPanelWidth: 288px;
+      --framerInternalUI-rightPanelWidth: 288px;
+      --framerInternalUI-chromeToolbarHeight: 50px;
+      --framerInternalUI-subHeaderHeight: 48px;
+      --framerInternalUI-floatingToolbarHeight: 50px;
+      --framerInternalUI-floatingToolbarBottom: 40px;
+      --framerInternalUI-floatingToolbarRadius: 18px;
+      --framerInternalUI-statusBarHeight: 30px;
+      --framerInternalUI-rulerSize: 20px;
+      --framerInternalUI-chromeMarginTop: 50px;
+      --framerInternalUI-chromeMarginLeft: 264px;
+      --framerInternalUI-chromeMarginRight: 288px;
+      --framerInternalUI-chromeMarginBottom: 30px;
+      --framerInternalUI-responsiveLeftPanel: 264px;
+      --framerInternalUI-responsiveLeftOffset: 0px;
+
+      /* ── Fresco Typography & Density ──────────────────────────────────── */
+      --fresco-font-sans: "Inter Variable UI", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --fresco-font-mono: "Input Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+      --fresco-text-micro: 9px;
+      --fresco-text-caption: 10px;
+      --fresco-text-base: 12px;
+      --fresco-text-base-large: 13px;
+      --fresco-text-heading: 16px;
+      --fresco-text-display: 20px;
+
+      --fresco-weight-base: 450;
+      --fresco-weight-heading: 550;
+      --fresco-lh-base: 1.4;
+      --fresco-lh-compact: 1.2;
+
+      --fresco-row-height: 30px;
+      --fresco-input-height: 30px;
+      --fresco-button-height: 30px;
+      --fresco-input-radius: 8px;
+      --fresco-radius-sm: 5px;
+      --fresco-radius-lg: 10px;
+      --fresco-popover-width: 260px;
+      --fresco-popover-radius: 18px;
+
+      /* ── Fresco Surfaces (Dark Default) ───────────────────────────────── */
+      --fresco-panel-bg: #111111;
+      --fresco-panel-elevated: #171717;
+      --fresco-canvas-bg: #0a0a0a;
+      --fresco-canvas-dot: rgba(255, 255, 255, 0.06);
+      --fresco-item-active: #1f1f1f;
+      --fresco-divider: #212121;
+      --fresco-divider-strong: #2c2c2e;
+      --fresco-control-bg: rgba(255, 255, 255, 0.06);
+      --fresco-control-bg-hover: rgba(255, 255, 255, 0.09);
+      --fresco-control-border: rgba(255, 255, 255, 0.08);
+      --fresco-text-primary: #f5f5f7;
+      --fresco-text-secondary: #a1a1a6;
+      --fresco-text-muted: #6e6e73;
+      --fresco-floating-bg: rgba(20, 20, 22, 0.92);
+      --fresco-shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+      /* ── Scope Semantic Accent (Default: Page Blue) ───────────────────── */
+      --fresco-tint: #0099ff;
+      --fresco-tint-dark: #0088ff;
+      --fresco-tint-dimmed: rgba(0, 153, 255, 0.14);
+      --fresco-selection-border: rgba(0, 153, 255, 0.72);
+      --fresco-agent-accent: #10b981;
+      --fresco-warning: #f59e0b;
+      --fresco-danger: #ef4444;
+    }
+
+    html[data-theme="light"] {
+      --fresco-panel-bg: #ffffff;
+      --fresco-panel-elevated: #fafafa;
+      --fresco-canvas-bg: #f0f0f3;
+      --fresco-canvas-dot: rgba(0, 0, 0, 0.08);
+      --fresco-item-active: #ebebef;
+      --fresco-divider: #e5e5ea;
+      --fresco-divider-strong: #d1d1d6;
+      --fresco-control-bg: rgba(0, 0, 0, 0.05);
+      --fresco-control-bg-hover: rgba(0, 0, 0, 0.08);
+      --fresco-control-border: rgba(0, 0, 0, 0.08);
+      --fresco-text-primary: #222222;
+      --fresco-text-secondary: #555555;
+      --fresco-text-muted: #86868b;
+      --fresco-floating-bg: rgba(255, 255, 255, 0.94);
+      --fresco-shadow-popover: 0 14px 34px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    html[data-scope="component"] {
+      --fresco-tint: #8855ff;
+      --fresco-tint-dark: #7733ff;
+      --fresco-tint-dimmed: rgba(136, 85, 255, 0.15);
+      --fresco-selection-border: rgba(136, 85, 255, 0.75);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    input, textarea, select, [contenteditable="true"] {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--fresco-canvas-bg);
+      color: var(--fresco-text-primary);
+      font-family: var(--fresco-font-sans);
+      font-size: var(--fresco-text-base);
+      font-weight: var(--fresco-weight-base);
+      line-height: var(--fresco-lh-base);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── App Shell Grid ────────────────────────────────────────────────── */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── 1. Top Toolbar (50px) & Isolation Sub-header (48px) ───────────── */
+    #top-toolbar {
+      height: var(--framerInternalUI-chromeToolbarHeight);
+      background: var(--fresco-panel-bg);
+      border-bottom: 1px solid var(--fresco-divider);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 12px;
+      gap: 12px;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .toolbar-left, .toolbar-center, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .toolbar-center {
+      justify-content: center;
+    }
+
+    .toolbar-right {
+      justify-content: flex-end;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--fresco-input-radius);
+      background: var(--fresco-control-bg);
+      border: 1px solid transparent;
+      color: var(--fresco-text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+
+    .brand-mark:hover {
+      background: var(--fresco-control-bg-hover);
+    }
+
+    .breadcrumb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--fresco-input-radius);
+      background: transparent;
+      color: var(--fresco-text-primary);
+      font-size: var(--fresco-text-base);
+      font-weight: var(--fresco-weight-heading);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb-sep {
+      color: var(--fresco-text-muted);
+      font-weight: 400;
+    }
+
+    .scope-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--fresco-tint);
+      box-shadow: 0 0 0 3px var(--fresco-tint-dimmed);
+      flex-shrink: 0;
+    }
+
+    .fresco-btn {
+      height: var(--fresco-button-height);
+      padding: 0 10px;
+      border-radius: var(--fresco-input-radius);
+      border: 1px solid transparent;
+      background: var(--fresco-control-bg);
+      color: var(--fresco-text-primary);
+      font-family: inherit;
+      font-size: var(--fresco-text-base);
+      font-weight: var(--fresco-weight-heading);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .fresco-btn:hover {
+      background: var(--fresco-control-bg-hover);
+    }
+
+    .fresco-btn.icon-only {
+      width: 30px;
+      padding: 0;
+    }
+
+    .fresco-btn.active {
+      background: var(--fresco-tint-dimmed);
+      color: var(--fresco-tint);
+      border-color: var(--fresco-selection-border);
+    }
+
+    .fresco-btn.primary {
+      background: var(--fresco-tint);
+      color: #ffffff;
+    }
+
+    .fresco-btn.primary:hover {
+      background: var(--fresco-tint-dark);
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      padding: 2px;
+      border-radius: var(--fresco-input-radius);
+      background: var(--fresco-control-bg);
+      gap: 2px;
+    }
+
+    .segmented-item {
+      height: 26px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--fresco-text-secondary);
+      font-family: inherit;
+      font-size: var(--fresco-text-base);
+      font-weight: var(--fresco-weight-heading);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .segmented-item:hover {
+      color: var(--fresco-text-primary);
+    }
+
+    .segmented-item.active {
+      background: var(--fresco-item-active);
+      color: var(--fresco-text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    html[data-theme="light"] .segmented-item.active {
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .segmented-item.scope-active {
+      background: var(--fresco-tint-dimmed);
+      color: var(--fresco-tint);
+    }
+
+    .zoom-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      border-radius: var(--fresco-input-radius);
+      background: var(--fresco-control-bg);
+      overflow: hidden;
+    }
+
+    .zoom-pill button {
+      height: 30px;
+      min-width: 26px;
+      border: none;
+      background: transparent;
+      color: var(--fresco-text-secondary);
+      font-family: var(--fresco-font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0 6px;
+    }
+
+    .zoom-pill button:hover {
+      background: var(--fresco-control-bg-hover);
+      color: var(--fresco-text-primary);
+    }
+
+    .zoom-readout {
+      min-width: 44px;
+      text-align: center;
+      font-family: var(--fresco-font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--fresco-text-primary);
+    }
+
+    /* ── Component Isolation Sub-header (48px) ─────────────────────────── */
+    #isolation-subheader {
+      height: var(--framerInternalUI-subHeaderHeight);
+      background: var(--fresco-panel-bg);
+      border-bottom: 1px solid var(--fresco-divider);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 39;
+      flex-shrink: 0;
+    }
+
+    html[data-scope="component"] #isolation-subheader {
+      display: flex;
+    }
+
+    .isolation-left, .isolation-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scope-chip {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--fresco-tint-dimmed);
+      color: var(--fresco-tint);
+      font-size: var(--fresco-text-caption);
+      font-weight: var(--fresco-weight-heading);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Main Workbench Row ────────────────────────────────────────────── */
+    #workspace-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── 2. Left Panel (260px..500px) ──────────────────────────────────── */
+    #left-panel {
+      width: var(--framerInternalUI-tabContentWidth);
+      min-width: 260px;
+      max-width: 500px;
+      background: var(--fresco-panel-bg);
+      border-right: 1px solid var(--fresco-divider);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .panel-header-tabs {
+      height: 40px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--fresco-divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .tab-strip {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .panel-tab {
+      height: 28px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--fresco-text-secondary);
+      font-family: inherit;
+      font-size: var(--fresco-text-base);
+      font-weight: var(--fresco-weight-heading);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .panel-tab:hover {
+      color: var(--fresco-text-primary);
+      background: var(--fresco-control-bg);
+    }
+
+    .panel-tab.active {
+      color: var(--fresco-text-primary);
+      background: var(--fresco-item-active);
+    }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .panel-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .panel-scroll::-webkit-scrollbar-thumb {
+      background: rgba(128, 128, 134, 0.28);
+      border-radius: 999px;
+    }
+
+    .panel-section-label {
+      height: 24px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--fresco-text-caption);
+      font-weight: var(--fresco-weight-heading);
+      color: var(--fresco-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 4px;
+    }
+
+    .tree-item {
+      height: var(--fresco-row-height);
+      padding: 0 8px;
+      border-radius: var(--fresco-radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fresco-text-base);
+      color: var(--fresco-text-secondary);
+      cursor: pointer;
+      position: relative;
+      transition: background 100ms ease, color 100ms ease;
+    }
+
+    .tree-item:hover {
+      background: var(--fresco-control-bg);
+      color: var(--fresco-text-primary);
+    }
+
+    .tree-item.selected {
+      background: var(--fresco-tint-dimmed);
+      color: var(--fresco-text-primary);
+    }
+
+    .tree-item.selected .tree-icon {
+      color: var(--fresco-tint);
+    }
+
+    .tree-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fresco-text-muted);
+    }
+
+    .tree-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tree-tag {
+      font-family: var(--fresco-font-mono);
+      font-size: var(--fresco-text-micro);
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--fresco-control-bg);
+      color: var(--fresco-text-muted);
+      flex-shrink: 0;
+    }
+
+    .tree-item.selected .tree-tag {
+      color: var(--fresco-tint);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .insert-search {
+      width: 100%;
+      height: var(--fresco-input-height);
+      padding: 0 10px;
+      margin-bottom: 8px;
+      border-radius: var(--fresco-input-radius);
+      border: 1px solid var(--fresco-control-border);
+      background: var(--fresco-control-bg);
+      color: var(--fresco-text-primary);
+      font-family: inherit;
+      font-size: var(--fresco-text-base);
+      outline: none;
+    }
+
+    .insert-search:focus {
+      border-color: var(--fresco-tint);
+    }
+
+    .insert-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .insert-card {
+      height: 54px;
+      padding: 8px;
+      border-radius: var(--fresco-input-radius);
+      border: 1px solid var(--fresco-control-border);
+      background: var(--fresco-control-bg);
+      color: var(--fresco-text-primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .insert-card:hover {
+      background: var(--fresco-control-bg-hover);
+      border-color: var(--fresco-tint);
+    }
+
+    .insert-card span {
+      font-size: 11px;
+      font-weight: var(--fresco-weight-heading);
+    }
+
+    /* ── Panel Resizers ────────────────────────────────────────────────── */
+    .panel-resizer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      cursor: col-resize;
+      z-index: 35;
+      transition: background 120ms ease;
+    }
+
+    .panel-resizer:hover, .panel-resizer.dragging {
+      background: var(--fresco-tint);
+    }
+
+    #left-resizer { right: -2px; }
+    #right-resizer { left: -2px; }
+
+    /* ── 3. Center Stage (Canvas + Rulers + Code View) ─────────────────── */
+    #center-stage {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      background: var(--fresco-canvas-bg);
+    }
+
+    #canvas-viewport {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background-image: radial-gradient(var(--fresco-canvas-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      cursor: default;
+    }
+
+    #canvas-viewport.tool-hand,
+    #canvas-viewport.panning {
+      cursor: grab;
+    }
+
+    #canvas-viewport.panning {
+      cursor: grabbing;
+    }
+
+    /* Rulers (20px) */
+    #ruler-corner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--framerInternalUI-rulerSize);
+      height: var(--framerInternalUI-rulerSize);
+      background: var(--fresco-panel-bg);
+      border-right: 1px solid var(--fresco-divider);
+      border-bottom: 1px solid var(--fresco-divider);
+      z-index: 18;
+    }
+
+    #ruler-top {
+      position: absolute;
+      top: 0;
+      left: var(--framerInternalUI-rulerSize);
+      right: 0;
+      height: var(--framerInternalUI-rulerSize);
+      background: var(--fresco-panel-bg);
+      border-bottom: 1px solid var(--fresco-divider);
+      z-index: 17;
+      pointer-events: none;
+    }
+
+    #ruler-left {
+      position: absolute;
+      top: var(--framerInternalUI-rulerSize);
+      left: 0;
+      bottom: 0;
+      width: var(--framerInternalUI-rulerSize);
+      background: var(--fresco-panel-bg);
+      border-right: 1px solid var(--fresco-divider);
+      z-index: 17;
+      pointer-events: none;
+    }
+
+    /* GPU-Isolated Canvas Camera Layer (#canvas-container) */
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      isolation: isolate;
+    }
+
+    .ground-artboard {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .artboard-header {
+      position: absolute;
+      top: -26px;
+      left: 0;
+      right: 0;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: var(--fresco-weight-heading);
+      color: var(--fresco-text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .artboard-header-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .artboard-header .bp-badge {
+      font-family: var(--fresco-font-mono);
+      font-size: 10px;
+      color: var(--fresco-text-muted);
+    }
+
+    .artboard-header.selected {
+      color: var(--fresco-tint);
+    }
+
+    .artboard-surface {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+      background: #141416;
+      color: #f5f5f7;
+    }
+
+    .ground-artboard.is-replica .artboard-surface {
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    /* Rendered Canvas Nodes */
+    .canvas-node {
+      position: relative;
+      transition: box-shadow 120ms ease;
+    }
+
+    .canvas-node[data-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border: 1.5px solid var(--fresco-tint);
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .canvas-node[data-agent-updating="true"]::before {
+      content: "Agent updating…";
+      position: absolute;
+      top: -20px;
+      right: 0;
+      height: 18px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--fresco-agent-accent);
+      color: #052e16;
+      font-family: var(--fresco-font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      z-index: 30;
+      pointer-events: none;
+      animation: agentPulse 1.2s ease-in-out infinite;
+    }
+
+    .canvas-node[data-agent-updating="true"] {
+      box-shadow: 0 0 0 2px var(--fresco-agent-accent), 0 0 20px rgba(16, 185, 129, 0.32) !important;
+    }
+
+    @keyframes agentPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    /* Selection Overlay Layer (in Screen Coordinates) */
+    #selection-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 22;
+    }
+
+    .selection-box {
+      position: absolute;
+      border: 1.5px solid var(--fresco-tint);
+      display: none;
+    }
+
+    .selection-box.visible {
+      display: block;
+    }
+
+    .selection-handle {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      background: #ffffff;
+      border: 1.5px solid var(--fresco-tint);
+      border-radius: 1.5px;
+    }
+
+    .selection-handle.nw { top: -4px; left: -4px; }
+    .selection-handle.ne { top: -4px; right: -4px; }
+    .selection-handle.sw { bottom: -4px; left: -4px; }
+    .selection-handle.se { bottom: -4px; right: -4px; }
+
+    .selection-dim-pill {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: var(--fresco-tint);
+      color: #ffffff;
+      font-family: var(--fresco-font-mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    #snap-lines-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 21;
+    }
+
+    .snap-line {
+      position: absolute;
+      background: #ff3366;
+    }
+
+    /* ── Code Editor View (mainView === 1) ─────────────────────────────── */
+    #code-view-stage {
+      position: absolute;
+      inset: 0;
+      display: none;
+      background: var(--fresco-panel-bg);
+      z-index: 28;
+    }
+
+    #code-view-stage.visible {
+      display: flex;
+    }
+
+    .code-editor-pane {
+      flex: 1;
+      min-width: 400px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--fresco-divider);
+    }
+
+    .code-toolbar {
+      height: 38px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--fresco-divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .code-textarea-wrap {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      background: #0d0d0f;
+    }
+
+    html[data-theme="light"] .code-textarea-wrap {
+      background: #f8f8fa;
+    }
+
+    .code-gutter {
+      width: 44px;
+      padding: 14px 8px;
+      text-align: right;
+      font-family: var(--fresco-font-mono);
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--fresco-text-muted);
+      border-right: 1px solid var(--fresco-divider);
+      overflow: hidden;
+    }
+
+    #code-editor-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 14px;
+      background: transparent;
+      color: var(--fresco-text-primary);
+      font-family: var(--fresco-font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      tab-size: 2;
+    }
+
+    .code-preview-pane {
+      width: 380px;
+      background: var(--fresco-canvas-bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .code-preview-body {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Preview Mode Banner ───────────────────────────────────────────── */
+    #preview-overlay-bar {
+      position: absolute;
+      top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--fresco-floating-bg);
+      box-shadow: var(--fresco-shadow-popover);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 32;
+      font-size: 11px;
+    }
+
+    #preview-overlay-bar.visible {
+      display: inline-flex;
+    }
+
+    /* ── 4. Bottom Floating Toolbar (50px, radius: 18px) ───────────────── */
+    #floating-toolbar {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      height: var(--framerInternalUI-floatingToolbarHeight);
+      padding: 0 10px;
+      border-radius: var(--framerInternalUI-floatingToolbarRadius);
+      background: var(--fresco-floating-bg);
+      box-shadow: var(--fresco-shadow-popover);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      z-index: 33;
+    }
+
+    .float-tool-btn {
+      height: 34px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--fresco-text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: var(--fresco-weight-heading);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .float-tool-btn:hover {
+      background: var(--fresco-control-bg-hover);
+      color: var(--fresco-text-primary);
+    }
+
+    .float-tool-btn.active {
+      background: var(--fresco-tint-dimmed);
+      color: var(--fresco-tint);
+    }
+
+    .float-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--fresco-divider-strong);
+      margin: 0 3px;
+    }
+
+    .kbd-hint {
+      font-family: var(--fresco-font-mono);
+      font-size: 9px;
+      color: var(--fresco-text-muted);
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--fresco-control-bg);
+    }
+
+    /* ── 5. Right Panel (280px..500px or 50% Eval Mode) ────────────────── */
+    #right-panel {
+      width: var(--framerInternalUI-rightPanelWidth);
+      min-width: 260px;
+      max-width: 50vw;
+      background: var(--fresco-panel-bg);
+      border-left: 1px solid var(--fresco-divider);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    #right-panel.eval-wide {
+      width: 50vw;
+    }
+
+    .inspector-empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--fresco-text-muted);
+      font-size: 12px;
+    }
+
+    .inspector-section {
+      border-bottom: 1px solid var(--fresco-divider);
+      padding: 8px 10px;
+    }
+
+    .inspector-section-header {
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .inspector-section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: var(--fresco-weight-heading);
+      color: var(--fresco-text-primary);
+    }
+
+    .inspector-chevron {
+      width: 12px;
+      height: 12px;
+      color: var(--fresco-text-muted);
+      transition: transform 140ms ease;
+    }
+
+    .inspector-section.collapsed .inspector-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .inspector-section.collapsed .inspector-section-body {
+      display: none;
+    }
+
+    .inspector-add-wrap {
+      position: relative;
+    }
+
+    .inspector-plus-btn {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--fresco-text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .inspector-plus-btn:hover {
+      background: var(--fresco-control-bg-hover);
+      color: var(--fresco-text-primary);
+    }
+
+    .inspector-popover {
+      position: absolute;
+      top: 26px;
+      right: 0;
+      width: 200px;
+      padding: 6px;
+      border-radius: 12px;
+      background: var(--fresco-panel-elevated);
+      box-shadow: var(--fresco-shadow-popover);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .inspector-popover.open {
+      display: flex;
+    }
+
+    .popover-option {
+      height: 28px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--fresco-text-primary);
+      font-family: inherit;
+      font-size: 11px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .popover-option:hover {
+      background: var(--fresco-tint-dimmed);
+      color: var(--fresco-tint);
+    }
+
+    .inspector-section-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* 30px Inspector Rows */
+    .prop-row {
+      min-height: var(--fresco-row-height);
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prop-label {
+      font-size: 11px;
+      color: var(--fresco-text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prop-control {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .fresco-input, .fresco-select {
+      width: 100%;
+      height: var(--fresco-input-height);
+      padding: 0 8px;
+      border-radius: var(--fresco-input-radius);
+      border: 1px solid transparent;
+      background: var(--fresco-control-bg);
+      color: var(--fresco-text-primary);
+      font-family: var(--fresco-font-sans);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .fresco-input.mono {
+      font-family: var(--fresco-font-mono);
+    }
+
+    .fresco-input:hover, .fresco-select:hover {
+      background: var(--fresco-control-bg-hover);
+    }
+
+    .fresco-input:focus, .fresco-select:focus {
+      border-color: var(--fresco-tint);
+    }
+
+    .fresco-select option {
+      background: var(--fresco-panel-bg);
+      color: var(--fresco-text-primary);
+    }
+
+    .prop-split {
+      display: grid;
+      grid-template-columns: 1fr 74px;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .prop-toggle-group {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 2px;
+      padding: 2px;
+      height: 30px;
+      width: 100%;
+      border-radius: var(--fresco-input-radius);
+      background: var(--fresco-control-bg);
+    }
+
+    .prop-toggle-btn {
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--fresco-text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prop-toggle-btn.active {
+      background: var(--fresco-item-active);
+      color: var(--fresco-text-primary);
+    }
+
+    html[data-theme="light"] .prop-toggle-btn.active {
+      background: #ffffff;
+    }
+
+    .swatch-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      height: 30px;
+      padding: 0 6px;
+      border-radius: var(--fresco-input-radius);
+      background: var(--fresco-control-bg);
+    }
+
+    .swatch-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    .swatch-hex {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--fresco-text-primary);
+      font-family: var(--fresco-font-mono);
+      font-size: 11px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--fresco-tint);
+      cursor: pointer;
+    }
+
+    .range-val {
+      width: 38px;
+      text-align: right;
+      font-family: var(--fresco-font-mono);
+      font-size: 11px;
+      color: var(--fresco-text-secondary);
+    }
+
+    .effect-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .effect-chip {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: var(--fresco-control-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+
+    .effect-chip button {
+      border: none;
+      background: transparent;
+      color: var(--fresco-text-muted);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .selection-colors-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sel-color-chip {
+      height: 26px;
+      padding: 0 7px 0 4px;
+      border-radius: 6px;
+      background: var(--fresco-control-bg);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--fresco-font-mono);
+      font-size: 10px;
+    }
+
+    /* ── Agent / Chat Tab ──────────────────────────────────────────────── */
+    #chat-pane {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    #chat-pane.visible {
+      display: flex;
+    }
+
+    #properties-pane {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    #properties-pane.visible {
+      display: flex;
+    }
+
+    .chat-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-msg {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--fresco-control-bg);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .chat-msg.agent {
+      border-left: 2px solid var(--fresco-tint);
+    }
+
+    .chat-msg code {
+      font-family: var(--fresco-font-mono);
+      font-size: 10px;
+      color: var(--fresco-tint);
+    }
+
+    .chat-macros {
+      padding: 8px 10px 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-top: 1px solid var(--fresco-divider);
+    }
+
+    .macro-chip {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--fresco-control-border);
+      background: var(--fresco-control-bg);
+      color: var(--fresco-text-secondary);
+      font-family: inherit;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .macro-chip:hover {
+      border-color: var(--fresco-tint);
+      color: var(--fresco-text-primary);
+    }
+
+    .chat-compose {
+      padding: 8px 10px 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ── 6. Bottom Status Bar (30px) ───────────────────────────────────── */
+    #status-bar {
+      height: var(--framerInternalUI-statusBarHeight);
+      background: var(--fresco-panel-bg);
+      border-top: 1px solid var(--fresco-divider);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--fresco-text-secondary);
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .store-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--fresco-font-mono);
+      font-size: 10px;
+      color: var(--fresco-text-muted);
+    }
+
+    .store-pill strong {
+      color: var(--fresco-text-primary);
+      font-weight: 500;
+    }
+
+    .status-action-btn {
+      height: 22px;
+      padding: 0 7px;
+      border: none;
+      border-radius: 5px;
+      background: var(--fresco-control-bg);
+      color: var(--fresco-text-secondary);
+      font-family: inherit;
+      font-size: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-action-btn:hover {
+      background: var(--fresco-control-bg-hover);
+      color: var(--fresco-text-primary);
+    }
+
+    /* ── Editorial Mock Content Inside Canvas Artboards ────────────────── */
+    .artboard-page-root {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #141417;
+      color: #f4f4f6;
+      font-family: var(--fresco-font-sans);
+    }
+
+    .node-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .node-hero-stack {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .node-shader-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .shader-glow {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 24% 30%, rgba(0, 153, 255, 0.42), transparent 54%),
+        radial-gradient(circle at 78% 70%, rgba(16, 185, 129, 0.28), transparent 52%),
+        linear-gradient(135deg, #16181f 0%, #0d0e12 100%);
+      pointer-events: none;
+    }
+
+    .shader-meta {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--fresco-font-mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- ── 1. Top Toolbar (50px) ───────────────────────────────────────── -->
+    <header id="top-toolbar">
+      <div class="toolbar-left">
+        <button class="brand-mark" id="btn-home-menu" title="Fresco Workspace Menu" aria-label="Workspace Menu">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M3 2h10v4H8l5 4H3V6l5 4H3V2z" />
+          </svg>
+        </button>
+        <div class="breadcrumb-pill">
+          <span class="scope-badge-dot"></span>
+          <span>Studio Iteration</span>
+          <span class="breadcrumb-sep">/</span>
+          <span id="breadcrumb-target">Home</span>
+        </div>
+        <button class="fresco-btn" id="btn-insert-toggle" title="Toggle Insert Drawer (I)">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M8 3v10M3 8h10" />
+          </svg>
+          <span>Insert</span>
+        </button>
+      </div>
+
+      <div class="toolbar-center">
+        <div class="segmented-group" role="tablist" aria-label="Main View">
+          <button class="segmented-item active" data-mainview="design">Design</button>
+          <button class="segmented-item" data-mainview="code">Code</button>
+          <button class="segmented-item" data-mainview="preview">Preview</button>
+        </div>
+
+        <div class="segmented-group" role="group" aria-label="Scope Context">
+          <button class="segmented-item scope-active" data-scope-btn="page">Page (#0099ff)</button>
+          <button class="segmented-item" data-scope-btn="component">Component (#8855ff)</button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <button class="fresco-btn" id="btn-agent-pulse" title="Simulate Agent Updating Node">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="5" />
+            <path d="M8 5v3l2 1.5" />
+          </svg>
+          <span>Agent Pulse</span>
+        </button>
+        <button class="fresco-btn icon-only" id="btn-theme-toggle" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="3.5" />
+            <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1" />
+          </svg>
+        </button>
+        <div class="zoom-pill">
+          <button id="btn-zoom-out" title="Zoom Out">-</button>
+          <span class="zoom-readout" id="top-zoom-readout">78%</span>
+          <button id="btn-zoom-in" title="Zoom In">+</button>
+          <button id="btn-zoom-fit" title="Fit Canvas">Fit</button>
+        </div>
+        <button class="fresco-btn primary" id="btn-publish">Publish</button>
+      </div>
+    </header>
+
+    <!-- ── Component Isolation Sub-Header (48px when data-scope=component) -->
+    <div id="isolation-subheader">
+      <div class="isolation-left">
+        <button class="fresco-btn" id="btn-exit-isolation">← Back to Page</button>
+        <span class="scope-chip">ComponentNode · HeroCard</span>
+        <span style="font-size:11px; color:var(--fresco-text-secondary);">Primary / Replica Variant Matrix</span>
+      </div>
+      <div class="isolation-right">
+        <div class="segmented-group" id="variant-switcher">
+          <button class="segmented-item active" data-variant-select="var-default">Default ($isPrimary)</button>
+          <button class="segmented-item" data-variant-select="var-hover">Hover ($isReplica)</button>
+          <button class="segmented-item" data-variant-select="var-pressed">Pressed ($isReplica)</button>
+        </div>
+        <button class="fresco-btn" id="btn-add-variant">+ Variant</button>
+      </div>
+    </div>
+
+    <!-- ── Main Workspace Body ─────────────────────────────────────────── -->
+    <main id="workspace-body">
+      <!-- ── 2. Left Panel (Pages | Layers | Assets + Insert Drawer) ───── -->
+      <aside id="left-panel">
+        <div class="panel-header-tabs" id="left-tabs-header">
+          <div class="tab-strip">
+            <button class="panel-tab" data-left-tab="pages">Pages</button>
+            <button class="panel-tab active" data-left-tab="layers">Layers</button>
+            <button class="panel-tab" data-left-tab="assets">Assets</button>
+          </div>
+        </div>
+        <div class="panel-scroll" id="left-panel-body"></div>
+        <div class="panel-resizer" id="left-resizer"></div>
+      </aside>
+
+      <!-- ── 3. Center Stage (Canvas + Rulers + Code View) ─────────────── -->
+      <section id="center-stage">
+        <div id="canvas-viewport">
+          <div id="ruler-corner"></div>
+          <canvas id="ruler-top"></canvas>
+          <canvas id="ruler-left"></canvas>
+
+          <div id="canvas-container"></div>
+          <div id="dna-v4-workbench-mount" style="position:absolute;inset:0;z-index:40;overflow-y:auto;background:rgba(11,11,11,0.96);"></div>
+          <div id="snap-lines-layer"></div>
+          <div id="selection-overlay">
+            <div class="selection-box" id="selection-box">
+              <span class="selection-handle nw"></span>
+              <span class="selection-handle ne"></span>
+              <span class="selection-handle sw"></span>
+              <span class="selection-handle se"></span>
+              <span class="selection-dim-pill" id="selection-dim-pill">0 × 0</span>
+            </div>
+          </div>
+
+          <div id="preview-overlay-bar">
+            <span class="scope-badge-dot"></span>
+            <span>Interactive Preview Mode</span>
+            <button class="status-action-btn" id="btn-close-preview">Exit Preview (Esc)</button>
+          </div>
+        </div>
+
+        <!-- Code Editor Stage (mainView === 1) -->
+        <div id="code-view-stage">
+          <div class="code-editor-pane">
+            <div class="code-toolbar">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="scope-chip" style="background:var(--fresco-control-bg); color:var(--fresco-text-primary);" id="code-active-filename">HeroShader.tsx</span>
+                <span style="font-size:11px; color:var(--fresco-text-muted);">CodeFileNode · ESM AST</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button class="fresco-btn" id="btn-toggle-code-preview">Toggle Preview</button>
+                <button class="fresco-btn primary" id="btn-apply-code">Apply to Canvas</button>
+              </div>
+            </div>
+            <div class="code-textarea-wrap">
+              <div class="code-gutter" id="code-gutter">1</div>
+              <textarea id="code-editor-input" spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="code-preview-pane" id="code-preview-pane">
+            <div class="code-toolbar">
+              <span style="font-size:11px; font-weight:550;">Live Code Preview</span>
+              <span class="tree-tag">CodeOverride</span>
+            </div>
+            <div class="code-preview-body" id="code-preview-stage"></div>
+          </div>
+        </div>
+
+        <!-- ── 4. Bottom Floating Toolbar (50px, radius: 18px) ─────────── -->
+        <nav id="floating-toolbar" aria-label="Canvas Tools">
+          <button class="float-tool-btn active" data-tool="select" title="Select Tool (V)">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M3 2l10 5.5-4.5 1.5L7 13.5 3 2z" />
+            </svg>
+            <span class="kbd-hint">V</span>
+          </button>
+          <button class="float-tool-btn" data-tool="hand" title="Hand Pan Tool (H / Space)">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M5 8V4.5a1 1 0 0 1 2 0V8m0-4.5a1 1 0 0 1 2 0V8m0-3.5a1 1 0 0 1 2 0V8m0-1.5a1 1 0 0 1 2 0V11a4 4 0 0 1-4 4H7.5a3.5 3.5 0 0 1-3-1.7L3 10.5a1 1 0 0 1 1.7-1L5 10" />
+            </svg>
+            <span class="kbd-hint">H</span>
+          </button>
+          <span class="float-divider"></span>
+          <button class="float-tool-btn" data-tool="frame" data-insert-kind="FrameNode" title="Insert Frame (F)">
+            <span>Frame</span><span class="kbd-hint">F</span>
+          </button>
+          <button class="float-tool-btn" data-tool="stack" data-insert-kind="StackNode" title="Insert Stack (S)">
+            <span>Stack</span><span class="kbd-hint">S</span>
+          </button>
+          <button class="float-tool-btn" data-tool="grid" data-insert-kind="GridNode" title="Insert Grid (G)">
+            <span>Grid</span><span class="kbd-hint">G</span>
+          </button>
+          <button class="float-tool-btn" data-tool="text" data-insert-kind="RichTextNode" title="Insert Text (T)">
+            <span>Text</span><span class="kbd-hint">T</span>
+          </button>
+          <button class="float-tool-btn" data-tool="vector" data-insert-kind="VectorNode" title="Insert Vector (P)">
+            <span>Vector</span><span class="kbd-hint">P</span>
+          </button>
+          <button class="float-tool-btn" data-tool="component" data-insert-kind="ComponentInstanceNode" title="Insert Component (C)">
+            <span>Component</span><span class="kbd-hint">C</span>
+          </button>
+          <button class="float-tool-btn" data-tool="shader" data-insert-kind="ShaderNode" title="Insert ShaderNode (W)">
+            <span>Shader</span><span class="kbd-hint">W</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- ── 5. Right Panel (Chat | Properties) ────────────────────────── -->
+      <aside id="right-panel">
+        <div class="panel-resizer" id="right-resizer"></div>
+        <div class="panel-header-tabs">
+          <div class="tab-strip">
+            <button class="panel-tab" data-right-tab="chat">Chat</button>
+            <button class="panel-tab active" data-right-tab="properties">Properties</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <button class="status-action-btn" id="btn-autoswitch-toggle" title="Auto-switch to Properties on Selection">Auto</button>
+            <button class="status-action-btn" id="btn-eval-wide" title="Toggle 50% Agent Eval Width">50%</button>
+          </div>
+        </div>
+
+        <!-- Properties Inspector Pane -->
+        <div id="properties-pane" class="visible panel-scroll">
+          <div id="inspector-empty" class="inspector-empty" style="display:none;">
+            Selecione um nó no Canvas ou em Layers para editar suas propriedades.
+          </div>
+
+          <div id="inspector-sections">
+            <!-- 1. Context & Component / Shader Controls -->
+            <section class="inspector-section" data-inspector-section="context-controls">
+              <div class="inspector-section-header">
+                <span class="inspector-section-title">
+                  <svg class="inspector-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                  <span id="context-controls-title">Component / Shader</span>
+                </span>
+              </div>
+              <div class="inspector-section-body" id="body-context-controls"></div>
+            </section>
+
+            <!-- 2. Position & Breakpoint Geometry -->
+            <section class="inspector-section" data-inspector-section="position">
+              <div class="inspector-section-header">
+                <span class="inspector-section-title">
+                  <svg class="inspector-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                  <span>Position</span>
+                </span>
+              </div>
+              <div class="inspector-section-body" id="body-position"></div>
+            </section>
+
+            <!-- 3. Size -->
+            <section class="inspector-section" data-inspector-section="size">
+              <div class="inspector-section-header">
+                <span class="inspector-section-title">
+                  <svg class="inspector-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                  <span>Size</span>
+                </span>
+                <div class="inspector-add-wrap">
+                  <button class="inspector-plus-btn" data-popover-btn="size-plus" title="Add Size Constraints">+</button>
+                  <div class="inspector-popover" data-popover-menu="size-plus">
+                    <button class="popover-option" data-add-prop="minMaxSize">Min / Max Size <span>+</span></button>
+                    <button class="popover-option" data-add-prop="aspectRatio">Aspect Ratio <span>+</span></button>
+                    <button class="popover-option" data-add-prop="fitContentAction">Resize to Fit Content <span>↺</span></button>
+                  </div>
+                </div>
+              </div>
+              <div class="inspector-section-body" id="body-size"></div>
+            </section>
+
+            <!-- 4. Layout -->
+            <section class="inspector-section" data-inspector-section="layout">
+              <div class="inspector-section-header">
+                <span class="inspector-section-title">
+                  <svg class="inspector-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                  <span>Layout</span>
+                </span>
+              </div>
+              <div class="inspector-section-body" id="body-layout"></div>
+            </section>
+
+            <!-- 5. Effects (Additive + Menu) -->
+            <section class="inspector-section" data-inspector-section="effects">
+              <div class="inspector-section-header">
+                <span class="inspector-section-title">
+                  <svg class="inspector-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                  <span>Effects</span>
+                </span>
+                <div class="inspector-add-wrap">
+                  <button class="inspector-plus-btn" data-popover-btn="effects-plus" title="Add Effect">+</button>
+                  <div class="inspector-popover" data-popover-menu="effects-plus">
+                    <button class="popover-option" data-add-effect="AppearEffect">Appear Effect <span>+</span></button>
+                    <button class="popover-option" data-add-effect="ScrollTransform">Scroll Transform <span>+</span></button>
+                    <button class="popover-option" data-add-effect="TextEffect">Text Effect <span>+</span></button>
+                    <button class="popover-option" data-add-effect="WhileHover">While Hover <span>+</span></button>
+                    <button class="popover-option" data-add-effect="LoopEffect">Loop / Ticker <span>+</span></button>
+                  </div>
+                </div>
+              </div>
+              <div class="inspector-section-body" id="body-effects"></div>
+            </section>
+
+            <!-- 6. Overlays & Cursor -->
+            <section class="inspector-section collapsed" data-inspector-section="overlays-cursor">
+              <div class="inspector-section-header">
+                <span class="inspector-section-title">
+                  <svg class="inspector-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                  <span>Overlays &amp; Cursor</span>
+                </span>
+              </div>
+              <div class="inspector-section-body" id="body-overlays-cursor"></div>
+            </section>
+
+            <!-- 7. Styles (Core + Optional Properties Menu) -->
+            <section class="inspector-section" data-inspector-section="styles">
+              <div class="inspector-section-header">
+                <span class="inspector-section-title">
+                  <svg class="inspector-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                  <span>Styles</span>
+                </span>
+                <div class="inspector-add-wrap">
+                  <button class="inspector-plus-btn" data-popover-btn="styles-plus" title="Add Style Property">+</button>
+                  <div class="inspector-popover" data-popover-menu="styles-plus">
+                    <button class="popover-option" data-add-style="blendingMode">Blending Mode <span>+</span></button>
+                    <button class="popover-option" data-add-style="blur">Blur / Backdrop <span>+</span></button>
+                    <button class="popover-option" data-add-style="filters">Filters (Contrast) <span>+</span></button>
+                    <button class="popover-option" data-add-style="zIndex">Z-Index <span>+</span></button>
+                    <button class="popover-option" data-add-style="transform3d">3D Transforms <span>+</span></button>
+                  </div>
+                </div>
+              </div>
+              <div class="inspector-section-body" id="body-styles"></div>
+            </section>
+
+            <!-- 8. Typography & Selection Colors -->
+            <section class="inspector-section" data-inspector-section="typography">
+              <div class="inspector-section-header">
+                <span class="inspector-section-title">
+                  <svg class="inspector-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                  <span>Typography &amp; Selection Colors</span>
+                </span>
+              </div>
+              <div class="inspector-section-body" id="body-typography"></div>
+            </section>
+
+            <!-- 9. Scroll Section, Accessibility & Code Overrides -->
+            <section class="inspector-section collapsed" data-inspector-section="scroll-a11y-overrides">
+              <div class="inspector-section-header">
+                <span class="inspector-section-title">
+                  <svg class="inspector-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                  <span>Scroll, Accessibility &amp; Overrides</span>
+                </span>
+              </div>
+              <div class="inspector-section-body" id="body-scroll-a11y-overrides"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Chat / Agent Exec Pane -->
+        <div id="chat-pane">
+          <div class="chat-log" id="chat-log">
+            <div class="chat-msg agent">
+              <strong>Agent Code-Mode (exec)</strong><br />
+              Conectado ao grafo local (<code>treeStore</code> + <code>undoRedoManager</code>). Selecione um nó ou dispare um comando para testar mutações transacionais no canvas.
+            </div>
+          </div>
+          <div class="chat-macros">
+            <button class="macro-chip" data-macro="gap-24">api.tree.patch({ gap: 24 })</button>
+            <button class="macro-chip" data-macro="radius-20">Radius → 20px</button>
+            <button class="macro-chip" data-macro="isolate-component">Isolate HeroCard</button>
+            <button class="macro-chip" data-macro="serialize">serializeNodes(depth=2)</button>
+          </div>
+          <form class="chat-compose" id="chat-form">
+            <input class="fresco-input" id="chat-input" placeholder="Comando para o agente (ex: title='Novo Título')..." />
+            <button class="fresco-btn primary" type="submit">Exec</button>
+          </form>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ── 6. Bottom Status Bar (30px) ─────────────────────────────────── -->
+    <footer id="status-bar">
+      <div class="status-group">
+        <span class="store-pill">scope: <strong id="status-scope">page</strong></span>
+        <span class="store-pill">selection: <strong id="status-selection">hero-stack</strong></span>
+        <span class="store-pill">nodes: <strong id="status-node-count">0</strong></span>
+        <button class="status-action-btn" id="btn-esc-up" title="Escape Hierarchy Cascade">Esc ↑</button>
+      </div>
+      <div class="status-group">
+        <button class="status-action-btn" id="btn-undo" title="Undo (Ctrl+Z)">Undo <span id="undo-count">0</span></button>
+        <button class="status-action-btn" id="btn-redo" title="Redo (Ctrl+Y)">Redo <span id="redo-count">0</span></button>
+        <span class="store-pill">xy: <strong id="status-coords">0, 0</strong></span>
+        <span class="store-pill">zoom: <strong id="status-zoom">78%</strong></span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ── Domain Stores (chromeStore, scopeStore, treeStore, selectionStore, undoRedoManager) ──
+      const chromeStore = {
+        theme: 'dark',
+        mainView: 'design', // 'design' | 'code' | 'preview'
+        leftTab: 'layers',  // 'pages' | 'layers' | 'assets'
+        insertOpen: false,
+        rightTab: 'properties', // 'chat' | 'properties'
+        autoSwitchProperties: true,
+        evalWideMode: false,
+        activeTool: 'select',
+        activeCodeFileId: 'code-shader-ts',
+        codePreviewVisible: true,
+        leftWidth: 264,
+        rightWidth: 288
+      };
+
+      const scopeStore = {
+        mode: 'page', // 'page' | 'component'
+        activePageId: 'page-home',
+        activeComponentId: 'comp-herocard',
+        activeVariantId: 'var-default'
+      };
+
+      const canvasStore = {
+        zoom: 0.72,
+        offsetX: 60,
+        offsetY: 56,
+        isLiveZooming: false,
+        liveZoomTimer: null,
+        spacePressed: false
+      };
+
+      const selectionStore = {
+        selectedId: 'hero-stack',
+        agentUpdatingIds: new Set()
+      };
+
+      // Initial Graph Tree (68 NodeType taxonomy aligned with framer_agent_program_api.ts)
+      const initialNodes = {
+        'page-home': {
+          id: 'page-home',
+          type: 'WebPageNode',
+          name: 'Home',
+          path: '/',
+          children: ['bp-desktop', 'bp-tablet', 'bp-phone']
+        },
+        'bp-desktop': {
+          id: 'bp-desktop',
+          type: 'FrameNode',
+          name: 'Desktop',
+          parentId: 'page-home',
+          isGround: true,
+          isPrimary: true,
+          x: 40, y: 40, width: 1040, height: 680,
+          layout: 'stack', stackDirection: 'vertical', stackDistribution: 'start', stackAlignment: 'stretch',
+          gap: 32, padding: 48, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#141417', opacity: 1, visible: true, overflow: 'hidden', radius: 2, borderWidth: 0, borderColor: '#2c2c2e', shadow: 'none',
+          effects: [], optionalStyles: {}, htmlTag: 'main', scrollSectionId: 'top', codeOverride: 'none',
+          children: ['nav-bar', 'hero-stack', 'shader-stage']
+        },
+        'bp-tablet': {
+          id: 'bp-tablet',
+          type: 'FrameNode',
+          name: 'Tablet',
+          parentId: 'page-home',
+          isGround: true,
+          isReplica: true,
+          originalId: 'bp-desktop',
+          x: 1150, y: 40, width: 720, height: 680,
+          layout: 'stack', stackDirection: 'vertical', stackDistribution: 'start', stackAlignment: 'stretch',
+          gap: 24, padding: 32, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#141417', opacity: 1, visible: true, overflow: 'hidden', radius: 2, borderWidth: 0, borderColor: '#2c2c2e', shadow: 'none',
+          effects: [], optionalStyles: {}, htmlTag: 'main', scrollSectionId: '', codeOverride: 'none',
+          children: ['nav-bar-tab', 'hero-stack-tab']
+        },
+        'bp-phone': {
+          id: 'bp-phone',
+          type: 'FrameNode',
+          name: 'Phone',
+          parentId: 'page-home',
+          isGround: true,
+          isReplica: true,
+          originalId: 'bp-desktop',
+          x: 1940, y: 40, width: 390, height: 680,
+          layout: 'stack', stackDirection: 'vertical', stackDistribution: 'start', stackAlignment: 'stretch',
+          gap: 20, padding: 20, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#141417', opacity: 1, visible: true, overflow: 'hidden', radius: 2, borderWidth: 0, borderColor: '#2c2c2e', shadow: 'none',
+          effects: [], optionalStyles: {}, htmlTag: 'main', scrollSectionId: '', codeOverride: 'none',
+          children: ['hero-stack-mob']
+        },
+        'nav-bar': {
+          id: 'nav-bar',
+          type: 'FrameNode',
+          name: 'Top Navigation',
+          parentId: 'bp-desktop',
+          width: 944, widthMode: 'fill', height: 52, heightMode: 'fixed',
+          layout: 'stack', stackDirection: 'horizontal', stackDistribution: 'space-between', stackAlignment: 'center',
+          gap: 16, padding: 16, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#1c1c21', opacity: 1, visible: true, overflow: 'visible', radius: 12, borderWidth: 1, borderColor: '#2a2a30', shadow: 'none',
+          effects: [], optionalStyles: {}, htmlTag: 'header', scrollSectionId: 'nav', codeOverride: 'none',
+          children: ['nav-brand', 'nav-cta']
+        },
+        'nav-brand': {
+          id: 'nav-brand',
+          type: 'RichTextNode',
+          name: 'Brand Title',
+          parentId: 'nav-bar',
+          text: 'ATELIER / SYSTEM 04',
+          width: 180, widthMode: 'fit', height: 22, heightMode: 'fit',
+          position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#f5f5f7', opacity: 1, visible: true, overflow: 'visible', radius: 0, borderWidth: 0, borderColor: '#000000', shadow: 'none',
+          textStyle: 'Body / Mono', fontFamily: 'Input Mono', fontWeight: 550, fontSize: 12, lineHeight: 1.2, letterSpacing: '0.06em', textBalance: false,
+          effects: [], optionalStyles: {}, htmlTag: 'span', scrollSectionId: '', codeOverride: 'none',
+          children: []
+        },
+        'nav-cta': {
+          id: 'nav-cta',
+          type: 'ComponentInstanceNode',
+          name: 'NavPill',
+          componentName: 'NavPill',
+          variant: 'Primary',
+          parentId: 'nav-bar',
+          width: 124, widthMode: 'fit', height: 32, heightMode: 'fixed',
+          layout: 'stack', stackDirection: 'horizontal', stackDistribution: 'center', stackAlignment: 'center',
+          gap: 8, padding: 12, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#0099ff', opacity: 1, visible: true, overflow: 'hidden', radius: 999, borderWidth: 0, borderColor: '#0099ff', shadow: 'soft',
+          text: 'Start Iteration',
+          textStyle: 'Button / Sm', fontFamily: 'Inter', fontWeight: 550, fontSize: 12, lineHeight: 1.2, letterSpacing: '0em', textBalance: false,
+          effects: ['WhileHover'], optionalStyles: {}, htmlTag: 'button', scrollSectionId: '', codeOverride: 'SpringOverride.ts',
+          children: []
+        },
+        'hero-stack': {
+          id: 'hero-stack',
+          type: 'FrameNode',
+          name: 'Hero Stack',
+          parentId: 'bp-desktop',
+          width: 944, widthMode: 'fill', height: 250, heightMode: 'fit',
+          layout: 'stack', stackDirection: 'vertical', stackDistribution: 'start', stackAlignment: 'start',
+          gap: 16, padding: 28, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#18181c', opacity: 1, visible: true, overflow: 'visible', radius: 14, borderWidth: 1, borderColor: '#28282f', shadow: 'none',
+          effects: ['AppearEffect'], optionalStyles: {}, htmlTag: 'section', scrollSectionId: 'hero', codeOverride: 'none',
+          children: ['hero-heading', 'hero-subtitle', 'hero-actions']
+        },
+        'hero-heading': {
+          id: 'hero-heading',
+          type: 'RichTextNode',
+          name: 'Hero Heading',
+          parentId: 'hero-stack',
+          text: 'Design at the speed of architectural thought.',
+          width: 740, widthMode: 'fill', height: 96, heightMode: 'fit',
+          position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#ffffff', opacity: 1, visible: true, overflow: 'visible', radius: 0, borderWidth: 0, borderColor: '#000000', shadow: 'none',
+          textStyle: 'Display / H1', fontFamily: 'Inter', fontWeight: 600, fontSize: 42, lineHeight: 1.08, letterSpacing: '-0.03em', textBalance: true,
+          effects: ['TextEffect'], optionalStyles: {}, htmlTag: 'h1', scrollSectionId: '', codeOverride: 'none',
+          children: []
+        },
+        'hero-subtitle': {
+          id: 'hero-subtitle',
+          type: 'RichTextNode',
+          name: 'Hero Subtitle',
+          parentId: 'hero-stack',
+          text: 'Live DOM canvas, deterministic tokens, and interactive component states without leaving the studio.',
+          width: 600, widthMode: 'fixed', height: 48, heightMode: 'fit',
+          position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#a1a1a6', opacity: 1, visible: true, overflow: 'visible', radius: 0, borderWidth: 0, borderColor: '#000000', shadow: 'none',
+          textStyle: 'Body / Large', fontFamily: 'Inter', fontWeight: 450, fontSize: 16, lineHeight: 1.45, letterSpacing: '-0.01em', textBalance: true,
+          effects: [], optionalStyles: {}, htmlTag: 'p', scrollSectionId: '', codeOverride: 'none',
+          children: []
+        },
+        'hero-actions': {
+          id: 'hero-actions',
+          type: 'FrameNode',
+          name: 'Hero CTA Row',
+          parentId: 'hero-stack',
+          width: 320, widthMode: 'fit', height: 40, heightMode: 'fit',
+          layout: 'stack', stackDirection: 'horizontal', stackDistribution: 'start', stackAlignment: 'center',
+          gap: 10, padding: 0, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: 'transparent', opacity: 1, visible: true, overflow: 'visible', radius: 0, borderWidth: 0, borderColor: '#000000', shadow: 'none',
+          effects: [], optionalStyles: {}, htmlTag: 'div', scrollSectionId: '', codeOverride: 'none',
+          children: ['hero-cta-primary']
+        },
+        'hero-cta-primary': {
+          id: 'hero-cta-primary',
+          type: 'ComponentInstanceNode',
+          name: 'HeroCard CTA',
+          componentName: 'HeroCard',
+          variant: 'Default',
+          parentId: 'hero-actions',
+          width: 170, widthMode: 'fit', height: 38, heightMode: 'fixed',
+          layout: 'stack', stackDirection: 'horizontal', stackDistribution: 'center', stackAlignment: 'center',
+          gap: 8, padding: 14, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#f5f5f7', textColor: '#111111', opacity: 1, visible: true, overflow: 'hidden', radius: 8, borderWidth: 0, borderColor: '#ffffff', shadow: 'soft',
+          text: 'Open Component →',
+          textStyle: 'Button / Md', fontFamily: 'Inter', fontWeight: 550, fontSize: 13, lineHeight: 1.2, letterSpacing: '-0.01em', textBalance: false,
+          effects: ['WhileHover'], optionalStyles: {}, htmlTag: 'button', scrollSectionId: '', codeOverride: 'none',
+          children: []
+        },
+        'shader-stage': {
+          id: 'shader-stage',
+          type: 'ShaderNode',
+          name: 'Atmosphere Shader',
+          parentId: 'bp-desktop',
+          width: 944, widthMode: 'fill', height: 220, heightMode: 'fixed',
+          layout: 'stack', stackDirection: 'horizontal', stackDistribution: 'space-between', stackAlignment: 'end',
+          gap: 12, padding: 20, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#12151f', opacity: 1, visible: true, overflow: 'hidden', radius: 14, borderWidth: 1, borderColor: '#262b38', shadow: 'none',
+          shaderUniforms: { u_intensity: 0.68, u_speed: 1.2, mouseEnabled: true },
+          effects: ['ScrollTransform'], optionalStyles: {}, htmlTag: 'canvas', scrollSectionId: 'stage', codeOverride: 'HeroShader.tsx',
+          children: []
+        },
+        // Tablet Replica Children
+        'nav-bar-tab': {
+          id: 'nav-bar-tab', type: 'FrameNode', name: 'Top Navigation (Tablet)', parentId: 'bp-tablet',
+          width: 656, widthMode: 'fill', height: 48, heightMode: 'fixed',
+          layout: 'stack', stackDirection: 'horizontal', stackDistribution: 'space-between', stackAlignment: 'center',
+          gap: 12, padding: 14, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#1c1c21', opacity: 1, visible: true, overflow: 'hidden', radius: 10, borderWidth: 1, borderColor: '#2a2a30', shadow: 'none',
+          effects: [], optionalStyles: {}, htmlTag: 'header', scrollSectionId: '', codeOverride: 'none', children: []
+        },
+        'hero-stack-tab': {
+          id: 'hero-stack-tab', type: 'RichTextNode', name: 'Hero Heading (Tablet)', parentId: 'bp-tablet',
+          text: 'Design at the speed of architectural thought.',
+          width: 656, widthMode: 'fill', height: 140, heightMode: 'fit',
+          position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#ffffff', opacity: 1, visible: true, overflow: 'visible', radius: 0, borderWidth: 0, borderColor: '#000000', shadow: 'none',
+          textStyle: 'Display / H1', fontFamily: 'Inter', fontWeight: 600, fontSize: 32, lineHeight: 1.12, letterSpacing: '-0.025em', textBalance: true,
+          effects: [], optionalStyles: {}, htmlTag: 'h1', scrollSectionId: '', codeOverride: 'none', children: []
+        },
+        // Phone Replica Children
+        'hero-stack-mob': {
+          id: 'hero-stack-mob', type: 'RichTextNode', name: 'Hero Heading (Phone)', parentId: 'bp-phone',
+          text: 'Design at the speed of thought.',
+          width: 350, widthMode: 'fill', height: 120, heightMode: 'fit',
+          position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#ffffff', opacity: 1, visible: true, overflow: 'visible', radius: 0, borderWidth: 0, borderColor: '#000000', shadow: 'none',
+          textStyle: 'Display / H2', fontFamily: 'Inter', fontWeight: 600, fontSize: 26, lineHeight: 1.15, letterSpacing: '-0.02em', textBalance: true,
+          effects: [], optionalStyles: {}, htmlTag: 'h1', scrollSectionId: '', codeOverride: 'none', children: []
+        },
+        // Component Isolation Scope Variants ($isPrimary / $isReplica)
+        'comp-herocard': {
+          id: 'comp-herocard',
+          type: 'ComponentNode',
+          name: 'HeroCard',
+          children: ['var-default', 'var-hover', 'var-pressed']
+        },
+        'var-default': {
+          id: 'var-default', type: 'FrameNode', name: 'Default', parentId: 'comp-herocard',
+          isGround: true, isPrimary: true,
+          x: 80, y: 120, width: 320, height: 220,
+          layout: 'stack', stackDirection: 'vertical', stackDistribution: 'space-between', stackAlignment: 'start',
+          gap: 12, padding: 24, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#1b1824', opacity: 1, visible: true, overflow: 'hidden', radius: 14, borderWidth: 1, borderColor: '#372b53', shadow: 'soft',
+          effects: ['AppearEffect'], optionalStyles: {}, htmlTag: 'div', scrollSectionId: '', codeOverride: 'none',
+          children: ['var-default-title']
+        },
+        'var-default-title': {
+          id: 'var-default-title', type: 'RichTextNode', name: 'Card Label', parentId: 'var-default',
+          text: 'Interactive Module · Default State',
+          width: 260, widthMode: 'fill', height: 64, heightMode: 'fit',
+          position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#f5f5f7', opacity: 1, visible: true, overflow: 'visible', radius: 0, borderWidth: 0, borderColor: '#000', shadow: 'none',
+          textStyle: 'Heading / Sm', fontFamily: 'Inter', fontWeight: 550, fontSize: 18, lineHeight: 1.3, letterSpacing: '-0.015em', textBalance: true,
+          effects: [], optionalStyles: {}, htmlTag: 'h3', scrollSectionId: '', codeOverride: 'none', children: []
+        },
+        'var-hover': {
+          id: 'var-hover', type: 'FrameNode', name: 'Hover', parentId: 'comp-herocard',
+          isGround: true, isReplica: true, originalId: 'var-default',
+          x: 450, y: 120, width: 320, height: 220,
+          layout: 'stack', stackDirection: 'vertical', stackDistribution: 'space-between', stackAlignment: 'start',
+          gap: 12, padding: 24, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#241e35', opacity: 1, visible: true, overflow: 'hidden', radius: 14, borderWidth: 1, borderColor: '#8855ff', shadow: 'medium',
+          effects: ['WhileHover'], optionalStyles: {}, htmlTag: 'div', scrollSectionId: '', codeOverride: 'none',
+          children: ['var-hover-title']
+        },
+        'var-hover-title': {
+          id: 'var-hover-title', type: 'RichTextNode', name: 'Card Label (Hover)', parentId: 'var-hover',
+          text: 'Interactive Module · Hover Elevation',
+          width: 260, widthMode: 'fill', height: 64, heightMode: 'fit',
+          position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#ffffff', opacity: 1, visible: true, overflow: 'visible', radius: 0, borderWidth: 0, borderColor: '#000', shadow: 'none',
+          textStyle: 'Heading / Sm', fontFamily: 'Inter', fontWeight: 550, fontSize: 18, lineHeight: 1.3, letterSpacing: '-0.015em', textBalance: true,
+          effects: [], optionalStyles: {}, htmlTag: 'h3', scrollSectionId: '', codeOverride: 'none', children: []
+        },
+        'var-pressed': {
+          id: 'var-pressed', type: 'FrameNode', name: 'Pressed', parentId: 'comp-herocard',
+          isGround: true, isReplica: true, originalId: 'var-default',
+          x: 820, y: 120, width: 320, height: 220,
+          layout: 'stack', stackDirection: 'vertical', stackDistribution: 'space-between', stackAlignment: 'start',
+          gap: 12, padding: 24, position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#171321', opacity: 0.92, visible: true, overflow: 'hidden', radius: 12, borderWidth: 1, borderColor: '#7733ff', shadow: 'none',
+          effects: ['WhileTap'], optionalStyles: {}, htmlTag: 'div', scrollSectionId: '', codeOverride: 'none',
+          children: ['var-pressed-title']
+        },
+        'var-pressed-title': {
+          id: 'var-pressed-title', type: 'RichTextNode', name: 'Card Label (Pressed)', parentId: 'var-pressed',
+          text: 'Interactive Module · Pressed Scale 0.97',
+          width: 260, widthMode: 'fill', height: 64, heightMode: 'fit',
+          position: 'relative', top: 0, right: 0, bottom: 0, left: 0,
+          fill: '#e2d9ff', opacity: 1, visible: true, overflow: 'visible', radius: 0, borderWidth: 0, borderColor: '#000', shadow: 'none',
+          textStyle: 'Heading / Sm', fontFamily: 'Inter', fontWeight: 550, fontSize: 18, lineHeight: 1.3, letterSpacing: '-0.015em', textBalance: true,
+          effects: [], optionalStyles: {}, htmlTag: 'h3', scrollSectionId: '', codeOverride: 'none', children: []
+        }
+      };
+
+      const treeStore = {
+        nodes: JSON.parse(JSON.stringify(initialNodes)),
+        pages: [
+          { id: 'page-home', name: 'Home', path: '/' },
+          { id: 'page-work', name: 'Work Index', path: '/work' },
+          { id: 'page-about', name: 'Studio Info', path: '/about' }
+        ],
+        codeFiles: {
+          'code-shader-ts': {
+            name: 'HeroShader.tsx',
+            content:
+`// ShaderNode & Spring Override
+export const uniforms = {
+  u_intensity: 0.68,
+  u_speed: 1.2,
+  u_tint: "#0099ff"
+};
+
+export function useAtmosphereSpring(progress: number) {
+  return {
+    scale: 1 + progress * 0.04,
+    opacity: 0.85 + progress * 0.15
+  };
+}`
+          },
+          'code-spring-ts': {
+            name: 'SpringOverride.ts',
+            content:
+`export const transition = {
+  type: "spring",
+  stiffness: 420,
+  damping: 32,
+  mass: 1
+};`
+          }
+        },
+        colorTokens: [
+          { name: 'Surface / Base', hex: '#141417' },
+          { name: 'Surface / Card', hex: '#18181c' },
+          { name: 'Accent / Page', hex: '#0099ff' },
+          { name: 'Accent / Component', hex: '#8855ff' }
+        ]
+      };
+
+      // Transactional UndoManager (Qf pattern)
+      const undoRedoManager = {
+        undoBuffer: [],
+        redoBuffer: [],
+        snapshot() {
+          return JSON.stringify({
+            nodes: treeStore.nodes,
+            selectedId: selectionStore.selectedId,
+            scopeMode: scopeStore.mode
+          });
+        },
+        commitMutation(label, mutatorFn) {
+          const before = this.snapshot();
+          mutatorFn();
+          const after = this.snapshot();
+          if (before !== after) {
+            this.undoBuffer.push({ label, before, after });
+            if (this.undoBuffer.length > 60) this.undoBuffer.shift();
+            this.redoBuffer = [];
+          }
+          renderAll();
+        },
+        undo() {
+          const entry = this.undoBuffer.pop();
+          if (!entry) return;
+          this.redoBuffer.push(entry);
+          const restored = JSON.parse(entry.before);
+          treeStore.nodes = restored.nodes;
+          selectionStore.selectedId = restored.selectedId;
+          setScope(restored.scopeMode, { skipRender: true });
+          renderAll();
+        },
+        redo() {
+          const entry = this.redoBuffer.pop();
+          if (!entry) return;
+          this.undoBuffer.push(entry);
+          const restored = JSON.parse(entry.after);
+          treeStore.nodes = restored.nodes;
+          selectionStore.selectedId = restored.selectedId;
+          setScope(restored.scopeMode, { skipRender: true });
+          renderAll();
+        }
+      };
+
+      // ── DOM References ──────────────────────────────────────────────────
+      const htmlEl = document.documentElement;
+      const canvasViewport = document.getElementById('canvas-viewport');
+      const canvasContainer = document.getElementById('canvas-container');
+      const leftPanelBody = document.getElementById('left-panel-body');
+      const selectionBox = document.getElementById('selection-box');
+      const selectionDimPill = document.getElementById('selection-dim-pill');
+      const snapLinesLayer = document.getElementById('snap-lines-layer');
+      const rulerTop = document.getElementById('ruler-top');
+      const rulerLeft = document.getElementById('ruler-left');
+
+      // ── Helpers ─────────────────────────────────────────────────────────
+      function getActiveGroundIds() {
+        if (scopeStore.mode === 'component') {
+          return treeStore.nodes[scopeStore.activeComponentId].children;
+        }
+        return treeStore.nodes[scopeStore.activePageId].children;
+      }
+
+      function getSelectedNode() {
+        return treeStore.nodes[selectionStore.selectedId] || null;
+      }
+
+      function applyChromeCssVars() {
+        const rootStyle = document.documentElement.style;
+        rootStyle.setProperty('--framerInternalUI-tabContentWidth', chromeStore.leftWidth + 'px');
+        rootStyle.setProperty('--framerInternalUI-rightPanelWidth', chromeStore.rightWidth + 'px');
+        rootStyle.setProperty('--framerInternalUI-chromeMarginLeft', chromeStore.leftWidth + 'px');
+        rootStyle.setProperty('--framerInternalUI-chromeMarginRight', chromeStore.rightWidth + 'px');
+        rootStyle.setProperty('--framerInternalUI-chromeMarginTop', scopeStore.mode === 'component' ? '98px' : '50px');
+      }
+
+      function setScope(mode, opts = {}) {
+        scopeStore.mode = mode;
+        htmlEl.setAttribute('data-scope', mode);
+        document.querySelectorAll('[data-scope-btn]').forEach(btn => {
+          btn.classList.toggle('scope-active', btn.dataset.scopeBtn === mode);
+        });
+        document.getElementById('breadcrumb-target').textContent = mode === 'component' ? 'HeroCard (Isolated)' : 'Home';
+        document.getElementById('status-scope').textContent = mode;
+
+        if (!opts.skipSelectionReset) {
+          selectionStore.selectedId = mode === 'component' ? 'var-default' : 'hero-stack';
+        }
+        applyChromeCssVars();
+        if (!opts.skipRender) renderAll();
+      }
+
+      function selectNode(nodeId, opts = {}) {
+        if (!treeStore.nodes[nodeId]) return;
+        selectionStore.selectedId = nodeId;
+        if (chromeStore.autoSwitchProperties && !opts.keepRightTab) {
+          setRightTab('properties', { skipRender: true });
+        }
+        renderAll();
+      }
+
+      function setLeftTab(tab) {
+        chromeStore.insertOpen = false;
+        chromeStore.leftTab = tab;
+        document.querySelectorAll('[data-left-tab]').forEach(el => {
+          el.classList.toggle('active', el.dataset.leftTab === tab);
+        });
+        document.getElementById('btn-insert-toggle').classList.remove('active');
+        renderLeftPanel();
+      }
+
+      function setRightTab(tab, opts = {}) {
+        chromeStore.rightTab = tab;
+        document.querySelectorAll('[data-right-tab]').forEach(el => {
+          el.classList.toggle('active', el.dataset.rightTab === tab);
+        });
+        document.getElementById('properties-pane').classList.toggle('visible', tab === 'properties');
+        document.getElementById('chat-pane').classList.toggle('visible', tab === 'chat');
+        if (!opts.skipRender) renderInspector();
+      }
+
+      function setMainView(view) {
+        chromeStore.mainView = view;
+        document.querySelectorAll('[data-mainview]').forEach(el => {
+          el.classList.toggle('active', el.dataset.mainview === view);
+        });
+        document.getElementById('code-view-stage').classList.toggle('visible', view === 'code');
+        document.getElementById('preview-overlay-bar').classList.toggle('visible', view === 'preview');
+        document.getElementById('floating-toolbar').style.display = view === 'design' ? 'flex' : 'none';
+        if (view === 'code') renderCodeEditor();
+      }
+
+      // ── Escape Cascade (page -> parent -> clear -> exit isolation) ─────
+      function runEscapeCascade() {
+        const openPopovers = document.querySelectorAll('.inspector-popover.open');
+        if (openPopovers.length > 0) {
+          openPopovers.forEach(p => p.classList.remove('open'));
+          return;
+        }
+        if (chromeStore.mainView !== 'design') {
+          setMainView('design');
+          return;
+        }
+        const current = getSelectedNode();
+        if (current && current.parentId && treeStore.nodes[current.parentId] && current.parentId !== scopeStore.activePageId && current.parentId !== scopeStore.activeComponentId) {
+          selectNode(current.parentId);
+          return;
+        }
+        if (selectionStore.selectedId) {
+          selectionStore.selectedId = null;
+          renderAll();
+          return;
+        }
+        if (scopeStore.mode === 'component') {
+          setScope('page');
+        }
+      }
+
+      // ── Canvas Transform & 20px Rulers ──────────────────────────────────
+      function applyCanvasTransform() {
+        canvasContainer.style.transform =
+          'scale(' + canvasStore.zoom + ') translate3d(' + canvasStore.offsetX + 'px, ' + canvasStore.offsetY + 'px, 0)';
+        const pct = Math.round(canvasStore.zoom * 100) + '%';
+        document.getElementById('top-zoom-readout').textContent = pct;
+        document.getElementById('status-zoom').textContent = pct;
+        drawRulers();
+        updateSelectionOverlay();
+      }
+
+      function drawRulers() {
+        const vpRect = canvasViewport.getBoundingClientRect();
+        if (vpRect.width <= 20 || vpRect.height <= 20) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(1, Math.floor(vpRect.width - 20));
+        const h = Math.max(1, Math.floor(vpRect.height - 20));
+
+        rulerTop.width = w * dpr;
+        rulerTop.height = 20 * dpr;
+        rulerTop.style.width = w + 'px';
+        rulerTop.style.height = '20px';
+
+        rulerLeft.width = 20 * dpr;
+        rulerLeft.height = h * dpr;
+        rulerLeft.style.width = '20px';
+        rulerLeft.style.height = h + 'px';
+
+        const ctxT = rulerTop.getContext('2d');
+        const ctxL = rulerLeft.getContext('2d');
+        const isLight = htmlEl.getAttribute('data-theme') === 'light';
+        const tickColor = isLight ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.2)';
+        const labelColor = isLight ? '#666666' : '#7a7a80';
+
+        const stepWorld = canvasStore.zoom < 0.4 ? 200 : (canvasStore.zoom < 0.9 ? 100 : 50);
+
+        ctxT.scale(dpr, dpr);
+        ctxT.clearRect(0, 0, w, 20);
+        ctxT.strokeStyle = tickColor;
+        ctxT.fillStyle = labelColor;
+        ctxT.font = '9px monospace';
+
+        const startX = Math.floor((-canvasStore.offsetX) / stepWorld) * stepWorld;
+        const endX = startX + (w / canvasStore.zoom) + stepWorld * 2;
+        for (let wx = startX; wx <= endX; wx += stepWorld) {
+          const sx = (wx + canvasStore.offsetX) * canvasStore.zoom - 20;
+          if (sx < -20 || sx > w + 20) continue;
+          ctxT.beginPath();
+          ctxT.moveTo(sx, 12);
+          ctxT.lineTo(sx, 20);
+          ctxT.stroke();
+          ctxT.fillText(String(Math.round(wx)), sx + 3, 10);
+        }
+
+        ctxL.scale(dpr, dpr);
+        ctxL.clearRect(0, 0, 20, h);
+        ctxL.strokeStyle = tickColor;
+        ctxL.fillStyle = labelColor;
+        ctxL.font = '9px monospace';
+
+        const startY = Math.floor((-canvasStore.offsetY) / stepWorld) * stepWorld;
+        const endY = startY + (h / canvasStore.zoom) + stepWorld * 2;
+        for (let wy = startY; wy <= endY; wy += stepWorld) {
+          const sy = (wy + canvasStore.offsetY) * canvasStore.zoom - 20;
+          if (sy < -20 || sy > h + 20) continue;
+          ctxL.beginPath();
+          ctxL.moveTo(12, sy);
+          ctxL.lineTo(20, sy);
+          ctxL.stroke();
+          ctxL.save();
+          ctxL.translate(10, sy + 3);
+          ctxL.rotate(-Math.PI / 2);
+          ctxL.fillText(String(Math.round(wy)), -18, 0);
+          ctxL.restore();
+        }
+      }
+
+      // ── Render Canvas Tree (DOM / React-style Scaled Scene) ─────────────
+      function renderNodeRecursive(nodeId) {
+        const node = treeStore.nodes[nodeId];
+        if (!node) return null;
+
+        const el = document.createElement(node.type === 'RichTextNode' ? 'div' : 'div');
+        el.className = 'canvas-node';
+        el.dataset.nodeId = node.id;
+        el.dataset.selected = String(selectionStore.selectedId === node.id);
+        if (selectionStore.agentUpdatingIds.has(node.id)) {
+          el.dataset.agentUpdating = 'true';
+        }
+
+        el.style.display = node.visible === false ? 'none' : (node.layout === 'grid' ? 'grid' : (node.layout === 'stack' ? 'flex' : 'block'));
+        if (node.layout === 'stack') {
+          el.style.flexDirection = node.stackDirection === 'horizontal' ? 'row' : 'column';
+          el.style.justifyContent = node.stackDistribution || 'flex-start';
+          el.style.alignItems = node.stackAlignment || 'stretch';
+          el.style.gap = (node.gap || 0) + 'px';
+        } else if (node.layout === 'grid') {
+          el.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+          el.style.gap = (node.gap || 12) + 'px';
+        }
+
+        el.style.padding = (node.padding || 0) + 'px';
+        el.style.opacity = node.opacity !== undefined ? String(node.opacity) : '1';
+        el.style.overflow = node.overflow || 'visible';
+        el.style.borderRadius = (node.radius || 0) + 'px';
+        if (node.borderWidth > 0) {
+          el.style.border = node.borderWidth + 'px solid ' + (node.borderColor || '#2c2c2e');
+        }
+        if (node.shadow === 'soft') {
+          el.style.boxShadow = '0 10px 28px rgba(0, 0, 0, 0.28)';
+        } else if (node.shadow === 'medium') {
+          el.style.boxShadow = '0 18px 42px rgba(136, 85, 255, 0.25)';
+        }
+
+        if (node.position === 'absolute') {
+          el.style.position = 'absolute';
+          el.style.top = (node.top || 0) + 'px';
+          el.style.left = (node.left || 0) + 'px';
+        }
+
+        if (node.optionalStyles) {
+          if (node.optionalStyles.blendingMode) el.style.mixBlendMode = node.optionalStyles.blendingMode;
+          if (node.optionalStyles.blur) el.style.filter = 'blur(' + node.optionalStyles.blur + 'px)';
+          if (node.optionalStyles.zIndex) el.style.zIndex = String(node.optionalStyles.zIndex);
+          if (node.optionalStyles.transform3d) el.style.transform = 'perspective(600px) rotateY(' + node.optionalStyles.transform3d + 'deg)';
+        }
+
+        if (node.widthMode === 'fill') {
+          el.style.width = '100%';
+        } else if (node.widthMode === 'fit') {
+          el.style.width = 'fit-content';
+        } else {
+          el.style.width = (node.width || 120) + 'px';
+        }
+
+        if (node.heightMode === 'fit') {
+          el.style.height = 'auto';
+        } else if (node.heightMode === 'fill') {
+          el.style.height = '100%';
+        } else {
+          el.style.height = (node.height || 40) + 'px';
+        }
+
+        if (node.type === 'RichTextNode') {
+          el.style.color = node.fill || '#ffffff';
+          el.style.fontFamily = node.fontFamily || 'Inter, sans-serif';
+          el.style.fontWeight = String(node.fontWeight || 500);
+          el.style.fontSize = (node.fontSize || 16) + 'px';
+          el.style.lineHeight = String(node.lineHeight || 1.3);
+          el.style.letterSpacing = node.letterSpacing || '0em';
+          if (node.textBalance) el.style.textWrap = 'balance';
+          el.textContent = node.text || '';
+        } else if (node.type === 'ComponentInstanceNode') {
+          el.style.background = node.fill || '#0099ff';
+          el.style.color = node.textColor || '#ffffff';
+          el.style.fontFamily = node.fontFamily || 'Inter, sans-serif';
+          el.style.fontWeight = String(node.fontWeight || 550);
+          el.style.fontSize = (node.fontSize || 12) + 'px';
+          el.textContent = node.text || node.componentName || 'Instance';
+          el.style.cursor = 'pointer';
+        } else if (node.type === 'ShaderNode') {
+          el.className += ' node-shader-card';
+          el.style.background = node.fill || '#12151f';
+          const intensity = (node.shaderUniforms && node.shaderUniforms.u_intensity) || 0.68;
+          const glow = document.createElement('div');
+          glow.className = 'shader-glow';
+          glow.style.opacity = String(intensity);
+          const meta = document.createElement('div');
+          meta.className = 'shader-meta';
+          meta.innerHTML = '<span>ShaderNode · GLSL Multi-Pass</span><span>u_intensity=' + intensity.toFixed(2) + '</span>';
+          el.appendChild(glow);
+          el.appendChild(meta);
+        } else {
+          el.style.background = node.fill || 'transparent';
+        }
+
+        if (node.children && node.children.length > 0) {
+          for (const childId of node.children) {
+            const childEl = renderNodeRecursive(childId);
+            if (childEl) el.appendChild(childEl);
+          }
+        }
+
+        el.addEventListener('mousedown', (ev) => {
+          if (chromeStore.activeTool === 'hand' || canvasStore.spacePressed || chromeStore.mainView === 'preview') return;
+          ev.stopPropagation();
+          selectNode(node.id);
+        });
+
+        return el;
+      }
+
+      function renderCanvas() {
+        canvasContainer.innerHTML = '';
+        const groundIds = getActiveGroundIds();
+
+        for (const gid of groundIds) {
+          const g = treeStore.nodes[gid];
+          if (!g) continue;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'ground-artboard' + (g.isReplica ? ' is-replica' : '');
+          wrap.dataset.nodeId = g.id;
+          wrap.style.left = g.x + 'px';
+          wrap.style.top = g.y + 'px';
+          wrap.style.width = g.width + 'px';
+          wrap.style.height = g.height + 'px';
+
+          const header = document.createElement('div');
+          header.className = 'artboard-header' + (selectionStore.selectedId === g.id ? ' selected' : '');
+          const tag = g.isPrimary ? 'Primary' : (g.isReplica ? 'Replica' : 'Frame');
+          header.innerHTML =
+            '<span class="artboard-header-title"><span>' + g.name + '</span><span class="bp-badge">· ' + g.width + '×' + g.height + '</span></span>' +
+            '<span class="bp-badge">' + tag + '</span>';
+
+          header.addEventListener('mousedown', (ev) => {
+            ev.stopPropagation();
+            if (chromeStore.activeTool === 'hand' || canvasStore.spacePressed) return;
+            selectNode(g.id);
+            startGroundDrag(ev, g);
+          });
+
+          const surface = document.createElement('div');
+          surface.className = 'artboard-surface canvas-node';
+          surface.dataset.nodeId = g.id;
+          surface.dataset.selected = String(selectionStore.selectedId === g.id);
+          if (selectionStore.agentUpdatingIds.has(g.id)) {
+            surface.dataset.agentUpdating = 'true';
+          }
+          surface.style.background = g.fill || '#141417';
+          surface.style.display = g.layout === 'grid' ? 'grid' : 'flex';
+          surface.style.flexDirection = g.stackDirection === 'horizontal' ? 'row' : 'column';
+          surface.style.gap = (g.gap || 0) + 'px';
+          surface.style.padding = (g.padding || 0) + 'px';
+          surface.style.border = g.borderWidth > 0 ? (g.borderWidth + 'px solid ' + g.borderColor) : '';
+          surface.style.borderRadius = (g.radius || 2) + 'px';
+          surface.style.opacity = g.opacity !== undefined ? String(g.opacity) : '1';
+
+          surface.addEventListener('mousedown', (ev) => {
+            if (chromeStore.activeTool === 'hand' || canvasStore.spacePressed || chromeStore.mainView === 'preview') return;
+            if (ev.target === surface) {
+              ev.stopPropagation();
+              selectNode(g.id);
+            }
+          });
+
+          for (const childId of (g.children || [])) {
+            const childEl = renderNodeRecursive(childId);
+            if (childEl) surface.appendChild(childEl);
+          }
+
+          wrap.appendChild(header);
+          wrap.appendChild(surface);
+          canvasContainer.appendChild(wrap);
+        }
+
+        applyCanvasTransform();
+      }
+
+      function updateSelectionOverlay() {
+        const sid = selectionStore.selectedId;
+        if (!sid || chromeStore.mainView !== 'design') {
+          selectionBox.classList.remove('visible');
+          return;
+        }
+        const target = canvasContainer.querySelector('[data-node-id="' + sid + '"]');
+        if (!target) {
+          selectionBox.classList.remove('visible');
+          return;
+        }
+        const vpRect = canvasViewport.getBoundingClientRect();
+        const tRect = target.getBoundingClientRect();
+        if (tRect.width === 0 && tRect.height === 0) {
+          selectionBox.classList.remove('visible');
+          return;
+        }
+
+        const left = tRect.left - vpRect.left;
+        const top = tRect.top - vpRect.top;
+        selectionBox.style.left = left + 'px';
+        selectionBox.style.top = top + 'px';
+        selectionBox.style.width = tRect.width + 'px';
+        selectionBox.style.height = tRect.height + 'px';
+        selectionBox.classList.add('visible');
+
+        const node = getSelectedNode();
+        const w = node ? Math.round(tRect.width / canvasStore.zoom) : Math.round(tRect.width);
+        const h = node ? Math.round(tRect.height / canvasStore.zoom) : Math.round(tRect.height);
+        selectionDimPill.textContent = w + ' × ' + h;
+      }
+
+      // ── Artboard Dragging + SnapLines (chunk-YLB3DCHD.mjs) ──────────────
+      function startGroundDrag(startEv, groundNode) {
+        const startX = startEv.clientX;
+        const startY = startEv.clientY;
+        const origX = groundNode.x;
+        const origY = groundNode.y;
+        const beforeSnapshot = undoRedoManager.snapshot();
+        let moved = false;
+
+        function onMove(ev) {
+          const dx = (ev.clientX - startX) / canvasStore.zoom;
+          const dy = (ev.clientY - startY) / canvasStore.zoom;
+          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) moved = true;
+          let nx = Math.round(origX + dx);
+          let ny = Math.round(origY + dy);
+
+          if (ev.shiftKey) {
+            if (Math.abs(dx) > Math.abs(dy)) ny = origY;
+            else nx = origX;
+          }
+
+          snapLinesLayer.innerHTML = '';
+          const snapDisabled = ev.ctrlKey || ev.metaKey;
+          if (!snapDisabled) {
+            for (const gid of getActiveGroundIds()) {
+              if (gid === groundNode.id) continue;
+              const other = treeStore.nodes[gid];
+              if (!other) continue;
+              if (Math.abs(ny - other.y) < 12) {
+                ny = other.y;
+                const line = document.createElement('div');
+                line.className = 'snap-line';
+                line.style.height = '1px';
+                line.style.left = '20px';
+                line.style.right = '0';
+                line.style.top = ((ny + canvasStore.offsetY) * canvasStore.zoom) + 'px';
+                snapLinesLayer.appendChild(line);
+              }
+            }
+          }
+
+          groundNode.x = nx;
+          groundNode.y = ny;
+          const wrap = canvasContainer.querySelector('.ground-artboard[data-node-id="' + groundNode.id + '"]');
+          if (wrap) {
+            wrap.style.left = nx + 'px';
+            wrap.style.top = ny + 'px';
+          }
+          updateSelectionOverlay();
+        }
+
+        function onUp() {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          snapLinesLayer.innerHTML = '';
+          if (moved) {
+            const afterSnapshot = undoRedoManager.snapshot();
+            undoRedoManager.undoBuffer.push({ label: 'Move Artboard', before: beforeSnapshot, after: afterSnapshot });
+            undoRedoManager.redoBuffer = [];
+            renderStatusBar();
+          }
+        }
+
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      }
+
+      // ── Left Panel Rendering (Pages | Layers | Assets | Insert) ─────────
+      function renderLeftPanel() {
+        leftPanelBody.innerHTML = '';
+
+        if (chromeStore.insertOpen) {
+          const backRow = document.createElement('div');
+          backRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;';
+          backRow.innerHTML = '<strong style="font-size:11px;">Insert Elements</strong><button class="status-action-btn" id="btn-close-insert">Done</button>';
+          leftPanelBody.appendChild(backRow);
+          document.getElementById('btn-close-insert').onclick = () => setLeftTab(chromeStore.leftTab);
+
+          const search = document.createElement('input');
+          search.className = 'insert-search';
+          search.placeholder = 'Search frames, shaders, components…';
+          leftPanelBody.appendChild(search);
+
+          const categories = [
+            {
+              title: 'Layout Primitives',
+              items: [
+                { kind: 'FrameNode', label: 'Frame', tag: 'F' },
+                { kind: 'StackNode', label: 'Stack', tag: 'S' },
+                { kind: 'GridNode', label: 'Grid', tag: 'G' }
+              ]
+            },
+            {
+              title: 'Content & Shaders',
+              items: [
+                { kind: 'RichTextNode', label: 'RichText', tag: 'T' },
+                { kind: 'ShaderNode', label: 'ShaderNode', tag: 'W' },
+                { kind: 'ComponentInstanceNode', label: 'HeroCard', tag: 'C' }
+              ]
+            }
+          ];
+
+          const renderInsertGroups = (query = '') => {
+            leftPanelBody.querySelectorAll('.insert-group-wrap').forEach(n => n.remove());
+            const q = query.trim().toLowerCase();
+            for (const cat of categories) {
+              const filtered = cat.items.filter(i => !q || i.label.toLowerCase().includes(q) || i.kind.toLowerCase().includes(q));
+              if (!filtered.length) continue;
+              const wrap = document.createElement('div');
+              wrap.className = 'insert-group-wrap';
+              const lbl = document.createElement('div');
+              lbl.className = 'panel-section-label';
+              lbl.textContent = cat.title;
+              const grid = document.createElement('div');
+              grid.className = 'insert-grid';
+              for (const item of filtered) {
+                const card = document.createElement('button');
+                card.className = 'insert-card';
+                card.innerHTML = '<span class="tree-tag">' + item.tag + '</span><span>' + item.label + '</span>';
+                card.onclick = () => insertElementIntoActiveGround(item.kind);
+                grid.appendChild(card);
+              }
+              wrap.appendChild(lbl);
+              wrap.appendChild(grid);
+              leftPanelBody.appendChild(wrap);
+            }
+          };
+
+          renderInsertGroups();
+          search.oninput = () => renderInsertGroups(search.value);
+          return;
+        }
+
+        if (chromeStore.leftTab === 'pages') {
+          const sec1 = document.createElement('div');
+          sec1.className = 'panel-section-label';
+          sec1.textContent = 'Web Pages';
+          leftPanelBody.appendChild(sec1);
+
+          for (const p of treeStore.pages) {
+            const row = document.createElement('div');
+            row.className = 'tree-item' + (scopeStore.activePageId === p.id && scopeStore.mode === 'page' ? ' selected' : '');
+            row.innerHTML = '<span class="tree-icon">□</span><span class="tree-label">' + p.name + '</span><span class="tree-tag">' + p.path + '</span>';
+            row.onclick = () => {
+              if (p.id === 'page-home') setScope('page');
+            };
+            leftPanelBody.appendChild(row);
+          }
+
+          const sec2 = document.createElement('div');
+          sec2.className = 'panel-section-label';
+          sec2.textContent = 'Breakpoints';
+          leftPanelBody.appendChild(sec2);
+          for (const gid of treeStore.nodes['page-home'].children) {
+            const g = treeStore.nodes[gid];
+            const row = document.createElement('div');
+            row.className = 'tree-item' + (selectionStore.selectedId === g.id ? ' selected' : '');
+            row.innerHTML = '<span class="tree-icon">▣</span><span class="tree-label">' + g.name + '</span><span class="tree-tag">' + g.width + 'px</span>';
+            row.onclick = () => {
+              setScope('page', { skipSelectionReset: true });
+              selectNode(g.id);
+            };
+            leftPanelBody.appendChild(row);
+          }
+          return;
+        }
+
+        if (chromeStore.leftTab === 'assets') {
+          const secC = document.createElement('div');
+          secC.className = 'panel-section-label';
+          secC.textContent = 'Components';
+          leftPanelBody.appendChild(secC);
+
+          for (const comp of ['HeroCard', 'NavPill']) {
+            const row = document.createElement('div');
+            row.className = 'tree-item' + (scopeStore.mode === 'component' && comp === 'HeroCard' ? ' selected' : '');
+            row.innerHTML = '<span class="tree-icon">◆</span><span class="tree-label">' + comp + '</span><span class="tree-tag">Component</span>';
+            row.onclick = () => setScope('component');
+            leftPanelBody.appendChild(row);
+          }
+
+          const secS = document.createElement('div');
+          secS.className = 'panel-section-label';
+          secS.textContent = 'Styles & Color Tokens';
+          leftPanelBody.appendChild(secS);
+          for (const tok of treeStore.colorTokens) {
+            const row = document.createElement('div');
+            row.className = 'tree-item';
+            row.innerHTML = '<span class="swatch-box" style="width:12px;height:12px;background:' + tok.hex + ';"></span><span class="tree-label">' + tok.name + '</span><span class="tree-tag">' + tok.hex + '</span>';
+            leftPanelBody.appendChild(row);
+          }
+
+          const secF = document.createElement('div');
+          secF.className = 'panel-section-label';
+          secF.textContent = 'Code Files';
+          leftPanelBody.appendChild(secF);
+          for (const [fid, file] of Object.entries(treeStore.codeFiles)) {
+            const row = document.createElement('div');
+            row.className = 'tree-item';
+            row.innerHTML = '<span class="tree-icon">{}</span><span class="tree-label">' + file.name + '</span><span class="tree-tag">TSX</span>';
+            row.onclick = () => {
+              chromeStore.activeCodeFileId = fid;
+              setMainView('code');
+            };
+            leftPanelBody.appendChild(row);
+          }
+          return;
+        }
+
+        // Default: Layers Tab
+        const secL = document.createElement('div');
+        secL.className = 'panel-section-label';
+        secL.textContent = scopeStore.mode === 'component' ? 'Component Hierarchy' : 'Page Hierarchy';
+        leftPanelBody.appendChild(secL);
+
+        function renderLayerRow(nodeId, depth) {
+          const node = treeStore.nodes[nodeId];
+          if (!node) return;
+          const row = document.createElement('div');
+          row.className = 'tree-item' + (selectionStore.selectedId === node.id ? ' selected' : '');
+          row.style.paddingLeft = (8 + depth * 14) + 'px';
+          const icon = node.type === 'RichTextNode' ? 'T'
+            : (node.type === 'ShaderNode' ? '✦'
+            : (node.type === 'ComponentInstanceNode' ? '◆'
+            : (node.layout === 'stack' ? '▤' : '□')));
+          const shortType = node.type.replace('Node', '');
+          row.innerHTML =
+            '<span class="tree-icon">' + icon + '</span>' +
+            '<span class="tree-label">' + node.name + '</span>' +
+            '<span class="tree-tag">' + shortType + '</span>';
+          row.onclick = () => selectNode(node.id);
+          leftPanelBody.appendChild(row);
+
+          for (const cid of (node.children || [])) {
+            renderLayerRow(cid, depth + 1);
+          }
+        }
+
+        for (const gid of getActiveGroundIds()) {
+          renderLayerRow(gid, 0);
+        }
+      }
+
+      // ── Right Inspector: 9 Ordered Sections (chunk-5R36M5YW.mjs) ────────
+      function createPropRow(label, controlEl) {
+        const row = document.createElement('div');
+        row.className = 'prop-row';
+        const lbl = document.createElement('span');
+        lbl.className = 'prop-label';
+        lbl.textContent = label;
+        const ctrl = document.createElement('div');
+        ctrl.className = 'prop-control';
+        ctrl.appendChild(controlEl);
+        row.appendChild(lbl);
+        row.appendChild(ctrl);
+        return row;
+      }
+
+      function createNumericInput(value, onCommit, suffix = '') {
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.className = 'fresco-input mono';
+        input.value = String(value ?? 0);
+        input.title = suffix;
+        input.onchange = () => onCommit(Number(input.value) || 0);
+        return input;
+      }
+
+      function createSelect(options, current, onChange) {
+        const sel = document.createElement('select');
+        sel.className = 'fresco-select';
+        for (const opt of options) {
+          const o = document.createElement('option');
+          o.value = opt.value;
+          o.textContent = opt.label;
+          if (opt.value === current) o.selected = true;
+          sel.appendChild(o);
+        }
+        sel.onchange = () => onChange(sel.value);
+        return sel;
+      }
+
+      function createColorField(hexValue, onChange) {
+        const wrap = document.createElement('div');
+        wrap.className = 'swatch-input-wrap';
+        const box = document.createElement('input');
+        box.type = 'color';
+        box.className = 'swatch-box';
+        box.value = /^#[0-9a-fA-F]{6}$/.test(hexValue || '') ? hexValue : '#141417';
+        const hex = document.createElement('input');
+        hex.type = 'text';
+        hex.className = 'swatch-hex';
+        hex.value = hexValue || 'transparent';
+        box.oninput = () => {
+          hex.value = box.value;
+          onChange(box.value);
+        };
+        hex.onchange = () => onChange(hex.value);
+        wrap.appendChild(box);
+        wrap.appendChild(hex);
+        return wrap;
+      }
+
+      function collectSubtreeColors(nodeId, out = new Map()) {
+        const n = treeStore.nodes[nodeId];
+        if (!n) return out;
+        if (n.fill && n.fill !== 'transparent') {
+          if (!out.has(n.fill)) out.set(n.fill, []);
+          out.get(n.fill).push(n.id);
+        }
+        if (n.borderWidth > 0 && n.borderColor) {
+          if (!out.has(n.borderColor)) out.set(n.borderColor, []);
+          out.get(n.borderColor).push(n.id);
+        }
+        for (const cid of (n.children || [])) {
+          collectSubtreeColors(cid, out);
+        }
+        return out;
+      }
+
+      function renderInspector() {
+        const node = getSelectedNode();
+        const emptyEl = document.getElementById('inspector-empty');
+        const sectionsWrap = document.getElementById('inspector-sections');
+
+        if (!node) {
+          emptyEl.style.display = 'block';
+          sectionsWrap.style.display = 'none';
+          return;
+        }
+
+        emptyEl.style.display = 'none';
+        sectionsWrap.style.display = 'block';
+
+        const mutateNode = (label, fn) => undoRedoManager.commitMutation(label, () => fn(treeStore.nodes[node.id]));
+
+        // 1. Context & Component / Shader Controls
+        const ctxSec = document.querySelector('[data-inspector-section="context-controls"]');
+        const ctxBody = document.getElementById('body-context-controls');
+        ctxBody.innerHTML = '';
+        if (node.type === 'ComponentInstanceNode' || node.type === 'ShaderNode') {
+          ctxSec.style.display = 'block';
+          if (node.type === 'ComponentInstanceNode') {
+            document.getElementById('context-controls-title').textContent = 'Component · ' + node.componentName;
+            ctxBody.appendChild(createPropRow('Variant', createSelect([
+              { value: 'Default', label: 'Default' },
+              { value: 'Primary', label: 'Primary' },
+              { value: 'Hover', label: 'Hover' }
+            ], node.variant || 'Default', v => mutateNode('Change Variant', n => { n.variant = v; }))));
+
+            const textInp = document.createElement('input');
+            textInp.className = 'fresco-input';
+            textInp.value = node.text || '';
+            textInp.onchange = () => mutateNode('Edit Component Text', n => { n.text = textInp.value; });
+            ctxBody.appendChild(createPropRow('Label', textInp));
+
+            const isoBtn = document.createElement('button');
+            isoBtn.className = 'fresco-btn';
+            isoBtn.style.width = '100%';
+            isoBtn.textContent = 'Edit Component Isolated →';
+            isoBtn.onclick = () => setScope('component');
+            ctxBody.appendChild(createPropRow('Source', isoBtn));
+          } else {
+            document.getElementById('context-controls-title').textContent = 'ShaderNode Controls';
+            const rWrap = document.createElement('div');
+            rWrap.className = 'range-wrap';
+            const rng = document.createElement('input');
+            rng.type = 'range'; rng.min = '0'; rng.max = '1'; rng.step = '0.02';
+            rng.value = String(node.shaderUniforms ? node.shaderUniforms.u_intensity : 0.68);
+            const rVal = document.createElement('span');
+            rVal.className = 'range-val';
+            rVal.textContent = Number(rng.value).toFixed(2);
+            rng.oninput = () => { rVal.textContent = Number(rng.value).toFixed(2); };
+            rng.onchange = () => mutateNode('Shader u_intensity', n => {
+              n.shaderUniforms = n.shaderUniforms || {};
+              n.shaderUniforms.u_intensity = Number(rng.value);
+            });
+            rWrap.appendChild(rng); rWrap.appendChild(rVal);
+            ctxBody.appendChild(createPropRow('u_intensity', rWrap));
+
+            ctxBody.appendChild(createPropRow('u_speed', createNumericInput(
+              node.shaderUniforms ? node.shaderUniforms.u_speed : 1.2,
+              v => mutateNode('Shader u_speed', n => { n.shaderUniforms.u_speed = v; })
+            )));
+          }
+        } else {
+          ctxSec.style.display = 'none';
+        }
+
+        // 2. Position & Breakpoint Geometry
+        const posBody = document.getElementById('body-position');
+        posBody.innerHTML = '';
+        posBody.appendChild(createPropRow('Type', createSelect([
+          { value: 'relative', label: 'Relative' },
+          { value: 'absolute', label: 'Absolute' },
+          { value: 'fixed', label: 'Fixed' },
+          { value: 'sticky', label: 'Sticky' }
+        ], node.position || 'relative', v => mutateNode('Position Type', n => { n.position = v; }))));
+
+        if (node.isGround || node.position === 'absolute') {
+          const xySplit = document.createElement('div');
+          xySplit.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;';
+          xySplit.appendChild(createNumericInput(node.isGround ? node.x : (node.left || 0), v => mutateNode('Move X', n => { if (n.isGround) n.x = v; else n.left = v; })));
+          xySplit.appendChild(createNumericInput(node.isGround ? node.y : (node.top || 0), v => mutateNode('Move Y', n => { if (n.isGround) n.y = v; else n.top = v; })));
+          posBody.appendChild(createPropRow('X / Y', xySplit));
+        }
+
+        // 3. Size
+        const sizeBody = document.getElementById('body-size');
+        sizeBody.innerHTML = '';
+        const wSplit = document.createElement('div');
+        wSplit.className = 'prop-split';
+        wSplit.appendChild(createNumericInput(node.width || 120, v => mutateNode('Set Width', n => { n.width = Math.max(10, v); })));
+        wSplit.appendChild(createSelect([
+          { value: 'fixed', label: 'Fixed' },
+          { value: 'fill', label: 'Fill' },
+          { value: 'fit', label: 'Fit' },
+          { value: 'relative', label: 'Rel %' }
+        ], node.widthMode || 'fixed', v => mutateNode('Width Mode', n => { n.widthMode = v; })));
+        sizeBody.appendChild(createPropRow('Width', wSplit));
+
+        const hSplit = document.createElement('div');
+        hSplit.className = 'prop-split';
+        hSplit.appendChild(createNumericInput(node.height || 40, v => mutateNode('Set Height', n => { n.height = Math.max(10, v); })));
+        hSplit.appendChild(createSelect([
+          { value: 'fixed', label: 'Fixed' },
+          { value: 'fill', label: 'Fill' },
+          { value: 'fit', label: 'Fit' },
+          { value: 'viewport', label: '100vh' }
+        ], node.heightMode || 'fixed', v => mutateNode('Height Mode', n => { n.heightMode = v; })));
+        sizeBody.appendChild(createPropRow('Height', hSplit));
+
+        if (node.optionalStyles && node.optionalStyles.minMaxSize) {
+          sizeBody.appendChild(createPropRow('Max Width', createNumericInput(node.maxWidth || 1440, v => mutateNode('Max Width', n => { n.maxWidth = v; }))));
+        }
+
+        // 4. Layout (Stack / Grid)
+        const layoutSec = document.querySelector('[data-inspector-section="layout"]');
+        const layoutBody = document.getElementById('body-layout');
+        layoutBody.innerHTML = '';
+        if (node.type !== 'RichTextNode') {
+          layoutSec.style.display = 'block';
+          const toggle = document.createElement('div');
+          toggle.className = 'prop-toggle-group';
+          for (const mode of ['stack', 'grid']) {
+            const b = document.createElement('button');
+            b.className = 'prop-toggle-btn' + ((node.layout || 'stack') === mode ? ' active' : '');
+            b.textContent = mode === 'stack' ? 'Stack' : 'Grid';
+            b.onclick = () => mutateNode('Layout Mode', n => { n.layout = mode; });
+            toggle.appendChild(b);
+          }
+          layoutBody.appendChild(createPropRow('Type', toggle));
+
+          if ((node.layout || 'stack') === 'stack') {
+            const dirToggle = document.createElement('div');
+            dirToggle.className = 'prop-toggle-group';
+            for (const dir of ['horizontal', 'vertical']) {
+              const b = document.createElement('button');
+              b.className = 'prop-toggle-btn' + ((node.stackDirection || 'vertical') === dir ? ' active' : '');
+              b.textContent = dir === 'horizontal' ? '→ Horiz' : '↓ Vert';
+              b.onclick = () => mutateNode('Stack Direction', n => { n.stackDirection = dir; });
+              dirToggle.appendChild(b);
+            }
+            layoutBody.appendChild(createPropRow('Direction', dirToggle));
+
+            layoutBody.appendChild(createPropRow('Distribute', createSelect([
+              { value: 'flex-start', label: 'Start' },
+              { value: 'center', label: 'Center' },
+              { value: 'flex-end', label: 'End' },
+              { value: 'space-between', label: 'Space Between' }
+            ], node.stackDistribution || 'flex-start', v => mutateNode('Distribute', n => { n.stackDistribution = v; }))));
+          }
+
+          layoutBody.appendChild(createPropRow('Gap', createNumericInput(node.gap || 0, v => mutateNode('Set Gap', n => { n.gap = Math.max(0, v); }))));
+          layoutBody.appendChild(createPropRow('Padding', createNumericInput(node.padding || 0, v => mutateNode('Set Padding', n => { n.padding = Math.max(0, v); }))));
+        } else {
+          layoutSec.style.display = 'none';
+        }
+
+        // 5. Effects (+ Menu)
+        const effectsBody = document.getElementById('body-effects');
+        effectsBody.innerHTML = '';
+        const effects = node.effects || [];
+        if (effects.length === 0) {
+          const hint = document.createElement('div');
+          hint.style.cssText = 'font-size:11px;color:var(--fresco-text-muted);';
+          hint.textContent = 'No effects — click + to attach Appear, Scroll or Hover.';
+          effectsBody.appendChild(hint);
+        } else {
+          const list = document.createElement('div');
+          list.className = 'effect-chip-list';
+          effects.forEach((eff, idx) => {
+            const chip = document.createElement('div');
+            chip.className = 'effect-chip';
+            chip.innerHTML = '<span>✦ ' + eff + '</span>';
+            const del = document.createElement('button');
+            del.textContent = '×';
+            del.onclick = () => mutateNode('Remove Effect', n => { n.effects.splice(idx, 1); });
+            chip.appendChild(del);
+            list.appendChild(chip);
+          });
+          effectsBody.appendChild(list);
+        }
+
+        // 6. Overlays & Cursor
+        const ocBody = document.getElementById('body-overlays-cursor');
+        ocBody.innerHTML = '';
+        ocBody.appendChild(createPropRow('Cursor', createSelect([
+          { value: 'default', label: 'Default' },
+          { value: 'pointer', label: 'Pointer' },
+          { value: 'spring-custom', label: 'Custom Spring' }
+        ], node.cursor || 'default', v => mutateNode('Cursor', n => { n.cursor = v; }))));
+
+        // 7. Styles
+        const stylesBody = document.getElementById('body-styles');
+        stylesBody.innerHTML = '';
+
+        const opWrap = document.createElement('div');
+        opWrap.className = 'range-wrap';
+        const opRng = document.createElement('input');
+        opRng.type = 'range'; opRng.min = '0'; opRng.max = '1'; opRng.step = '0.02';
+        opRng.value = String(node.opacity ?? 1);
+        const opTxt = document.createElement('span');
+        opTxt.className = 'range-val';
+        opTxt.textContent = Number(opRng.value).toFixed(2);
+        opRng.oninput = () => {
+          opTxt.textContent = Number(opRng.value).toFixed(2);
+          const el = canvasContainer.querySelector('[data-node-id="' + node.id + '"]');
+          if (el) el.style.opacity = opRng.value;
+        };
+        opRng.onchange = () => mutateNode('Opacity', n => { n.opacity = Number(opRng.value); });
+        opWrap.appendChild(opRng); opWrap.appendChild(opTxt);
+        stylesBody.appendChild(createPropRow('Opacity', opWrap));
+
+        const visBtn = document.createElement('button');
+        visBtn.className = 'fresco-btn';
+        visBtn.style.width = '100%';
+        visBtn.textContent = node.visible === false ? 'Hidden (Show)' : 'Visible (Yes)';
+        visBtn.onclick = () => mutateNode('Toggle Visible', n => { n.visible = n.visible === false; });
+        stylesBody.appendChild(createPropRow('Visible', visBtn));
+
+        stylesBody.appendChild(createPropRow('Fill', createColorField(node.fill, hex => mutateNode('Set Fill', n => { n.fill = hex; }))));
+        stylesBody.appendChild(createPropRow('Overflow', createSelect([
+          { value: 'visible', label: 'Visible' },
+          { value: 'hidden', label: 'Hidden' },
+          { value: 'scroll', label: 'Scroll' }
+        ], node.overflow || 'visible', v => mutateNode('Overflow', n => { n.overflow = v; }))));
+        stylesBody.appendChild(createPropRow('Radius', createNumericInput(node.radius || 0, v => mutateNode('Set Radius', n => { n.radius = Math.max(0, v); }))));
+        stylesBody.appendChild(createPropRow('Border', createNumericInput(node.borderWidth || 0, v => mutateNode('Border Width', n => { n.borderWidth = Math.max(0, v); }))));
+        stylesBody.appendChild(createPropRow('Shadows', createSelect([
+          { value: 'none', label: 'None' },
+          { value: 'soft', label: 'Soft Spread' },
+          { value: 'medium', label: 'Elevated' }
+        ], node.shadow || 'none', v => mutateNode('Shadow', n => { n.shadow = v; }))));
+
+        if (node.optionalStyles && node.optionalStyles.blur !== undefined) {
+          stylesBody.appendChild(createPropRow('Blur (px)', createNumericInput(node.optionalStyles.blur, v => mutateNode('Blur', n => { n.optionalStyles.blur = Math.max(0, v); }))));
+        }
+        if (node.optionalStyles && node.optionalStyles.zIndex !== undefined) {
+          stylesBody.appendChild(createPropRow('Z-Index', createNumericInput(node.optionalStyles.zIndex, v => mutateNode('Z-Index', n => { n.optionalStyles.zIndex = v; }))));
+        }
+        if (node.optionalStyles && node.optionalStyles.transform3d !== undefined) {
+          stylesBody.appendChild(createPropRow('Rotate Y', createNumericInput(node.optionalStyles.transform3d, v => mutateNode('3D Rotate Y', n => { n.optionalStyles.transform3d = v; }))));
+        }
+
+        // 8. Typography & Selection Colors
+        const typoBody = document.getElementById('body-typography');
+        typoBody.innerHTML = '';
+        if (node.type === 'RichTextNode' || node.type === 'ComponentInstanceNode') {
+          const textInput = document.createElement('input');
+          textInput.className = 'fresco-input';
+          textInput.value = node.text || '';
+          textInput.onchange = () => mutateNode('Edit Text', n => { n.text = textInput.value; });
+          typoBody.appendChild(createPropRow('Content', textInput));
+
+          typoBody.appendChild(createPropRow('Font', createSelect([
+            { value: 'Inter', label: 'Inter Variable UI' },
+            { value: 'Input Mono', label: 'Input Mono' },
+            { value: 'Georgia', label: 'Georgia Editorial' }
+          ], node.fontFamily || 'Inter', v => mutateNode('Font Family', n => { n.fontFamily = v; }))));
+
+          const szW = document.createElement('div');
+          szW.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;';
+          szW.appendChild(createNumericInput(node.fontSize || 16, v => mutateNode('Font Size', n => { n.fontSize = Math.max(9, v); })));
+          szW.appendChild(createNumericInput(node.fontWeight || 500, v => mutateNode('Font Weight', n => { n.fontWeight = v; })));
+          typoBody.appendChild(createPropRow('Size / Wt', szW));
+        }
+
+        // Aggregated Selection Colors (chunk-5R36M5YW.mjs)
+        const colorsMap = collectSubtreeColors(node.id);
+        if (colorsMap.size > 0) {
+          const grid = document.createElement('div');
+          grid.className = 'selection-colors-grid';
+          for (const [hex, ownerIds] of colorsMap.entries()) {
+            const chip = document.createElement('div');
+            chip.className = 'sel-color-chip';
+            const picker = document.createElement('input');
+            picker.type = 'color';
+            picker.className = 'swatch-box';
+            picker.style.width = '14px';
+            picker.style.height = '14px';
+            picker.value = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#ffffff';
+            picker.onchange = () => {
+              undoRedoManager.commitMutation('Batch Selection Color', () => {
+                for (const oid of ownerIds) {
+                  const target = treeStore.nodes[oid];
+                  if (!target) continue;
+                  if (target.fill === hex) target.fill = picker.value;
+                  if (target.borderColor === hex) target.borderColor = picker.value;
+                }
+              });
+            };
+            const lbl = document.createElement('span');
+            lbl.textContent = hex;
+            chip.appendChild(picker);
+            chip.appendChild(lbl);
+            grid.appendChild(chip);
+          }
+          typoBody.appendChild(createPropRow('Colors', grid));
+        }
+
+        // 9. Scroll Section, Accessibility & Code Overrides
+        const s9Body = document.getElementById('body-scroll-a11y-overrides');
+        s9Body.innerHTML = '';
+        const secInp = document.createElement('input');
+        secInp.className = 'fresco-input mono';
+        secInp.placeholder = '#section-id';
+        secInp.value = node.scrollSectionId || '';
+        secInp.onchange = () => mutateNode('Scroll Target', n => { n.scrollSectionId = secInp.value; });
+        s9Body.appendChild(createPropRow('Scroll ID', secInp));
+
+        s9Body.appendChild(createPropRow('HTML Tag', createSelect([
+          { value: 'div', label: '<div>' },
+          { value: 'section', label: '<section>' },
+          { value: 'header', label: '<header>' },
+          { value: 'main', label: '<main>' },
+          { value: 'h1', label: '<h1>' },
+          { value: 'button', label: '<button>' }
+        ], node.htmlTag || 'div', v => mutateNode('HTML Tag', n => { n.htmlTag = v; }))));
+
+        s9Body.appendChild(createPropRow('Override', createSelect([
+          { value: 'none', label: 'None' },
+          { value: 'SpringOverride.ts', label: 'SpringOverride.ts' },
+          { value: 'HeroShader.tsx', label: 'HeroShader.tsx' }
+        ], node.codeOverride || 'none', v => mutateNode('Code Override', n => { n.codeOverride = v; }))));
+      }
+
+      // ── Insert Elements into Active Ground Artboard ─────────────────────
+      function insertElementIntoActiveGround(kind) {
+        const groundIds = getActiveGroundIds();
+        const targetGroundId = groundIds[0];
+        if (!targetGroundId || !treeStore.nodes[targetGroundId]) return;
+
+        const newId = 'node-' + Math.random().toString(36).slice(2, 7);
+        const base = {
+          id: newId,
+          type: kind === 'StackNode' || kind === 'GridNode' || kind === 'VectorNode' ? 'FrameNode' : kind,
+          name: kind.replace('Node', ''),
+          parentId: targetGroundId,
+          width: kind === 'RichTextNode' ? 320 : 260,
+          widthMode: kind === 'RichTextNode' ? 'fit' : 'fixed',
+          height: kind === 'RichTextNode' ? 40 : 120,
+          heightMode: kind === 'RichTextNode' ? 'fit' : 'fixed',
+          layout: kind === 'GridNode' ? 'grid' : 'stack',
+          stackDirection: 'vertical',
+          stackDistribution: 'center',
+          stackAlignment: 'center',
+          gap: 10,
+          padding: 16,
+          position: 'relative',
+          fill: kind === 'RichTextNode' ? '#f5f5f7' : (kind === 'ComponentInstanceNode' ? '#0099ff' : '#1f1f25'),
+          opacity: 1,
+          visible: true,
+          overflow: 'hidden',
+          radius: kind === 'VectorNode' ? 999 : 10,
+          borderWidth: 1,
+          borderColor: '#2d2d35',
+          shadow: 'none',
+          effects: [],
+          optionalStyles: {},
+          htmlTag: 'div',
+          children: []
+        };
+
+        if (kind === 'RichTextNode') {
+          base.text = 'New Editorial Heading';
+          base.fontFamily = 'Inter';
+          base.fontWeight = 550;
+          base.fontSize = 22;
+          base.lineHeight = 1.25;
+        } else if (kind === 'ComponentInstanceNode') {
+          base.componentName = 'HeroCard';
+          base.text = 'New HeroCard Instance';
+          base.height = 44;
+        } else if (kind === 'ShaderNode') {
+          base.shaderUniforms = { u_intensity: 0.72, u_speed: 1.0, mouseEnabled: true };
+        }
+
+        undoRedoManager.commitMutation('Insert ' + kind, () => {
+          treeStore.nodes[newId] = base;
+          treeStore.nodes[targetGroundId].children.push(newId);
+          selectionStore.selectedId = newId;
+        });
+      }
+
+      // ── Code View Sync ──────────────────────────────────────────────────
+      function renderCodeEditor() {
+        const file = treeStore.codeFiles[chromeStore.activeCodeFileId];
+        if (!file) return;
+        document.getElementById('code-active-filename').textContent = file.name;
+        const ta = document.getElementById('code-editor-input');
+        ta.value = file.content;
+        updateCodeGutter(file.content);
+
+        const stage = document.getElementById('code-preview-stage');
+        const shader = treeStore.nodes['shader-stage'];
+        const intensity = (shader && shader.shaderUniforms && shader.shaderUniforms.u_intensity) || 0.68;
+        stage.innerHTML =
+          '<div style="width:100%;height:240px;border-radius:14px;position:relative;overflow:hidden;border:1px solid var(--fresco-divider-strong);padding:18px;display:flex;align-items:flex-end;background:#12151f;">' +
+          '<div class="shader-glow" style="opacity:' + intensity + ';"></div>' +
+          '<div class="shader-meta"><span>Preview · ' + file.name + '</span><span>u_intensity=' + Number(intensity).toFixed(2) + '</span></div>' +
+          '</div>';
+      }
+
+      function updateCodeGutter(text) {
+        const lines = String(text || '').split('\n').length;
+        const nums = [];
+        for (let i = 1; i <= lines; i++) nums.push(i);
+        document.getElementById('code-gutter').innerHTML = nums.join('<br/>');
+      }
+
+      // ── Status Bar ──────────────────────────────────────────────────────
+      function renderStatusBar() {
+        document.getElementById('status-scope').textContent = scopeStore.mode;
+        document.getElementById('status-selection').textContent = selectionStore.selectedId || 'none';
+        document.getElementById('status-node-count').textContent = String(Object.keys(treeStore.nodes).length);
+        document.getElementById('undo-count').textContent = String(undoRedoManager.undoBuffer.length);
+        document.getElementById('redo-count').textContent = String(undoRedoManager.redoBuffer.length);
+      }
+
+      function renderAll() {
+        renderLeftPanel();
+        renderCanvas();
+        renderInspector();
+        renderStatusBar();
+      }
+
+      // ── Agent Pulse & Chat Exec ─────────────────────────────────────────
+      function pulseAgentHighlight(nodeId, durationMs = 2000) {
+        if (!nodeId) return;
+        selectionStore.agentUpdatingIds.add(nodeId);
+        renderCanvas();
+        setTimeout(() => {
+          selectionStore.agentUpdatingIds.delete(nodeId);
+          renderCanvas();
+        }, durationMs);
+      }
+
+      function appendChatLog(text, isAgent = true) {
+        const log = document.getElementById('chat-log');
+        const msg = document.createElement('div');
+        msg.className = 'chat-msg' + (isAgent ? ' agent' : '');
+        msg.innerHTML = text;
+        log.appendChild(msg);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      // ── Event Bindings ──────────────────────────────────────────────────
+      document.querySelectorAll('[data-mainview]').forEach(btn => {
+        btn.addEventListener('click', () => setMainView(btn.dataset.mainview));
+      });
+
+      document.querySelectorAll('[data-scope-btn]').forEach(btn => {
+        btn.addEventListener('click', () => setScope(btn.dataset.scopeBtn));
+      });
+
+      document.getElementById('btn-exit-isolation').addEventListener('click', () => setScope('page'));
+      document.getElementById('btn-close-preview').addEventListener('click', () => setMainView('design'));
+
+      document.querySelectorAll('[data-variant-select]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-variant-select]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectNode(btn.dataset.variantSelect);
+        });
+      });
+
+      document.getElementById('btn-add-variant').addEventListener('click', () => {
+        const comp = treeStore.nodes['comp-herocard'];
+        const nextIdx = comp.children.length + 1;
+        const vid = 'var-custom-' + nextIdx;
+        undoRedoManager.commitMutation('Add Component Variant', () => {
+          const clone = JSON.parse(JSON.stringify(treeStore.nodes['var-default']));
+          clone.id = vid;
+          clone.name = 'Variant ' + nextIdx;
+          clone.isPrimary = false;
+          clone.isReplica = true;
+          clone.originalId = 'var-default';
+          clone.x = 80 + (nextIdx - 1) * 370;
+          clone.children = [];
+          treeStore.nodes[vid] = clone;
+          comp.children.push(vid);
+          selectionStore.selectedId = vid;
+        });
+      });
+
+      document.querySelectorAll('[data-left-tab]').forEach(btn => {
+        btn.addEventListener('click', () => setLeftTab(btn.dataset.leftTab));
+      });
+
+      document.getElementById('btn-insert-toggle').addEventListener('click', () => {
+        chromeStore.insertOpen = !chromeStore.insertOpen;
+        document.getElementById('btn-insert-toggle').classList.toggle('active', chromeStore.insertOpen);
+        renderLeftPanel();
+      });
+
+      document.querySelectorAll('[data-right-tab]').forEach(btn => {
+        btn.addEventListener('click', () => setRightTab(btn.dataset.rightTab));
+      });
+
+      document.getElementById('btn-autoswitch-toggle').addEventListener('click', (ev) => {
+        chromeStore.autoSwitchProperties = !chromeStore.autoSwitchProperties;
+        ev.currentTarget.style.color = chromeStore.autoSwitchProperties ? 'var(--fresco-tint)' : '';
+      });
+
+      document.getElementById('btn-eval-wide').addEventListener('click', (ev) => {
+        chromeStore.evalWideMode = !chromeStore.evalWideMode;
+        document.getElementById('right-panel').classList.toggle('eval-wide', chromeStore.evalWideMode);
+        ev.currentTarget.style.color = chromeStore.evalWideMode ? 'var(--fresco-tint)' : '';
+        drawRulers();
+        updateSelectionOverlay();
+      });
+
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        chromeStore.theme = chromeStore.theme === 'dark' ? 'light' : 'dark';
+        htmlEl.setAttribute('data-theme', chromeStore.theme);
+        drawRulers();
+      });
+
+      document.getElementById('btn-agent-pulse').addEventListener('click', () => {
+        pulseAgentHighlight(selectionStore.selectedId || 'hero-stack', 2400);
+      });
+
+      document.getElementById('btn-publish').addEventListener('click', () => {
+        setRightTab('chat');
+        appendChatLog('<strong>Snapshot Published</strong>: <code>' + Object.keys(treeStore.nodes).length + ' nodes</code> serializados em JSON imutável.');
+      });
+
+      document.getElementById('btn-esc-up').addEventListener('click', runEscapeCascade);
+      document.getElementById('btn-undo').addEventListener('click', () => undoRedoManager.undo());
+      document.getElementById('btn-redo').addEventListener('click', () => undoRedoManager.redo());
+
+      // Zoom Controls
+      function setZoom(nextZoom, focalClientX, focalClientY) {
+        const clamped = Math.min(3.0, Math.max(0.2, nextZoom));
+        if (focalClientX !== undefined && focalClientY !== undefined) {
+          const vpRect = canvasViewport.getBoundingClientRect();
+          const sx = focalClientX - vpRect.left;
+          const sy = focalClientY - vpRect.top;
+          const wx = sx / canvasStore.zoom - canvasStore.offsetX;
+          const wy = sy / canvasStore.zoom - canvasStore.offsetY;
+          canvasStore.zoom = clamped;
+          canvasStore.offsetX = sx / clamped - wx;
+          canvasStore.offsetY = sy / clamped - wy;
+        } else {
+          canvasStore.zoom = clamped;
+        }
+        canvasStore.isLiveZooming = true;
+        clearTimeout(canvasStore.liveZoomTimer);
+        canvasStore.liveZoomTimer = setTimeout(() => {
+          canvasStore.isLiveZooming = false;
+        }, 120);
+        applyCanvasTransform();
+      }
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(canvasStore.zoom + 0.12));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(canvasStore.zoom - 0.12));
+      document.getElementById('btn-zoom-fit').addEventListener('click', () => {
+        canvasStore.offsetX = 60;
+        canvasStore.offsetY = 56;
+        setZoom(0.72);
+      });
+
+      // Canvas Pan & Zoom Interactions
+      canvasViewport.addEventListener('wheel', (ev) => {
+        ev.preventDefault();
+        if (ev.ctrlKey || ev.metaKey) {
+          const factor = ev.deltaY < 0 ? 1.08 : 0.92;
+          setZoom(canvasStore.zoom * factor, ev.clientX, ev.clientY);
+        } else {
+          canvasStore.offsetX -= ev.deltaX / canvasStore.zoom;
+          canvasStore.offsetY -= ev.deltaY / canvasStore.zoom;
+          applyCanvasTransform();
+        }
+      }, { passive: false });
+
+      canvasViewport.addEventListener('mousedown', (ev) => {
+        if (ev.button === 1 || chromeStore.activeTool === 'hand' || canvasStore.spacePressed) {
+          ev.preventDefault();
+          canvasViewport.classList.add('panning');
+          const startX = ev.clientX;
+          const startY = ev.clientY;
+          const origOX = canvasStore.offsetX;
+          const origOY = canvasStore.offsetY;
+
+          const onMove = (mEv) => {
+            canvasStore.offsetX = origOX + (mEv.clientX - startX) / canvasStore.zoom;
+            canvasStore.offsetY = origOY + (mEv.clientY - startY) / canvasStore.zoom;
+            applyCanvasTransform();
+          };
+          const onUp = () => {
+            canvasViewport.classList.remove('panning');
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+          };
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+        } else if (ev.target === canvasViewport) {
+          selectionStore.selectedId = null;
+          renderAll();
+        }
+      });
+
+      canvasViewport.addEventListener('mousemove', (ev) => {
+        const vpRect = canvasViewport.getBoundingClientRect();
+        const wx = Math.round((ev.clientX - vpRect.left) / canvasStore.zoom - canvasStore.offsetX);
+        const wy = Math.round((ev.clientY - vpRect.top) / canvasStore.zoom - canvasStore.offsetY);
+        document.getElementById('status-coords').textContent = wx + ', ' + wy;
+      });
+
+      // Floating Toolbar Tools
+      document.querySelectorAll('.float-tool-btn[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tool = btn.dataset.tool;
+          const insertKind = btn.dataset.insertKind;
+          if (insertKind) {
+            insertElementIntoActiveGround(insertKind);
+            return;
+          }
+          chromeStore.activeTool = tool;
+          document.querySelectorAll('.float-tool-btn[data-tool]').forEach(b => b.classList.toggle('active', b === btn));
+          canvasViewport.classList.toggle('tool-hand', tool === 'hand');
+        });
+      });
+
+      // Collapsible Right Inspector Sections & + Popover Menus
+      document.querySelectorAll('.inspector-section-header').forEach(hdr => {
+        hdr.addEventListener('click', (ev) => {
+          if (ev.target.closest('.inspector-add-wrap')) return;
+          hdr.parentElement.classList.toggle('collapsed');
+        });
+      });
+
+      document.querySelectorAll('[data-popover-btn]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const key = btn.dataset.popoverBtn;
+          const menu = document.querySelector('[data-popover-menu="' + key + '"]');
+          const wasOpen = menu.classList.contains('open');
+          document.querySelectorAll('.inspector-popover.open').forEach(p => p.classList.remove('open'));
+          if (!wasOpen) menu.classList.add('open');
+        });
+      });
+
+      document.addEventListener('click', (ev) => {
+        if (!ev.target.closest('.inspector-add-wrap')) {
+          document.querySelectorAll('.inspector-popover.open').forEach(p => p.classList.remove('open'));
+        }
+      });
+
+      document.querySelectorAll('[data-add-effect]').forEach(opt => {
+        opt.addEventListener('click', () => {
+          const node = getSelectedNode();
+          if (!node) return;
+          const eff = opt.dataset.addEffect;
+          undoRedoManager.commitMutation('Add Effect', () => {
+            treeStore.nodes[node.id].effects = treeStore.nodes[node.id].effects || [];
+            if (!treeStore.nodes[node.id].effects.includes(eff)) {
+              treeStore.nodes[node.id].effects.push(eff);
+            }
+          });
+          document.querySelectorAll('.inspector-popover.open').forEach(p => p.classList.remove('open'));
+        });
+      });
+
+      document.querySelectorAll('[data-add-style]').forEach(opt => {
+        opt.addEventListener('click', () => {
+          const node = getSelectedNode();
+          if (!node) return;
+          const prop = opt.dataset.addStyle;
+          undoRedoManager.commitMutation('Add Optional Style', () => {
+            const target = treeStore.nodes[node.id];
+            target.optionalStyles = target.optionalStyles || {};
+            if (prop === 'blur') target.optionalStyles.blur = 4;
+            else if (prop === 'zIndex') target.optionalStyles.zIndex = 10;
+            else if (prop === 'transform3d') target.optionalStyles.transform3d = 6;
+            else if (prop === 'blendingMode') target.optionalStyles.blendingMode = 'screen';
+            else if (prop === 'filters') target.optionalStyles.filters = 'contrast(1.1)';
+          });
+          document.querySelectorAll('.inspector-popover.open').forEach(p => p.classList.remove('open'));
+        });
+      });
+
+      document.querySelectorAll('[data-add-prop]').forEach(opt => {
+        opt.addEventListener('click', () => {
+          const node = getSelectedNode();
+          if (!node) return;
+          const key = opt.dataset.addProp;
+          undoRedoManager.commitMutation('Size Constraint', () => {
+            const target = treeStore.nodes[node.id];
+            target.optionalStyles = target.optionalStyles || {};
+            if (key === 'minMaxSize') target.optionalStyles.minMaxSize = true;
+            else if (key === 'fitContentAction') target.heightMode = 'fit';
+          });
+          document.querySelectorAll('.inspector-popover.open').forEach(p => p.classList.remove('open'));
+        });
+      });
+
+      // Code Editor Actions
+      const codeInput = document.getElementById('code-editor-input');
+      codeInput.addEventListener('input', () => {
+        updateCodeGutter(codeInput.value);
+      });
+
+      document.getElementById('btn-toggle-code-preview').addEventListener('click', () => {
+        chromeStore.codePreviewVisible = !chromeStore.codePreviewVisible;
+        document.getElementById('code-preview-pane').style.display = chromeStore.codePreviewVisible ? 'flex' : 'none';
+      });
+
+      document.getElementById('btn-apply-code').addEventListener('click', () => {
+        const file = treeStore.codeFiles[chromeStore.activeCodeFileId];
+        if (!file) return;
+        file.content = codeInput.value;
+        const m = codeInput.value.match(/u_intensity:\s*([0-9.]+)/);
+        if (m) {
+          undoRedoManager.commitMutation('Apply Shader Code', () => {
+            treeStore.nodes['shader-stage'].shaderUniforms.u_intensity = Math.min(1, Math.max(0, parseFloat(m[1])));
+          });
+        }
+        renderCodeEditor();
+      });
+
+      // Chat / Code-Mode Exec Macros
+      document.querySelectorAll('[data-macro]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const macro = btn.dataset.macro;
+          if (macro === 'gap-24') {
+            const target = getSelectedNode() || treeStore.nodes['hero-stack'];
+            undoRedoManager.commitMutation('Exec: gap 24', () => {
+              treeStore.nodes[target.id].gap = 24;
+            });
+            pulseAgentHighlight(target.id);
+            appendChatLog('<code>exec</code>: atualizado <code>' + target.id + '.gap = 24</code>.');
+          } else if (macro === 'radius-20') {
+            const target = getSelectedNode() || treeStore.nodes['hero-stack'];
+            undoRedoManager.commitMutation('Exec: radius 20', () => {
+              treeStore.nodes[target.id].radius = 20;
+            });
+            pulseAgentHighlight(target.id);
+            appendChatLog('<code>exec</code>: atualizado <code>' + target.id + '.radius = 20</code>.');
+          } else if (macro === 'isolate-component') {
+            setScope('component');
+            appendChatLog('<code>exec</code>: alternado para escopo isolado <code>HeroCard (#8855ff)</code>.');
+          } else if (macro === 'serialize') {
+            const target = getSelectedNode() || treeStore.nodes['bp-desktop'];
+            appendChatLog('<code>serializeNodes</code>: <code>{ id: "' + target.id + '", type: "' + target.type + '", children: ' + (target.children ? target.children.length : 0) + ' }</code>');
+          }
+        });
+      });
+
+      document.getElementById('chat-form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const inp = document.getElementById('chat-input');
+        const cmd = inp.value.trim();
+        if (!cmd) return;
+        appendChatLog(cmd, false);
+        inp.value = '';
+        const target = getSelectedNode() || treeStore.nodes['hero-heading'];
+        const match = cmd.match(/title\s*=\s*['"]([^'"]+)['"]/i);
+        if (match && target) {
+          undoRedoManager.commitMutation('Agent Rename Text', () => {
+            treeStore.nodes[target.id].text = match[1];
+          });
+          pulseAgentHighlight(target.id);
+          appendChatLog('<code>exec</code>: texto atualizado em <code>' + target.id + '</code>.');
+        } else {
+          pulseAgentHighlight(target ? target.id : 'hero-stack');
+          appendChatLog('<code>exec</code>: comando processado no grafo ativo (<code>' + (target ? target.id : 'root') + '</code>).');
+        }
+      });
+
+      // Panel Horizontal Resizers (260px..500px)
+      function bindResizer(resizerEl, side) {
+        resizerEl.addEventListener('mousedown', (ev) => {
+          ev.preventDefault();
+          resizerEl.classList.add('dragging');
+          const startX = ev.clientX;
+          const startWidth = side === 'left' ? chromeStore.leftWidth : chromeStore.rightWidth;
+          const onMove = (mEv) => {
+            const delta = side === 'left' ? (mEv.clientX - startX) : (startX - mEv.clientX);
+            const clamped = Math.min(500, Math.max(260, startWidth + delta));
+            if (side === 'left') chromeStore.leftWidth = clamped;
+            else chromeStore.rightWidth = clamped;
+            applyChromeCssVars();
+            drawRulers();
+            updateSelectionOverlay();
+          };
+          const onUp = () => {
+            resizerEl.classList.remove('dragging');
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+          };
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+        });
+      }
+
+      bindResizer(document.getElementById('left-resizer'), 'left');
+      bindResizer(document.getElementById('right-resizer'), 'right');
+
+      // Keyboard Shortcuts (Undo/Redo, Escape, Tools, Nudge, Space Pan)
+      window.addEventListener('keydown', (ev) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
+          if (isTyping) return;
+          ev.preventDefault();
+          if (ev.shiftKey) undoRedoManager.redo();
+          else undoRedoManager.undo();
+          return;
+        }
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') {
+          if (isTyping) return;
+          ev.preventDefault();
+          undoRedoManager.redo();
+          return;
+        }
+        if (ev.key === 'Escape') {
+          runEscapeCascade();
+          return;
+        }
+        if (isTyping) return;
+
+        if (ev.code === 'Space') {
+          canvasStore.spacePressed = true;
+          canvasViewport.classList.add('tool-hand');
+          return;
+        }
+
+        const key = ev.key.toLowerCase();
+        if (key === 'v') document.querySelector('[data-tool="select"]').click();
+        else if (key === 'h') document.querySelector('[data-tool="hand"]').click();
+        else if (key === 'f') insertElementIntoActiveGround('FrameNode');
+        else if (key === 's') insertElementIntoActiveGround('StackNode');
+        else if (key === 'g') insertElementIntoActiveGround('GridNode');
+        else if (key === 't') insertElementIntoActiveGround('RichTextNode');
+        else if (key === 'w') insertElementIntoActiveGround('ShaderNode');
+        else if (key === 'i') document.getElementById('btn-insert-toggle').click();
+        else if (ev.key.startsWith('Arrow')) {
+          const node = getSelectedNode();
+          if (node && node.isGround) {
+            ev.preventDefault();
+            const step = ev.shiftKey ? 10 : 1;
+            undoRedoManager.commitMutation('Nudge Artboard', n => {
+              const target = treeStore.nodes[node.id];
+              if (ev.key === 'ArrowLeft') target.x -= step;
+              if (ev.key === 'ArrowRight') target.x += step;
+              if (ev.key === 'ArrowUp') target.y -= step;
+              if (ev.key === 'ArrowDown') target.y += step;
+            });
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (ev) => {
+        if (ev.code === 'Space') {
+          canvasStore.spacePressed = false;
+          if (chromeStore.activeTool !== 'hand') {
+            canvasViewport.classList.remove('tool-hand');
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        drawRulers();
+        updateSelectionOverlay();
+      });
+
+      // Boot Sequence
+      applyChromeCssVars();
+      renderAll();
+    })();
+  </script>
+  <script src="/workbench/v4-workbench-store.js"></script>
+  <script src="/workbench/v4-workbench-shell.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const mountNode = document.getElementById('dna-v4-workbench-mount');
+      if (mountNode && window.DnaWorkbenchStore && window.DnaWorkbenchShell) {
+        window.__DNA_STORE__ = window.DnaWorkbenchStore.createWorkbenchStore();
+        window.DnaWorkbenchShell.mountWorkbenchShell({
+          doc: document,
+          mountNode,
+          store: window.__DNA_STORE__
+        });
+      }
+    });
+  </script>
+</body>
+</html>

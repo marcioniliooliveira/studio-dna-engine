@@ -67,3 +67,26 @@ Under ICM rules, each client directory in `clientes/` is an isolated production 
 | **M4** | Architectural Consolidation, Dependency Pruning & Doc Modernization | **IN PROGRESS** | Active milestone |
 | **M5** | DevOps CI/CD Pipeline (Multi-stage Dockerfile & GitHub Actions) | **IN PROGRESS** | Specification validated in Tier 1 E2E |
 | **M6** | Final Verification, 100% E2E Green Pass & Main Merge | **PLANNED** | Dependent on M4 & M5 completion |
+
+
+---
+
+## ⚡ Studio DNA v4.0 — Waves 0–4 Evidence & Real Latency Benchmark (2026-11-24)
+
+Executed on branch `wave_execution_architecture` (`node v26.13.1`, zero external dependencies added):
+
+- **Waves 1–4 + Framer Base + Phase 4 Purge Suite** (`node --test test/v4-wave1-ingestion.test.js test/v4-wave2-design-qa.test.js test/v4-wave3-runtime.test.js test/v4-wave4-workbench.test.js test/framer-workspace-base.test.js test/phase4-purge-and-workspace.test.js`): **27/27 pass, 0 fail**.
+- **Syntax Audit** (`node scripts/audit-syntax.js`): **407/407 files passed, 0 errors**.
+- **Full Baseline & E2E Suite** (`npm run test:all`): **393/393 pass (80 suites), 0 fail**.
+- **Playwright E2E Workbench Flow** (`npx playwright test tests/e2e/v4-workbench-flow.spec.ts`): **1/1 pass (5.6s), 0 console errors**.
+- **Legacy Purge:** Removed 13 obsolete root markdown docs, 2 artisanal client scripts (`scripts/audit-scalex.js`, `scripts/build-scalex-runtime.js`), and 73 generic `.agents/` files while preserving `HANDOFF.md`, `README.md`, `scripts/scalex-ast-transformer.js`, `src/hub/` (frozen), `src/motion/jev-classifier.js`, `copias/`, and `clientes/`.
+
+### Real Measured Latency Benchmark (`node scripts/benchmark-v4-latency.js`)
+
+| Fase Medida | Tempo / Valor Observado | Status |
+| :--- | :--- | :--- |
+| N0 Fast Static Gate (média 50x) | `0.31 ms` | PASS (`<200ms`) |
+| H02 3 Direções Visuais (Paint/Job) | `4.17 ms` | PASS |
+| Reconciliação de Cardinalidade (14→8→16) | `0.60 ms` | PASS |
+| Contact Sheet PNG (4 tiles 64x64, 0 deps) | `6.96 ms` | PASS |
+| Fan-Out Paralelo 3 Variantes V3 | `71 ms` wall vs `213 ms` sum (`3x`) | PASS |

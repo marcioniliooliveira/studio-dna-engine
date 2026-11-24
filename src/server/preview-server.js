@@ -12,6 +12,8 @@ const { handleV2Vault } = require('./routes/v2-vault');
 const { handleV2Review } = require('./routes/v2-review');
 const { handleV2Audit } = require('./routes/v2-audit');
 const { handleV3Persistence } = require('./routes/v3-persistence');
+const { createV4WorkbenchApiHandler } = require('./routes/v4-workbench-api');
+const handleV4Workbench = createV4WorkbenchApiHandler({ workspaceRoot: process.cwd() });
 const { HybridRepository, writeJsonAtomicSync } = require('../persistence/hybrid-repository');
 const { buildDashboardHtml } = require('./views/dnastudio-dashboard');
 const {
@@ -298,6 +300,10 @@ function startPreviewServer(options = {}) {
       return;
     }
 
+    if (pathname.startsWith('/api/v4/')) {
+      if (await handleV4Workbench(req, res)) return;
+    }
+
     if (pathname.startsWith('/api/') && req.method !== 'GET' && !isMutationAuthorized(req, mutationOptions)) {
       res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ error: 'Mutation APIs are disabled or unauthorized' }));
@@ -579,6 +585,36 @@ function startPreviewServer(options = {}) {
     if (await handleV2Review(req, res, pathname, routeOpts)) return;
     if (await handleV2Audit(req, res, pathname, routeOpts)) return;
     if (await handleV3Persistence(req, res, pathname, routeOpts)) return;
+    if (await handleV4Workbench(req, res)) return;
+
+    // ── Rotas V4 DNA Canvas Workbench (HTML & Scripts Estáticos Locais) ────
+    if (req.method === 'GET' && (pathname === '/framer-workspace' || pathname === '/workbench/framer')) {
+      const htmlFile = path.resolve(__dirname, '../workbench/framer-workspace-base.html');
+      if (fs.existsSync(htmlFile)) {
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'Cross-Origin-Resource-Policy': 'same-origin'
+        });
+        res.end(fs.readFileSync(htmlFile, 'utf8'));
+        return;
+      }
+    }
+    if (req.method === 'GET' && pathname.startsWith('/workbench/')) {
+      const allowedWorkbenchScripts = new Set([
+        '/workbench/v4-workbench-store.js',
+        '/workbench/v4-workbench-shell.js',
+        '/workbench/inpage-highlight-box.js'
+      ]);
+      if (allowedWorkbenchScripts.has(pathname)) {
+        const scriptFile = path.resolve(__dirname, '../workbench', path.basename(pathname));
+        if (fs.existsSync(scriptFile)) {
+          res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(fs.readFileSync(scriptFile, 'utf8'));
+          return;
+        }
+      }
+    }
 
     // ── API: Iniciar Extração ──────────────────────────────────────────────
     if (pathname === '/api/extract' && req.method === 'POST') {
