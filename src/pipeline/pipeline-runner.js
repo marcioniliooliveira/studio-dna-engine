@@ -2,8 +2,34 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { ExecutionLedger } = require('../orchestration/execution-ledger');
+const { resolveWorkspacePaths } = require('../config/workspace');
+const { compileAndWriteDnaIr } = require('../extractors/dna-ir-compiler');
+const { compileAndWriteIngestionBrief } = require('../extractors/ingestion-brief');
+const { captureKineticTimeline: defaultCaptureKineticTimeline } = require('../extractors/kinetic-capture');
 
 const VALID_MODES = new Set(['all', 'clone', 'dna', 'ui']);
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function resolveTokensForCompilation(dna, designSystemFolder) {
+  if (isPlainObject(dna)) {
+    return dna;
+  }
+
+  const fallbackTokensPath = path.join(designSystemFolder, 'tokens.json');
+  if (fs.existsSync(fallbackTokensPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(fallbackTokensPath, 'utf8'));
+      if (isPlainObject(parsed)) return parsed;
+    } catch (_) {
+      // Fallback silencioso para objeto vazio se tokens.json estiver ilegível
+    }
+  }
+
+  return {};
+}
 
 class PipelineStageError extends Error {
   constructor(stage, cause) {
@@ -35,6 +61,14 @@ function createPipelineRunner(dependencies) {
       throw new TypeError(`Missing pipeline dependency: ${dependency}`);
     }
   }
+
+  // Dependências opcionais da Onda 2 (mantém retrocompatibilidade com chamadores legados)
+  const compileDnaIrWriter = typeof dependencies.compileAndWriteDnaIr === 'function'
+    ? dependencies.compileAndWriteDnaIr
+    : compileAndWriteDnaIr;
+  const compileBriefWriter = typeof dependencies.compileAndWriteIngestionBrief === 'function'
+    ? dependencies.compileAndWriteIngestionBrief
+    : compileAndWriteIngestionBrief;
 
   async function run(options = {}) {
     const mode = options.mode || 'all';
@@ -184,6 +218,12 @@ function createPipelineRunner(dependencies) {
     let siteInfo;
     let dna = null;
     let uiUxData = null;
+    let kineticIr = isPlainObject(options.kineticIr) ? options.kineticIr : null;
+    let dnaIr = null;
+    let dnaIrPath = null;
+    let dnaIrHash = null;
+    let ingestionBriefPath = null;
+    let ingestionBriefBytes = null;
 
     siteInfo = await runStage('detect', async () => {
       const detected = await dependencies.detectSiteType(url, config);
@@ -235,13 +275,106 @@ function createPipelineRunner(dependencies) {
       ));
     }
 
+    const shouldCaptureKinetic =
+      !kineticIr &&
+      (mode === 'all' || mode === 'dna' || mode === 'ui') &&
+      (typeof dependencies.captureKineticTimeline === 'function' || options.enableTimeMachine === true);
+
+    if (shouldCaptureKinetic) {
+      const captureFn = typeof dependencies.captureKineticTimeline === 'function'
+        ? dependencies.captureKineticTimeline
+        : defaultCaptureKineticTimeline;
+
+      kineticIr = await runStage('capture-kinetic-timeline', () => (
+        captureFn(url, {
+          headless: options.headless !== false,
+          viewport: options.viewport,
+          timeoutMs: options.kineticTimeoutMs,
+          settleMs: options.kineticSettleMs,
+          scrollSteps: options.kineticScrollSteps,
+          config
+        })
+      ));
+    } else if (!kineticIr && isPlainObject(uiUxData && uiUxData.kineticIr)) {
+      kineticIr = uiUxData.kineticIr;
+    }
+
     if (mode === 'all' || mode === 'dna') {
+      const shouldSyncVault = options.syncToVault === true || Boolean(options.vaultDir);
+      const vaultSpecimenDir = shouldSyncVault
+        ? path.join(resolveWorkspacePaths({ vaultDir: options.vaultDir }).designVaultDir, siteName)
+        : null;
+
+      const dnaCompileResult = await runStage('compile-dna-ir', () => {
+        const tokensPayload = resolveTokensForCompilation(dna, designSystemFolder);
+        const motionContract = isPlainObject(uiUxData && uiUxData.motionContract)
+          ? uiUxData.motionContract
+          : null;
+        const targetDnaIrPath = path.join(masterFolder, 'dna-ir.json');
+
+        const compiled = compileDnaIrWriter(
+          {
+            specimen: siteName,
+            tokens: tokensPayload,
+            kineticIr,
+            motionContract,
+            provenance: {
+              sourceUrl: url,
+              framework: (siteInfo && siteInfo.framework) || null,
+              siteType: (siteInfo && siteInfo.siteType) || null
+            }
+          },
+          targetDnaIrPath
+        );
+
+        if (vaultSpecimenDir) {
+          fs.mkdirSync(vaultSpecimenDir, { recursive: true });
+          fs.copyFileSync(compiled.outputPath, path.join(vaultSpecimenDir, 'dna-ir.json'));
+        }
+
+        return compiled;
+      });
+
+      dnaIr = dnaCompileResult.dnaIr;
+      dnaIrPath = dnaCompileResult.outputPath;
+      dnaIrHash = dnaCompileResult.hash;
+
+      const briefCompileResult = await runStage('compile-ingestion-brief', () => {
+        const targetBriefPath = path.join(masterFolder, 'INGESTION_BRIEF.md');
+        const brief = compileBriefWriter(
+          {
+            dnaIr,
+            objective: options.ingestionObjective,
+            priorities: options.ingestionPriorities,
+            hardConstraints: options.ingestionHardConstraints,
+            keep: options.ingestionKeep,
+            transform: options.ingestionTransform,
+            kill: options.ingestionKill,
+            doneWhen: options.ingestionDoneWhen
+          },
+          targetBriefPath
+        );
+
+        if (vaultSpecimenDir) {
+          fs.mkdirSync(vaultSpecimenDir, { recursive: true });
+          fs.copyFileSync(brief.outputPath, path.join(vaultSpecimenDir, 'INGESTION_BRIEF.md'));
+        }
+
+        return brief;
+      });
+
+      ingestionBriefPath = briefCompileResult.outputPath;
+      ingestionBriefBytes = briefCompileResult.byteLength;
+
       await runStage('generate-master-spec', () => dependencies.generateMasterSpec({
         url,
         siteName,
         siteInfo,
         dna,
         uiUxData,
+        dnaIr,
+        dnaIrPath,
+        ingestionBriefPath,
         outputPath: path.join(masterFolder, 'MASTER_SPEC.md')
       }));
 
@@ -275,7 +408,13 @@ function createPipelineRunner(dependencies) {
       masterFolder,
       siteInfo,
       dna,
-      uiUxData
+      uiUxData,
+      kineticIr,
+      dnaIr,
+      dnaIrPath,
+      dnaIrHash,
+      ingestionBriefPath,
+      ingestionBriefBytes
     };
   }
 
