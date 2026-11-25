@@ -1,9 +1,12 @@
 /**
  * ICM (Interpretable Context Methodology) — Stage Contracts & Schema Definitions
- * 
- * Este módulo define os contratos formais para cada um dos 5 estágios canônicos.
- * Garante que nenhum agente opere com inputs incompletos ou viole o isolamento de contexto.
+ *
+ * Este módulo define os contratos formais para cada um dos 5 estágios canônicos
+ * e valida os 4 schemas estruturais do ICM (DNA-IR, Capability Graph, Mutation,
+ * Constraint Graph) em runtime com política fail-closed via Zod v4.
  */
+
+const { z } = require('zod');
 
 const STAGES = {
   STAGE_01_REFERENCE_SELECTION: '01-reference-selection',
@@ -64,7 +67,7 @@ const STAGE_CONTRACTS = {
     outputFiles: ['content-slots.json'],
     validateOutput(data, referenceSlots = {}) {
       if (!data || typeof data !== 'object') return { valid: false, error: 'Output deve ser um objeto JSON de slots' };
-      
+
       const errors = [];
       const slots = data.slots || data;
 
@@ -150,143 +153,268 @@ const STAGE_CONTRACTS = {
   }
 };
 
+// ============================================================================
+// Schemas Zod Canônicos (espelham icm/_core/*.schema.json)
+// ============================================================================
+
+const SEMVER_PATTERN = /^\d+\.\d+\.\d+$/;
+const COUPLED_LIBRARY_PATTERN = /(threejs|three\.js|gsap|spline|react|vue)/i;
+
+const DNA_PARAM_CATEGORIES = [
+  'geometry',
+  'typography',
+  'surface',
+  'motion',
+  'content',
+  'composition',
+  'interaction',
+  'audio',
+  'responsive',
+  'performance'
+];
+
+const DNA_PARAM_TYPES = [
+  'FontSpec',
+  'ColorHex',
+  'ColorGradient',
+  'NumberRange',
+  'LengthClamp',
+  'TokenRef',
+  'AssetRef',
+  'FrequencyHz',
+  'StringText',
+  'Boolean',
+  'Enum'
+];
+
+const DNA_PARAM_MUTABILITIES = ['invariant', 'mutable', 'derived', 'locked'];
+
+const DNA_BINDING_ADAPTERS = [
+  'css',
+  'dom',
+  'three',
+  'gsap',
+  'audio',
+  'shader',
+  'generic-js'
+];
+
+const CONSTRAINT_TYPES = ['hard', 'adaptive', 'invariant'];
+
+const MUTATION_STATUSES = [
+  'proposed',
+  'resolved',
+  'validated',
+  'committed',
+  'rejected',
+  'reverted'
+];
+
+const NormalizedUnitSchema = z.number().min(0.0).max(1.0);
+
+const CapabilityEntrySchema = z.looseObject({
+  active: z.boolean(),
+  confidence: NormalizedUnitSchema,
+  driver: z.string().optional(),
+  provenance: z.string().optional()
+});
+
+const CapabilityGraphSchema = z.record(z.string(), CapabilityEntrySchema);
+
+const ConstraintCompensationSchema = z.looseObject({
+  action: z.string().optional(),
+  parameter: z.string().optional(),
+  formula: z.string().optional()
+});
+
+const ConstraintItemSchema = z.looseObject({
+  id: z.string().min(1),
+  type: z.enum(CONSTRAINT_TYPES),
+  source: z.string().min(1),
+  target: z.string().min(1),
+  rule: z.string().min(1),
+  compensation: ConstraintCompensationSchema.optional()
+});
+
+const ConstraintGraphSchema = z.looseObject({
+  constraints: z.array(ConstraintItemSchema)
+});
+
+const MutationBudgetSchema = z.looseObject({
+  content: NormalizedUnitSchema.optional(),
+  color: NormalizedUnitSchema.optional(),
+  typography: NormalizedUnitSchema.optional(),
+  material: NormalizedUnitSchema.optional(),
+  motion: NormalizedUnitSchema.optional(),
+  layout: NormalizedUnitSchema.optional(),
+  interaction: NormalizedUnitSchema.optional(),
+  structure: NormalizedUnitSchema.optional()
+});
+
+const MutationSchema = z.looseObject({
+  mutationId: z.string().min(1),
+  parentBuildHash: z.string().min(1),
+  intent: z.looseObject({
+    description: z.string().min(1),
+    strategy: z.string().optional()
+  }),
+  budget: MutationBudgetSchema,
+  requestedDelta: z.record(z.string(), z.unknown()),
+  resolvedDelta: z.record(z.string(), z.unknown()).optional(),
+  derivedCompensations: z.array(z.unknown()).optional(),
+  localityScore: NormalizedUnitSchema.optional(),
+  status: z.enum(MUTATION_STATUSES).optional()
+});
+
+const DnaIrSectionSchema = z.looseObject({
+  id: z.string().min(1),
+  role: z.string().min(1),
+  domSelector: z.string().optional(),
+  geometry: z.record(z.string(), z.unknown()).optional(),
+  mutability: z.record(z.string(), z.unknown()).optional()
+});
+
+const DnaIrParameterSchema = z.looseObject({
+  id: z.string().min(1).superRefine((val, ctx) => {
+    if (COUPLED_LIBRARY_PATTERN.test(val)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Canonical parameter ID '${val}' must be framework-neutral and cannot contain implementation library names`
+      });
+    }
+  }),
+  category: z.enum(DNA_PARAM_CATEGORIES),
+  type: z.enum(DNA_PARAM_TYPES),
+  value: z.unknown().superRefine((val, ctx) => {
+    if (val === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'value é obrigatório'
+      });
+    }
+  }),
+  mutability: z.enum(DNA_PARAM_MUTABILITIES),
+  confidence: NormalizedUnitSchema.optional(),
+  origin: z.looseObject({
+    source: z.string().optional(),
+    method: z.string().optional()
+  }).optional()
+});
+
+const DnaIrBindingSchema = z.looseObject({
+  paramId: z.string().min(1),
+  adapter: z.enum(DNA_BINDING_ADAPTERS),
+  target: z.string().min(1),
+  property: z.string().min(1)
+});
+
+const DnaIrInvariantSchema = z.looseObject({
+  id: z.string().min(1),
+  description: z.string().min(1),
+  rule: z.string().optional()
+});
+
+const DnaIrSchema = z.looseObject({
+  schemaVersion: z.string().regex(SEMVER_PATTERN, 'schemaVersion inválido, esperado semver (ex: "0.1.0")'),
+  specimen: z.string().refine((val) => val.trim().length > 0, {
+    message: 'specimen deve ser uma string identificadora'
+  }),
+  capabilities: CapabilityGraphSchema,
+  sections: z.array(DnaIrSectionSchema),
+  parameters: z.array(DnaIrParameterSchema),
+  bindings: z.array(DnaIrBindingSchema),
+  constraints: z.array(ConstraintItemSchema),
+  invariants: z.array(DnaIrInvariantSchema),
+  provenance: z.record(z.string(), z.unknown()).optional()
+});
+
+// ============================================================================
+// Helpers & Validadores Fail-Closed em Runtime
+// ============================================================================
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function formatZodError(zodError) {
+  const issues = Array.isArray(zodError && zodError.issues) ? zodError.issues : [];
+  if (issues.length === 0) {
+    return (zodError && zodError.message) || 'Falha de validação de schema';
+  }
+  return issues
+    .map((issue) => {
+      const pathStr = Array.isArray(issue.path) && issue.path.length > 0
+        ? `${issue.path.join('.')}: `
+        : '';
+      return `${pathStr}${issue.message}`;
+    })
+    .join('; ');
+}
+
+function runSchemaValidation(schema, data, rootTypeError) {
+  if (!isPlainObject(data)) {
+    return { valid: false, error: rootTypeError };
+  }
+  const result = schema.safeParse(data);
+  if (!result.success) {
+    return { valid: false, error: formatZodError(result.error) };
+  }
+  return { valid: true };
+}
+
 /**
  * Validador formal do Capability Graph
  */
 function validateCapabilityGraph(capabilities) {
-  if (!capabilities || typeof capabilities !== 'object' || Array.isArray(capabilities)) {
-    return { valid: false, error: 'capabilities deve ser um objeto' };
-  }
-  for (const [key, cap] of Object.entries(capabilities)) {
-    if (!cap || typeof cap !== 'object') {
-      return { valid: false, error: `Capability '${key}' deve ser um objeto` };
-    }
-    if (typeof cap.active !== 'boolean') {
-      return { valid: false, error: `Capability '${key}.active' deve ser booleano` };
-    }
-    if (typeof cap.confidence !== 'number' || cap.confidence < 0.0 || cap.confidence > 1.0) {
-      return { valid: false, error: `Capability '${key}.confidence' deve ser um número entre 0.0 e 1.0` };
-    }
-  }
-  return { valid: true };
+  return runSchemaValidation(
+    CapabilityGraphSchema,
+    capabilities,
+    'capabilities deve ser um objeto'
+  );
 }
 
 /**
  * Validador formal do DNA Intermediate Representation (DNA-IR)
  */
 function validateDnaIr(ir) {
-  if (!ir || typeof ir !== 'object' || Array.isArray(ir)) {
-    return { valid: false, error: 'DNA IR deve ser um objeto JSON' };
-  }
+  return runSchemaValidation(
+    DnaIrSchema,
+    ir,
+    'DNA IR deve ser um objeto JSON'
+  );
+}
 
-  const required = [
-    'schemaVersion',
-    'specimen',
-    'capabilities',
-    'sections',
-    'parameters',
-    'bindings',
-    'constraints',
-    'invariants'
-  ];
+/**
+ * Validador formal do Mutation Specification Schema
+ */
+function validateMutation(mutation) {
+  return runSchemaValidation(
+    MutationSchema,
+    mutation,
+    'Mutation specification deve ser um objeto JSON'
+  );
+}
 
-  for (const field of required) {
-    if (ir[field] === undefined) {
-      return { valid: false, error: `Campo obrigatório ausente: '${field}'` };
-    }
-  }
-
-  if (typeof ir.schemaVersion !== 'string' || !/^\d+\.\d+\.\d+$/.test(ir.schemaVersion)) {
-    return { valid: false, error: 'schemaVersion inválido, esperado semver (ex: "0.1.0")' };
-  }
-
-  if (typeof ir.specimen !== 'string' || !ir.specimen.trim()) {
-    return { valid: false, error: 'specimen deve ser uma string identificadora' };
-  }
-
-  // Validação de Capabilities
-  const capResult = validateCapabilityGraph(ir.capabilities);
-  if (!capResult.valid) return capResult;
-
-  if (!Array.isArray(ir.sections)) {
-    return { valid: false, error: 'sections deve ser um array' };
-  }
-
-  if (!Array.isArray(ir.parameters)) {
-    return { valid: false, error: 'parameters deve ser um array' };
-  }
-
-  const coupledPattern = /(threejs|three\.js|gsap|spline|react|vue)/i;
-  const validCategories = new Set(['geometry', 'typography', 'surface', 'motion', 'content', 'composition', 'interaction', 'audio', 'responsive', 'performance']);
-  const validTypes = new Set(['FontSpec', 'ColorHex', 'ColorGradient', 'NumberRange', 'LengthClamp', 'TokenRef', 'AssetRef', 'FrequencyHz', 'StringText', 'Boolean', 'Enum']);
-  const validMutabilities = new Set(['invariant', 'mutable', 'derived', 'locked']);
-
-  for (const param of ir.parameters) {
-    if (!param.id || !param.category || !param.type || param.value === undefined || !param.mutability) {
-      return { valid: false, error: `Parâmetro inválido ou incompleto: ${param.id || 'desconhecido'}` };
-    }
-    if (coupledPattern.test(param.id)) {
-      return { valid: false, error: `Canonical parameter ID '${param.id}' must be framework-neutral and cannot contain implementation library names` };
-    }
-    if (!validCategories.has(param.category)) {
-      return { valid: false, error: `Categoria '${param.category}' inválida no parâmetro '${param.id}'` };
-    }
-    if (!validTypes.has(param.type)) {
-      return { valid: false, error: `Tipo '${param.type}' inválido no parâmetro '${param.id}'` };
-    }
-    if (!validMutabilities.has(param.mutability)) {
-      return { valid: false, error: `Mutabilidade '${param.mutability}' inválida no parâmetro '${param.id}'` };
-    }
-    if (param.confidence !== undefined && (typeof param.confidence !== 'number' || param.confidence < 0 || param.confidence > 1)) {
-      return { valid: false, error: `Confidence fora dos limites (0.0..1.0) no parâmetro '${param.id}'` };
-    }
-  }
-
-  if (!Array.isArray(ir.bindings)) {
-    return { valid: false, error: 'bindings deve ser um array' };
-  }
-
-  const validAdapters = new Set(['css', 'dom', 'three', 'gsap', 'audio', 'shader', 'generic-js']);
-  for (const binding of ir.bindings) {
-    if (!binding.paramId || !binding.adapter || !binding.target || !binding.property) {
-      return { valid: false, error: `Binding incompleto para '${binding.paramId || 'desconhecido'}'` };
-    }
-    if (!validAdapters.has(binding.adapter)) {
-      return { valid: false, error: `Adapter '${binding.adapter}' inválido no binding de '${binding.paramId}'` };
-    }
-  }
-
-  if (!Array.isArray(ir.constraints)) {
-    return { valid: false, error: 'constraints deve ser um array' };
-  }
-
-  const validConstraintTypes = new Set(['hard', 'adaptive', 'invariant']);
-  for (const c of ir.constraints) {
-    if (!c.id || !c.type || !c.source || !c.target || !c.rule) {
-      return { valid: false, error: `Constraint incompleta '${c.id || 'desconhecida'}'` };
-    }
-    if (!validConstraintTypes.has(c.type)) {
-      return { valid: false, error: `Tipo de constraint '${c.type}' inválido em '${c.id}'` };
-    }
-  }
-
-  if (!Array.isArray(ir.invariants)) {
-    return { valid: false, error: 'invariants deve ser um array' };
-  }
-
-  for (const inv of ir.invariants) {
-    if (!inv.id || !inv.description) {
-      return { valid: false, error: `Invariant incompleta '${inv.id || 'desconhecida'}'` };
-    }
-  }
-
-  return { valid: true };
+/**
+ * Validador formal do Constraint Graph Schema
+ */
+function validateConstraintGraph(constraintGraph) {
+  return runSchemaValidation(
+    ConstraintGraphSchema,
+    constraintGraph,
+    'Constraint graph deve ser um objeto JSON'
+  );
 }
 
 module.exports = {
   STAGES,
   STAGE_CONTRACTS,
+  DnaIrSchema,
+  CapabilityGraphSchema,
+  MutationSchema,
+  ConstraintGraphSchema,
   validateCapabilityGraph,
-  validateDnaIr
+  validateDnaIr,
+  validateMutation,
+  validateConstraintGraph
 };
-
