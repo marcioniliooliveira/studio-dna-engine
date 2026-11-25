@@ -1,12 +1,13 @@
 /**
  * Anti-Slop & Brand Safety Gate (DOM-Aware Cheerio Engine)
- * 
+ *
  * Gate executável e rigoroso que analisa o DOM renderizável do HTML:
  * 1. Resíduos da marca clonada original em textos visíveis, títulos e tags alt.
  * 2. Metalinguagem de IA ou placeholders (lorem ipsum, chunks cognitivos, etc.).
- * 3. Estouro de orçamento de caracteres (+/- 15% budget).
- * 4. Slots não preenchidos ({SLOT_...}).
- * 5. Vazamento de tokens de outros clientes.
+ * 3. Slots não preenchidos ({SLOT_...}) e slots declarados vazios.
+ * 4. Orçamento de comprimento de copy (+/- 15% budget) — obrigatório em modo `clone`
+ *    (padrão / `budget.layout <= 0.25`) e dispensado apenas em modo `mutate`
+ *    (`mode: 'mutate'` ou `budget.layout > 0.25` / `budget.structure > 0.25`).
  */
 
 const fs = require('fs');
@@ -16,6 +17,102 @@ const {
   BANNED_SLOP_PATTERNS,
   findUnfilledSlots
 } = require('../shared/anti-slop-patterns');
+
+const GATE_MODES = Object.freeze({
+  CLONE: 'clone',
+  MUTATE: 'mutate'
+});
+
+const VALID_GATE_MODES = new Set(Object.values(GATE_MODES));
+const DEFAULT_LAYOUT_MUTATION_THRESHOLD = 0.25;
+
+function validateBudgetAxis(value, axisName) {
+  if (value === undefined || value === null) return { valid: true, value: null };
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+    return {
+      valid: false,
+      error: `[Anti-Slop Gate] Orçamento de mutação inválido em "${axisName}": esperado número entre 0.0 e 1.0`
+    };
+  }
+  return { valid: true, value };
+}
+
+/**
+ * Resolve de forma determinística e fail-closed o modo de auditoria (`clone` vs. `mutate`).
+ */
+function resolveAuditMode({
+  mode,
+  mutationBudget = null,
+  mutation = null,
+  layoutMutationThreshold = DEFAULT_LAYOUT_MUTATION_THRESHOLD
+} = {}) {
+  if (
+    typeof layoutMutationThreshold !== 'number' ||
+    !Number.isFinite(layoutMutationThreshold) ||
+    layoutMutationThreshold < 0 ||
+    layoutMutationThreshold > 1
+  ) {
+    return {
+      valid: false,
+      error: '[Anti-Slop Gate] layoutMutationThreshold deve ser um número entre 0.0 e 1.0'
+    };
+  }
+
+  const effectiveBudget =
+    mutationBudget ||
+    (mutation && typeof mutation === 'object' ? mutation.budget : null) ||
+    null;
+
+  if (effectiveBudget !== null && (typeof effectiveBudget !== 'object' || Array.isArray(effectiveBudget))) {
+    return {
+      valid: false,
+      error: '[Anti-Slop Gate] mutationBudget deve ser um objeto JSON'
+    };
+  }
+
+  const layoutCheck = validateBudgetAxis(
+    effectiveBudget ? effectiveBudget.layout : undefined,
+    'budget.layout'
+  );
+  if (!layoutCheck.valid) return layoutCheck;
+
+  const structureCheck = validateBudgetAxis(
+    effectiveBudget ? effectiveBudget.structure : undefined,
+    'budget.structure'
+  );
+  if (!structureCheck.valid) return structureCheck;
+
+  if (mode !== undefined && mode !== null) {
+    if (typeof mode !== 'string' || !VALID_GATE_MODES.has(mode)) {
+      return {
+        valid: false,
+        error: `[Anti-Slop Gate] Modo inválido: "${mode}". Valores permitidos: "clone" ou "mutate"`
+      };
+    }
+    return {
+      valid: true,
+      mode,
+      reason: 'explicit-mode'
+    };
+  }
+
+  const exceedsLayout = layoutCheck.value !== null && layoutCheck.value > layoutMutationThreshold;
+  const exceedsStructure = structureCheck.value !== null && structureCheck.value > layoutMutationThreshold;
+
+  if (exceedsLayout || exceedsStructure) {
+    return {
+      valid: true,
+      mode: GATE_MODES.MUTATE,
+      reason: exceedsLayout ? 'budget.layout-above-threshold' : 'budget.structure-above-threshold'
+    };
+  }
+
+  return {
+    valid: true,
+    mode: GATE_MODES.CLONE,
+    reason: 'default-clone'
+  };
+}
 
 class AntiSlopGate {
   /**
@@ -27,19 +124,44 @@ class AntiSlopGate {
     contentSlots = {},
     referenceSlots = {},
     originalBrandKeywords = [],
-    budgetTolerance = 0.15
+    budgetTolerance = 0.15,
+    mode,
+    mutationBudget = null,
+    mutation = null,
+    layoutMutationThreshold = DEFAULT_LAYOUT_MUTATION_THRESHOLD
   }) {
     const violations = [];
     const stats = {
       slopMatches: 0,
       residualMatches: 0,
       unfilledSlots: 0,
-      budgetWarnings: 0
+      budgetWarnings: 0,
+      budgetDivergences: 0,
+      budgetBypassed: false
     };
+
+    const modeResolution = resolveAuditMode({
+      mode,
+      mutationBudget,
+      mutation,
+      layoutMutationThreshold
+    });
+
+    if (!modeResolution.valid) {
+      return {
+        passed: false,
+        mode: null,
+        violations: [modeResolution.error],
+        stats
+      };
+    }
+
+    const activeMode = modeResolution.mode;
 
     if (!htmlContent || typeof htmlContent !== 'string') {
       return {
         passed: false,
+        mode: activeMode,
         violations: ['Conteúdo HTML fornecido para auditoria é nulo ou vazio'],
         stats
       };
@@ -58,7 +180,7 @@ class AntiSlopGate {
 
     const visibleText = textNodes.join(' ');
 
-    // 1. Validar Padrões de Slop / Metalinguagem em texto visível
+    // 1. Validar Padrões de Slop / Metalinguagem em texto visível (bloqueante em ambos os modos)
     for (const pattern of BANNED_SLOP_PATTERNS) {
       const match = visibleText.match(pattern);
       if (match) {
@@ -67,7 +189,7 @@ class AntiSlopGate {
       }
     }
 
-    // 2. Validar Resíduos da Marca Original em textos e atributos alt/title
+    // 2. Validar Resíduos da Marca Original em textos e atributos alt/title (bloqueante em ambos os modos)
     for (const keyword of originalBrandKeywords) {
       if (!keyword || keyword.length < 3) continue;
       const regex = new RegExp(`\\b${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
@@ -88,29 +210,42 @@ class AntiSlopGate {
       });
     }
 
-    // 3. Validar Slots Não Preenchidos ({SLOT_...}) em todo o documento
+    // 3. Validar Slots Não Preenchidos ({SLOT_...}) em todo o documento (bloqueante em ambos os modos)
     const uniqueUnfilled = findUnfilledSlots(htmlContent);
     for (const slotName of uniqueUnfilled) {
       violations.push(`[Unfilled Slot] Variável de slot não preenchida no build final: "${slotName}"`);
       stats.unfilledSlots++;
     }
 
-    // 4. Validar Orçamento de Comprimento (Character Budget +/- 15%)
+    // 4. Validar Orçamento de Comprimento (bloqueante em `clone`, apenas informativo em `mutate`)
     const clientSlotsMap = contentSlots.slots || contentSlots;
     const refSlotsMap = referenceSlots.slots || referenceSlots;
+    const isMutateMode = activeMode === GATE_MODES.MUTATE;
+    stats.budgetBypassed = isMutateMode;
 
     for (const [key, clientVal] of Object.entries(clientSlotsMap)) {
-      if (typeof clientVal === 'string' && refSlotsMap[key] && typeof refSlotsMap[key] === 'string') {
+      if (typeof clientVal !== 'string') continue;
+
+      if (isMutateMode && clientVal.trim().length === 0) {
+        violations.push(`[Empty Slot] Slot "${key}" declarado como string vazia em modo mutate`);
+        stats.unfilledSlots++;
+        continue;
+      }
+
+      if (refSlotsMap[key] && typeof refSlotsMap[key] === 'string') {
         const origLen = refSlotsMap[key].trim().length;
         const newLen = clientVal.trim().length;
 
         if (origLen > 10) {
           const ratio = newLen / origLen;
           if (ratio < (1 - budgetTolerance) || ratio > (1 + budgetTolerance)) {
-            violations.push(
-              `[Character Budget Violation] Slot "${key}": Tamanho original ${origLen} chars vs novo ${newLen} chars (variação de ${((ratio - 1) * 100).toFixed(1)}%, limite permitido +/- ${(budgetTolerance * 100)}%)`
-            );
-            stats.budgetWarnings++;
+            stats.budgetDivergences++;
+            if (!isMutateMode) {
+              violations.push(
+                `[Character Budget Violation] Slot "${key}": Tamanho original ${origLen} chars vs novo ${newLen} chars (variação de ${((ratio - 1) * 100).toFixed(1)}%, limite permitido +/- ${(budgetTolerance * 100)}%)`
+              );
+              stats.budgetWarnings++;
+            }
           }
         }
       }
@@ -120,6 +255,7 @@ class AntiSlopGate {
 
     return {
       passed,
+      mode: activeMode,
       violations,
       stats
     };
@@ -136,6 +272,7 @@ class AntiSlopGate {
     if (!fs.existsSync(htmlPath)) {
       return {
         passed: false,
+        mode: null,
         violations: [`Arquivo não encontrado: ${htmlPath}`],
         stats: {}
       };
@@ -153,18 +290,31 @@ class AntiSlopGate {
       }
     }
 
+    const effectiveTolerance =
+      typeof options.budgetTolerance === 'number' ? options.budgetTolerance : 0.15;
+
     return AntiSlopGate.audit({
       htmlContent,
       brandSpec,
       contentSlots,
       referenceSlots,
       originalBrandKeywords: options.originalBrandKeywords || [],
-      budgetTolerance: options.budgetTolerance || 0.15
+      budgetTolerance: effectiveTolerance,
+      mode: options.mode,
+      mutationBudget: options.mutationBudget || null,
+      mutation: options.mutation || null,
+      layoutMutationThreshold:
+        typeof options.layoutMutationThreshold === 'number'
+          ? options.layoutMutationThreshold
+          : DEFAULT_LAYOUT_MUTATION_THRESHOLD
     });
   }
 }
 
 module.exports = {
   AntiSlopGate,
-  BANNED_SLOP_PATTERNS
+  BANNED_SLOP_PATTERNS,
+  GATE_MODES,
+  DEFAULT_LAYOUT_MUTATION_THRESHOLD,
+  resolveAuditMode
 };

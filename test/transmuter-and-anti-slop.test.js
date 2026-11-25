@@ -10,7 +10,11 @@ const {
   runDeterministicTransmutation,
   computeHash
 } = require('../src/pipeline/transmuter');
-const { AntiSlopGate } = require('../src/qa/anti-slop-gate');
+const {
+  AntiSlopGate,
+  GATE_MODES,
+  DEFAULT_LAYOUT_MUTATION_THRESHOLD
+} = require('../src/qa/anti-slop-gate');
 
 test('Transmuter: generates composition-spec and is idempotent', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'transmuter-test-'));
@@ -196,7 +200,7 @@ test('Transmuter: scopes hero CTA, sparse services, metadata, and brand styling 
     refSlug: 'neutral-reference',
     brandSpec: {
       brandName: 'Northstar',
-      meta: { description: 'Quoted \"description\" <must remain text>' }
+      meta: { description: 'Quoted "description" <must remain text>' }
     },
     contentSlots: {
       NAV_BRAND: 'Northstar',
@@ -308,4 +312,131 @@ test('AntiSlopGate: passes clean, well-budgeted content', () => {
 
   assert.equal(report.passed, true);
   assert.equal(report.violations.length, 0);
+});
+
+// ============================================================================
+// AntiSlopGate: Modos `clone` vs. `mutate` via budget dimensional
+// ============================================================================
+
+test('AntiSlopGate: enforces +/- 15% budget in clone mode when mutationBudget.layout <= 0.25', () => {
+  assert.equal(DEFAULT_LAYOUT_MUTATION_THRESHOLD, 0.25);
+
+  const report = AntiSlopGate.audit({
+    htmlContent: '<!DOCTYPE html><html><body><p>Headline objetiva</p></body></html>',
+    contentSlots: {
+      DESCRIPTION: 'Headline objetiva'
+    },
+    referenceSlots: {
+      DESCRIPTION: 'Este é um texto original bastante detalhado e extenso sobre o empreendimento que possui 100 caracteres.'
+    },
+    mutationBudget: { layout: 0.25, structure: 0.1 }
+  });
+
+  assert.equal(report.mode, GATE_MODES.CLONE);
+  assert.equal(report.passed, false);
+  assert.equal(report.stats.budgetBypassed, false);
+  assert.equal(report.stats.budgetWarnings, 1);
+});
+
+test('AntiSlopGate: switches to mutate mode when mutationBudget.layout > 0.25 or mutation.budget.structure > 0.25 and allows divergent copy lengths', () => {
+  const layoutMutate = AntiSlopGate.audit({
+    htmlContent: '<!DOCTYPE html><html><body><p>Arquitetura autoral sob medida.</p></body></html>',
+    contentSlots: {
+      DESCRIPTION: 'Arquitetura autoral sob medida.'
+    },
+    referenceSlots: {
+      DESCRIPTION: 'Este é um texto original bastante detalhado e extenso sobre o empreendimento que possui 100 caracteres.'
+    },
+    mutationBudget: { layout: 0.55 }
+  });
+
+  assert.equal(layoutMutate.mode, GATE_MODES.MUTATE);
+  assert.equal(layoutMutate.passed, true);
+  assert.equal(layoutMutate.violations.length, 0);
+  assert.equal(layoutMutate.stats.budgetBypassed, true);
+  assert.equal(layoutMutate.stats.budgetWarnings, 0);
+  assert.equal(layoutMutate.stats.budgetDivergences, 1);
+
+  const structureMutate = AntiSlopGate.audit({
+    htmlContent: '<!DOCTYPE html><html><body><p>Nova narrativa concisa.</p></body></html>',
+    contentSlots: {
+      DESCRIPTION: 'Nova narrativa concisa.'
+    },
+    referenceSlots: {
+      DESCRIPTION: 'Este é um texto original bastante detalhado e extenso sobre o empreendimento que possui 100 caracteres.'
+    },
+    mutation: {
+      mutationId: 'mut-002',
+      budget: { layout: 0.2, structure: 0.6 }
+    }
+  });
+
+  assert.equal(structureMutate.mode, GATE_MODES.MUTATE);
+  assert.equal(structureMutate.passed, true);
+  assert.equal(structureMutate.stats.budgetBypassed, true);
+  assert.equal(structureMutate.stats.budgetDivergences, 1);
+});
+
+test('AntiSlopGate: respects explicit mode override (clone or mutate) and fails closed on invalid mode/budget', () => {
+  const forcedClone = AntiSlopGate.audit({
+    htmlContent: '<!DOCTYPE html><html><body><p>Curto demais</p></body></html>',
+    contentSlots: { DESCRIPTION: 'Curto demais' },
+    referenceSlots: {
+      DESCRIPTION: 'Este é um texto original bastante detalhado e extenso sobre o empreendimento que possui 100 caracteres.'
+    },
+    mode: 'clone',
+    mutationBudget: { layout: 0.9 }
+  });
+  assert.equal(forcedClone.mode, GATE_MODES.CLONE);
+  assert.equal(forcedClone.passed, false);
+  assert.equal(forcedClone.stats.budgetWarnings, 1);
+
+  const forcedMutate = AntiSlopGate.audit({
+    htmlContent: '<!DOCTYPE html><html><body><p>Curto demais</p></body></html>',
+    contentSlots: { DESCRIPTION: 'Curto demais' },
+    referenceSlots: {
+      DESCRIPTION: 'Este é um texto original bastante detalhado e extenso sobre o empreendimento que possui 100 caracteres.'
+    },
+    mode: 'mutate',
+    mutationBudget: { layout: 0.0 }
+  });
+  assert.equal(forcedMutate.mode, GATE_MODES.MUTATE);
+  assert.equal(forcedMutate.passed, true);
+
+  const invalidMode = AntiSlopGate.audit({
+    htmlContent: '<!DOCTYPE html><html><body><p>Ok</p></body></html>',
+    mode: 'creative'
+  });
+  assert.equal(invalidMode.passed, false);
+  assert.match(invalidMode.violations[0], /Modo inválido/i);
+
+  const invalidBudget = AntiSlopGate.audit({
+    htmlContent: '<!DOCTYPE html><html><body><p>Ok</p></body></html>',
+    mutationBudget: { layout: 1.5 }
+  });
+  assert.equal(invalidBudget.passed, false);
+  assert.match(invalidBudget.violations[0], /Orçamento de mutação inválido/i);
+});
+
+test('AntiSlopGate: still blocks slop, brand residuals, unfilled slots and empty declared slots in mutate mode', () => {
+  const badMutate = AntiSlopGate.audit({
+    htmlContent: '<!DOCTYPE html><html><body><h1>Lorem Ipsum na Elyse Residence {SLOT_CTA}</h1></body></html>',
+    contentSlots: {
+      HERO_TITLE: '   ',
+      DESCRIPTION: 'Texto livre em modo mutate.'
+    },
+    referenceSlots: {
+      DESCRIPTION: 'Este é um texto original bastante detalhado e extenso sobre o empreendimento que possui 100 caracteres.'
+    },
+    originalBrandKeywords: ['Elyse Residence'],
+    mutationBudget: { layout: 0.8 }
+  });
+
+  assert.equal(badMutate.mode, GATE_MODES.MUTATE);
+  assert.equal(badMutate.passed, false);
+  assert.ok(badMutate.stats.slopMatches >= 1);
+  assert.equal(badMutate.stats.residualMatches, 1);
+  assert.ok(badMutate.stats.unfilledSlots >= 2);
+  assert.equal(badMutate.stats.budgetWarnings, 0);
+  assert.ok(badMutate.violations.some(v => v.includes('[Empty Slot]')));
 });

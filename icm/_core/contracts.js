@@ -2,8 +2,8 @@
  * ICM (Interpretable Context Methodology) — Stage Contracts & Schema Definitions
  *
  * Este módulo define os contratos formais para cada um dos 5 estágios canônicos
- * e valida os 4 schemas estruturais do ICM (DNA-IR, Capability Graph, Mutation,
- * Constraint Graph) em runtime com política fail-closed via Zod v4.
+ * e valida os schemas estruturais do ICM (DNA-IR, Capability Graph, Mutation,
+ * Constraint Graph e Reference Genome) em runtime com política fail-closed via Zod v4.
  */
 
 const { z } = require('zod');
@@ -20,7 +20,7 @@ const STAGE_CONTRACTS = {
   [STAGES.STAGE_01_REFERENCE_SELECTION]: {
     name: 'Seleção de Referência Estrutural',
     requiredInputs: ['briefing'],
-    optionalInputs: ['niche', 'targetAudience'],
+    optionalInputs: ['niche', 'targetAudience', 'mutationBudget'],
     forbiddenPatterns: [
       /node_modules/,
       /\.git/,
@@ -28,11 +28,45 @@ const STAGE_CONTRACTS = {
     ],
     outputFiles: ['reference-selection.json'],
     validateOutput(data) {
-      if (!data || typeof data !== 'object') return { valid: false, error: 'Output deve ser um objeto JSON' };
-      if (!data.selectedRefSlug) return { valid: false, error: 'selectedRefSlug é obrigatório' };
+      if (!isPlainObject(data)) {
+        return { valid: false, error: 'Output deve ser um objeto JSON' };
+      }
+
+      const hasSelectedRef = typeof data.selectedRefSlug === 'string' && data.selectedRefSlug.trim().length > 0;
+      const hasGenome = data.referenceGenome !== undefined;
+
+      if (!hasSelectedRef && !hasGenome) {
+        return { valid: false, error: 'selectedRefSlug ou referenceGenome é obrigatório' };
+      }
+
+      if (hasGenome) {
+        const genomeRes = validateReferenceGenome(data.referenceGenome);
+        if (!genomeRes.valid) {
+          return { valid: false, error: `referenceGenome inválido: ${genomeRes.error}` };
+        }
+        if (hasSelectedRef && data.selectedRefSlug.trim() !== data.referenceGenome.primary.trim()) {
+          return {
+            valid: false,
+            error: `Conflito entre selectedRefSlug ("${data.selectedRefSlug}") e referenceGenome.primary ("${data.referenceGenome.primary}")`
+          };
+        }
+      }
+
       if (typeof data.compatibilityScore !== 'number' || data.compatibilityScore < 0 || data.compatibilityScore > 100) {
         return { valid: false, error: 'compatibilityScore deve ser um número entre 0 e 100' };
       }
+
+      if (data.mutationBudget !== undefined) {
+        const budgetRes = runSchemaValidation(
+          MutationBudgetSchema,
+          data.mutationBudget,
+          'mutationBudget deve ser um objeto JSON'
+        );
+        if (!budgetRes.valid) {
+          return { valid: false, error: `mutationBudget inválido: ${budgetRes.error}` };
+        }
+      }
+
       return { valid: true };
     }
   },
@@ -40,7 +74,7 @@ const STAGE_CONTRACTS = {
   [STAGES.STAGE_02_BRAND_SPEC]: {
     name: 'Especificação de Marca & DNA Lock',
     requiredInputs: ['brandName', 'selectedRefSlug', 'tokens'],
-    optionalInputs: ['toneOfVoice', 'niche', 'whatsapp', 'palette'],
+    optionalInputs: ['toneOfVoice', 'niche', 'whatsapp', 'palette', 'referenceGenome'],
     forbiddenPatterns: [
       /node_modules/,
       /\.git/,
@@ -58,7 +92,7 @@ const STAGE_CONTRACTS = {
   [STAGES.STAGE_03_SLOT_COMPOSITION]: {
     name: 'Composição de Conteúdo & Anti-Slop',
     requiredInputs: ['brandSpec', 'referenceSlots'],
-    optionalInputs: ['customCopy'],
+    optionalInputs: ['customCopy', 'referenceGenome'],
     forbiddenPatterns: [
       /node_modules/,
       /\.git/,
@@ -94,7 +128,7 @@ const STAGE_CONTRACTS = {
   [STAGES.STAGE_04_BUILD_COMPILATION]: {
     name: 'Compilação Determinística de Artefato',
     requiredInputs: ['skeletonHtmlPath', 'contentSlotsPath', 'brandSpecPath', 'outputPath'],
-    optionalInputs: ['options'],
+    optionalInputs: ['options', 'referenceGenome'],
     forbiddenPatterns: [
       /^clientes\/(?!active-client\/).+/
     ],
@@ -154,11 +188,13 @@ const STAGE_CONTRACTS = {
 };
 
 // ============================================================================
-// Schemas Zod Canônicos (espelham icm/_core/*.schema.json)
+// Schemas Zod Canônicos (espelham icm/_core/*.schema.json + Reference Genome)
 // ============================================================================
 
 const SEMVER_PATTERN = /^\d+\.\d+\.\d+$/;
 const COUPLED_LIBRARY_PATTERN = /(threejs|three\.js|gsap|spline|react|vue)/i;
+
+const GENOME_AXES = ['spatial', 'motion', 'surface', 'interaction'];
 
 const DNA_PARAM_CATEGORIES = [
   'geometry',
@@ -211,6 +247,22 @@ const MUTATION_STATUSES = [
 ];
 
 const NormalizedUnitSchema = z.number().min(0.0).max(1.0);
+
+const NonEmptyRefSlugSchema = z.string().refine((val) => val.trim().length > 0, {
+  message: 'Slug de referência deve ser uma string não vazia'
+});
+
+const ReferenceGenomeDonorsSchema = z.strictObject({
+  spatial: NonEmptyRefSlugSchema.optional(),
+  motion: NonEmptyRefSlugSchema.optional(),
+  surface: NonEmptyRefSlugSchema.optional(),
+  interaction: NonEmptyRefSlugSchema.optional()
+});
+
+const ReferenceGenomeSchema = z.looseObject({
+  primary: NonEmptyRefSlugSchema,
+  donors: ReferenceGenomeDonorsSchema.optional()
+});
 
 const CapabilityEntrySchema = z.looseObject({
   active: z.boolean(),
@@ -363,6 +415,45 @@ function runSchemaValidation(schema, data, rootTypeError) {
 }
 
 /**
+ * Validador formal do Reference Genome (multi-referência controlada por eixo)
+ */
+function validateReferenceGenome(genome) {
+  return runSchemaValidation(
+    ReferenceGenomeSchema,
+    genome,
+    'referenceGenome deve ser um objeto JSON'
+  );
+}
+
+/**
+ * Extrai a lista única e ordenada de slugs de referência autorizados
+ * a partir de selectedRefSlug legado e/ou referenceGenome multi-eixo.
+ */
+function extractAuthorizedRefSlugs({ selectedRefSlug, referenceGenome } = {}) {
+  const slugs = new Set();
+
+  if (typeof selectedRefSlug === 'string' && selectedRefSlug.trim().length > 0) {
+    slugs.add(selectedRefSlug.trim());
+  }
+
+  if (isPlainObject(referenceGenome)) {
+    if (typeof referenceGenome.primary === 'string' && referenceGenome.primary.trim().length > 0) {
+      slugs.add(referenceGenome.primary.trim());
+    }
+    if (isPlainObject(referenceGenome.donors)) {
+      for (const axis of GENOME_AXES) {
+        const donorSlug = referenceGenome.donors[axis];
+        if (typeof donorSlug === 'string' && donorSlug.trim().length > 0) {
+          slugs.add(donorSlug.trim());
+        }
+      }
+    }
+  }
+
+  return Array.from(slugs);
+}
+
+/**
  * Validador formal do Capability Graph
  */
 function validateCapabilityGraph(capabilities) {
@@ -409,10 +500,16 @@ function validateConstraintGraph(constraintGraph) {
 module.exports = {
   STAGES,
   STAGE_CONTRACTS,
+  GENOME_AXES,
+  ReferenceGenomeDonorsSchema,
+  ReferenceGenomeSchema,
   DnaIrSchema,
   CapabilityGraphSchema,
+  MutationBudgetSchema,
   MutationSchema,
   ConstraintGraphSchema,
+  validateReferenceGenome,
+  extractAuthorizedRefSlugs,
   validateCapabilityGraph,
   validateDnaIr,
   validateMutation,
