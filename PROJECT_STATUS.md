@@ -90,3 +90,36 @@ Executed on branch `wave_execution_architecture` (`node v26.13.1`, zero external
 | Reconciliação de Cardinalidade (14→8→16) | `0.60 ms` | PASS |
 | Contact Sheet PNG (4 tiles 64x64, 0 deps) | `6.96 ms` | PASS |
 | Fan-Out Paralelo 3 Variantes V3 | `71 ms` wall vs `213 ms` sum (`3x`) | PASS |
+
+
+---
+
+## 🏛️ Consolidação Metodologia de Ingestão & Mutação (Waves 1–4 — exec-001..exec-008)
+
+Concluída em 2026-11-26 na branch `feature/exec-008-e2e-hardening-and-consolidation` sobre a base `main` (`82e8c23`), operando via protocolo de orquestração externa subordinada e execução determinística local com zero dependências externas extras adicionadas.
+
+### 1. Linhagem Linear de Branches e Commits (exec-001..exec-008)
+- `82e8c23` (`main` / `wave_execution_architecture`) Base consolidada v4
+- `557e68b` (`feature/exec-001-zod-contracts`): Zod v4 schemas (`DnaIrSchema`, `CapabilityGraphSchema`, `ConstraintGraphSchema`, `MutationSchema`) e validadores em runtime fail-closed.
+- `b94050d` (`feature/exec-002-genome-and-gate-modes`): `ReferenceGenomeSchema`, `MutationBudgetSchema`, roteamento multi-referência no `ContextRouter` com isolamento de doadoras L0/L1 e modo `mutate` no `AntiSlopGate`.
+- `f99cc8d` (`feature/exec-003-kinetic-to-dna-ir-compiler`): Compilador determinístico `dna-ir-compiler.js` e emissão do manifesto L0 `INGESTION_BRIEF.md` (teto <= 2.048 bytes UTF-8).
+- `5ea6c24` (`feature/exec-004-pipeline-ingestion-wiring`): Time Machine em memória via Playwright CDP (`kinetic-capture.js`) e integração reversível no `pipeline-runner.js` com zero PNGs em disco.
+- `4d11b83` (`feature/exec-005-structural-distance-linter`): Quality Gate Dual (`box-diff-linter.js`) com piso de craft (overflow <= 1px, APCA nativo), teto de similaridade estrutural (`structuralDistanceScore` contra reskin) e snapshots efêmeros em memória.
+- `1cc34d1` (`feature/exec-006-blind-visual-critic`): Crítico Visual Cego (`blind-visual-critic.js`) em padrão Abyssal Garden via `@google/genai` (isolamento de código/DOM, buffers efêmeros) e promoção atômica fail-closed no `design-vault/INDEX.json` (`candidate` → `verified`).
+- `e1e98ad` (`feature/exec-007-dna-composer-and-mutations`): Adaptadores agnósticos de binding (`binding-adapters.js`), compositor generativo paramétrico (`dna-composer.js`) com crossover de genoma, operadores de mutação estrutural e compensação APCA via OKLCH.
+- `HEAD` (`feature/exec-008-e2e-hardening-and-consolidation`): Suíte E2E ponta a ponta (`waves-ingestion-mutation-e2e.test.js`), script `test:waves` e hardening do `test:all` no `package.json`.
+
+### 2. Módulos e Contratos Consolidados por Onda
+- **Onda 1 (Fundações de Contratos & Roteamento):** `icm/_core/contracts.js`, `icm/_core/context-router.js`, `src/qa/anti-slop-gate.js`.
+- **Onda 2 (Ingestão de Runtime):** `src/extractors/dna-ir-compiler.js`, `src/extractors/ingestion-brief.js`, `src/extractors/kinetic-capture.js`, `src/pipeline/pipeline-runner.js`.
+- **Onda 3 (Quality Gate Dual & Crítico Visual Cego):** `scripts/box-diff-linter.js`, `src/gates/blind-visual-critic.js`, `icm/stages/05-quality-gate/STAGE.md`.
+- **Onda 4 (Composição, Mutação Paramétrica, Hardening e E2E):** `src/pipeline/adapters/binding-adapters.js`, `src/pipeline/dna-composer.js`, `test/e2e/waves-ingestion-mutation-e2e.test.js`, `package.json` (`test:waves`, `test:all`).
+
+### 3. Evidência Executável Fresca (Truth Protocol)
+- **Auditoria Sintática Geral (`npm run lint` -> `node scripts/audit-syntax.js`):**
+  - **427/427** arquivos verificados com **0 falhas e 0 erros**.
+- **Suíte Consolidada das Ondas 1 a 4 (`npm run test:waves`):**
+  - **73/73** testes aprovados (0 falhas, 0 pulados) em `35.07s`.
+- **Suíte Global com Hardening das 4 Ondas (`npm test` -> `npm run test:all`):**
+  - **466/466** testes aprovados (80 suítes, 0 falhas, 0 pulados) em `92.84s`.
+  - Cobertura expandida de 393 para 466 testes protegendo permanentemente todos os contratos, estágios ICM, compiladores cinéticos, Quality Gate Dual e suíte E2E contra regressão.
