@@ -309,7 +309,16 @@ test('promoteVaultSpecimen: blocks promotion without mutating INDEX.json when an
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vault-promotion-test-'));
   try {
     const tmpIndexPath = path.join(tmpDir, 'INDEX.json');
-    fs.copyFileSync(VAULT_INDEX_PATH, tmpIndexPath);
+    const indexFixture = JSON.parse(fs.readFileSync(VAULT_INDEX_PATH, 'utf8'));
+    const opXyEntry = (indexFixture.templates || []).find((t) => t && t.slug === 'op-xy-76-aura-build');
+    if (opXyEntry) {
+      opXyEntry.status = 'candidate';
+      delete opXyEntry.verification;
+      if (opXyEntry.artifacts && typeof opXyEntry.artifacts === 'object') {
+        delete opXyEntry.artifacts.ingestionBrief;
+      }
+    }
+    fs.writeFileSync(tmpIndexPath, `${JSON.stringify(indexFixture, null, 2)}\n`, 'utf8');
     const initialRaw = fs.readFileSync(tmpIndexPath, 'utf8');
 
     const dnaIr = loadOpXyDna();

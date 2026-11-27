@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "2.0.0",
-  "updatedAt": "2026-08-28T15:45:00Z",
+  "updatedAt": "2026-11-27T19:11:30.292Z",
   "vaultTiers": {
     "evidence": "Imutável: capturas imutáveis raw-first + dna-ir-v3.json + hashes SHA-256 em design-vault/evidence/",
     "patterns": "Curado: cápsulas + gl/summary.md + SKILL.md (<60 linhas) em design-vault/patterns/",
@@ -65,7 +65,12 @@
         "accent": "#C5A880",
         "text": "#F5F5F0"
       },
-      "stack": ["HTML5", "Tailwind CSS", "GSAP ScrollTrigger", "Splide.js"],
+      "stack": [
+        "HTML5",
+        "Tailwind CSS",
+        "GSAP ScrollTrigger",
+        "Splide.js"
+      ],
       "artifacts": {
         "skeleton": "skeleton.html",
         "contentSlots": "content-slots.json",
@@ -87,7 +92,13 @@
         "clay": "#2e2b28",
         "deep": "#1f1d1b"
       },
-      "stack": ["HTML5", "Astro SSG", "Tailwind CSS", "GSAP ScrollTrigger", "Lenis"],
+      "stack": [
+        "HTML5",
+        "Astro SSG",
+        "Tailwind CSS",
+        "GSAP ScrollTrigger",
+        "Lenis"
+      ],
       "artifacts": {
         "skeleton": "skeleton.html",
         "contentSlots": "content-slots.template.json",
@@ -102,7 +113,7 @@
       "slug": "op-xy-76-aura-build",
       "name": "OP–XY Hardware Showcase (3D Scroll & Audio Synthesis)",
       "path": "design-vault/op-xy-76-aura-build",
-      "status": "candidate",
+      "status": "verified",
       "provenance": "copias/op-xy-76-aura-build",
       "archetype": "3D Hardware Showcase / Tactile Industrial",
       "palette": {
@@ -112,14 +123,32 @@
         "accent": "#ff3a2f",
         "text": "#e2e4e8"
       },
-      "stack": ["HTML5", "Three.js r186", "Draco WASM", "GSAP ScrollTrigger", "Lenis", "Web Audio API"],
+      "stack": [
+        "HTML5",
+        "Three.js r186",
+        "Draco WASM",
+        "GSAP ScrollTrigger",
+        "Lenis",
+        "Web Audio API"
+      ],
       "artifacts": {
         "skeleton": "skeleton.html",
         "contentSlots": "content-slots.template.json",
         "compositionSpec": "composition-spec.template.json",
         "tokens": "tokens.json",
         "brandSpecTemplate": "brand-spec.template.json",
-        "referenceCard": "REFERENCE_CARD.md"
+        "referenceCard": "REFERENCE_CARD.md",
+        "dnaIr": "dna-ir.json",
+        "ingestionBrief": "INGESTION_BRIEF.md"
+      },
+      "verification": {
+        "verifiedAt": "2026-11-27T19:11:30.292Z",
+        "criticVerdict": "approved",
+        "criticModel": "ide-isolated-subagent",
+        "minorDefectsCount": 4,
+        "snapshotsCount": 3,
+        "snapshotsDigest": "e77cfc42d71b7fb2b48390e4c6e5223ded7f1d0cf8d39b8d6eb2c01ffc9b4000",
+        "structuralDistanceScore": 0.6627
       }
     }
   ]

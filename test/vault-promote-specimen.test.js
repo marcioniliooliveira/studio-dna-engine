@@ -18,13 +18,26 @@ const REPO_VAULT_DIR = path.resolve(__dirname, '../design-vault');
 function copyVaultFixture(tmpDir, specimenSlugs) {
   const vaultDir = path.join(tmpDir, 'design-vault');
   fs.mkdirSync(vaultDir, { recursive: true });
-  fs.copyFileSync(path.join(REPO_VAULT_DIR, 'INDEX.json'), path.join(vaultDir, 'INDEX.json'));
+
+  const indexData = JSON.parse(fs.readFileSync(path.join(REPO_VAULT_DIR, 'INDEX.json'), 'utf8'));
+  if (Array.isArray(indexData.templates)) {
+    for (const tpl of indexData.templates) {
+      if (tpl && specimenSlugs.includes(tpl.slug)) {
+        tpl.status = 'candidate';
+        delete tpl.verification;
+        if (tpl.artifacts && typeof tpl.artifacts === 'object') {
+          delete tpl.artifacts.ingestionBrief;
+        }
+      }
+    }
+  }
+  fs.writeFileSync(path.join(vaultDir, 'INDEX.json'), `${JSON.stringify(indexData, null, 2)}\n`, 'utf8');
 
   for (const slug of specimenSlugs) {
     const srcDir = path.join(REPO_VAULT_DIR, slug);
     const dstDir = path.join(vaultDir, slug);
     fs.mkdirSync(dstDir, { recursive: true });
-    for (const file of ['dna-ir.json', 'tokens.json', 'INGESTION_BRIEF.md']) {
+    for (const file of ['dna-ir.json', 'tokens.json']) {
       const srcFile = path.join(srcDir, file);
       if (fs.existsSync(srcFile)) {
         fs.copyFileSync(srcFile, path.join(dstDir, file));
@@ -231,6 +244,108 @@ test('runVaultSpecimenPromotion: compiles dna-ir.json on demand from tokens.json
     assert.equal(fs.existsSync(briefPath), true);
     assert.deepStrictEqual(validateDnaIr(JSON.parse(fs.readFileSync(dnaPath, 'utf8'))), { valid: true });
     assert.deepStrictEqual(listPngFilesRecursive(tmpDir), []);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+// ============================================================================
+// 5. Protocolo de Troca Cega do Modelo Isolado do IDE (--ide-export / --ide-verdict)
+// ============================================================================
+
+test('runVaultSpecimenPromotion: IDE isolated blind exchange blocks repo export, verifies buildOutputHash and promotes fail-closed', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vault-promote-ide-'));
+  const externalExchangeDir = path.join(tmpDir, 'ide-exchange');
+  try {
+    const vaultDir = copyVaultFixture(tmpDir, ['op-xy-76-aura-build']);
+    const indexPath = path.join(vaultDir, 'INDEX.json');
+
+    // 1. Exportar dentro do repositório deve falhar fechado (zero PNGs no workspace)
+    await assert.rejects(
+      () =>
+        runVaultSpecimenPromotion({
+          slug: 'op-xy-76-aura-build',
+          vaultDir,
+          ideExportDir: path.resolve(__dirname, '../tmp-forbidden-export'),
+          silent: true
+        }),
+      /fora do repositório/i
+    );
+
+    // 2. Exportação limpa em os.tmpdir() gera pacote cego + 3 PNGs externos sem código/DOM
+    const exportedRes = await runVaultSpecimenPromotion({
+      slug: 'op-xy-76-aura-build',
+      vaultDir,
+      ideExportDir: externalExchangeDir,
+      silent: true
+    });
+    assert.equal(exportedRes.awaitingIdeCritic, true);
+    assert.ok(fs.existsSync(exportedRes.ideBlindExchange.packetPath));
+
+    const packet = JSON.parse(fs.readFileSync(exportedRes.ideBlindExchange.packetPath, 'utf8'));
+    assert.equal(packet.snapshots.length, 3);
+    assert.equal(packet.html, undefined);
+    assert.equal(packet.css, undefined);
+    assert.equal(packet.dom, undefined);
+    assert.equal(packet.buildOutputHash, exportedRes.buildOutputHash);
+
+    // 3. Parecer com buildOutputHash adulterado falha fechado
+    const tamperedVerdictPath = path.join(externalExchangeDir, 'tampered-verdict.json');
+    fs.writeFileSync(
+      tamperedVerdictPath,
+      JSON.stringify({
+        dnaIrHash: packet.dnaIrHash,
+        buildOutputHash: '0'.repeat(64),
+        summary: 'Adulterado',
+        defects: []
+      }),
+      'utf8'
+    );
+    await assert.rejects(
+      () =>
+        runVaultSpecimenPromotion({
+          slug: 'op-xy-76-aura-build',
+          vaultDir,
+          ideVerdictPath: tamperedVerdictPath,
+          silent: true
+        }),
+      /Falha de integridade/i
+    );
+
+    // 4. Parecer válido do subagente isolado promove candidate -> verified sem PNGs no vaultDir
+    const validVerdictPath = packet.expectedVerdictFile;
+    fs.writeFileSync(
+      validVerdictPath,
+      JSON.stringify({
+        dnaIrHash: packet.dnaIrHash,
+        buildOutputHash: packet.buildOutputHash,
+        snapshotsDigest: packet.snapshotsDigest,
+        summary: 'Subagente isolado do IDE aprovou hierarquia, contraste e divergência.',
+        craftScore: 92,
+        originalityScore: 87,
+        defects: []
+      }),
+      'utf8'
+    );
+
+    const promotedRes = await runVaultSpecimenPromotion({
+      slug: 'op-xy-76-aura-build',
+      vaultDir,
+      ideVerdictPath: validVerdictPath,
+      dryRun: false,
+      silent: true
+    });
+
+    assert.equal(promotedRes.criticProvider, 'ide-isolated');
+    assert.equal(promotedRes.critic.model, 'ide-isolated-subagent');
+    assert.equal(promotedRes.promotion.promoted, true);
+    assert.equal(promotedRes.promotion.currentStatus, 'verified');
+
+    const updatedIndex = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+    const entry = updatedIndex.templates.find((t) => t.slug === 'op-xy-76-aura-build');
+    assert.equal(entry.status, 'verified');
+    assert.equal(entry.verification.criticModel, 'ide-isolated-subagent');
+    assert.deepStrictEqual(listPngFilesRecursive(vaultDir), []);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

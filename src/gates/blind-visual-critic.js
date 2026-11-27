@@ -21,7 +21,7 @@ const { z } = require('zod');
 const { validateDnaIr } = require('../../icm/_core/contracts');
 const { MAX_BRIEF_BYTES, utf8ByteLength } = require('../extractors/ingestion-brief');
 
-const DEFAULT_CRITIC_MODEL = process.env.STUDIO_DNA_CRITIC_MODEL || 'gemini-2.5-flash';
+const DEFAULT_CRITIC_MODEL = process.env.STUDIO_DNA_CRITIC_MODEL || 'gemini-3.8-flash';
 const MAX_SNAPSHOTS_PER_AUDIT = 12;
 
 const ALLOWED_MIME_TYPES = new Set([
