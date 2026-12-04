@@ -400,3 +400,43 @@ test('captureKineticTimeline: attaches interceptor, sweeps scroll in memory and 
   // Fail-closed em URL vazia
   await assert.rejects(() => captureKineticTimeline(''), /URL obrigatória/i);
 });
+
+// ============================================================================
+// 5. Pipeline Runner passa uiUxData.webglCanvas ao compileDnaIr (sem livre interp.)
+// ============================================================================
+
+test('pipeline-runner (mode=all): wires uiUxData.webglCanvas shaders into compiled dna-ir.json', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pipeline-wiring-webgl-'));
+  try {
+    const deps = buildBaseDependencies(tmpDir, {
+      getSiteSlug: () => 'jesper-webgl-specimen',
+      extractUiUx: async () => ({
+        motionContract: buildMockMotionContract(),
+        webglCanvas: {
+          canvasCount: 1,
+          shadersCount: 1,
+          shaders: [
+            {
+              type: 'fragment',
+              source: 'uniform float u_sheetD;\nconst float LIGHT_GLOSS = 48.0;\nvoid main() { gl_FragColor = vec4(1.0); }'
+            }
+          ]
+        }
+      })
+    });
+
+    const runner = createPipelineRunner(deps);
+    const result = await runner.run({
+      url: 'https://jesperlandberg.com/',
+      mode: 'all'
+    });
+
+    assert.equal(result.status, 'completed');
+    assert.equal(result.dnaIr.capabilities.webgl.active, true);
+    const persisted = JSON.parse(fs.readFileSync(result.dnaIrPath, 'utf8'));
+    assert.equal(persisted.capabilities.webgl.active, true);
+    assert.ok(persisted.parameters.some((p) => p.id.endsWith('light-gloss')));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

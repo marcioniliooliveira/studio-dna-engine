@@ -39,3 +39,27 @@ Agents working in this repository optimize for evidence, client isolation and re
 - Read `PROJECT_STATUS.md` before relying on claims in `README.md` or `HANDOFF.md`.
 - Follow `project-transformation-plan.md` for the active hardening sequence.
 
+## IDE-Agnostic Operational Bootstrap (Codex, Antigravity, Cursor, Claude Code)
+
+1. **Mandatory Session Boot (before coding or UI work):**
+   - Read `.agents/memory/MEMORY.md` (active anti-mediana policy, client directory, invariants) and `.agents/memory/project-conventions.md` (Playwright cloning, Next.js static hydration strip, OS cursor restore, standalone GSAP/ScrollTrigger, Llama Engine WebGL, FIW 4-phase protocol).
+   - For client/reference pipelines, read `ICM.md` and only the active stage file under `icm/stages/01..05/STAGE.md`.
+   - Note on `.ignore`: `copias/` and `clientes/` are excluded from grep/indexing by design (ICM). Never assume they are empty; inspect via `studio-dna-engine` MCP tools (`inspect_reference`, `query_design_vault`) or explicit paths.
+
+2. **Anti-Mediana UI & Motion Stack (Mandatory):**
+   - When `clientes/<slug>/DNA.md` or `brand-spec.json` exists: apply `dna-lock` (`.agents/skills/dna-lock/SKILL.md`) and declare P0/P1 invariants aloud before editing code.
+   - For any UI/design/editorial work: load `impeccable` (including `reference/craft-floor.md` before UI edits) and `awwwards-motion-engine` (`.agents/skills/awwwards-motion-engine/SKILL.md`). Use `design-taste-frontend` (v2) only for greenfield work without `DNA.md`; use `forensic-invariant-workflow` for complex WebGL/motion refactors.
+   - **Banned median skills (never use):** `frontend-design`, `design-taste-frontend-v1`, `high-end-visual-design`, `minimalist-ui`, `web-design-guidelines`.
+
+3. **Canonical Scraper & Production Pipeline (Do NOT Freehand-Rewrite Scraped HTML):**
+   - Prefer `studio-dna-engine` MCP tools when connected: `scrape_and_extract_dna`, `inspect_reference`, `query_design_vault`, `create_client_project`, `patch_brand_spec`, `inject_content_slots`, `transmute_client_site`, `run_unified_quality_gate`, `run_impeccable_gate`, `run_box_diff_linter`, `audit_visual_saliency`.
+   - CLI equivalents:
+     - Scrape & extract DNA: `npm run scrape -- <url>`
+     - Scaffold isolated client: `npm run client -- --brand "<Name>" --ref "<refSlug>"`
+     - Deterministic transmutation: `npm run transmute`
+     - Vault specimen certification (IDE-agnostic blind critic via `--ide-export` / `--ide-verdict`): `npm run vault:promote -- <slug> --dry-run`
+
+4. **Fail-Closed Verification Gates (Required Before Any Success Claim):**
+   - Client sites: `npm run audit:unified -- <clientSlug>` (runs Console, Network, Structural, ScrollDynamics, Anti-Slop, and Impeccable Tier-4 craft-floor; exits non-zero on failure) + `npm run audit -- clientes/<clientSlug>` (`scripts/box-diff-linter.js`).
+   - Repo changes: `npm run lint`, `npm run test:mcp` (if MCP touched), and targeted `node --test ...` suites.
+

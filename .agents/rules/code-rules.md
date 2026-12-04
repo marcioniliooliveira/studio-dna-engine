@@ -13,9 +13,9 @@ description: Apply when writing, building, refactoring, or fixing code — proje
 
 | Project Type                           | Primary Agent         | Skills                        |
 | -------------------------------------- | --------------------- | ----------------------------- |
-| **MOBILE** (iOS, Android, RN, Flutter) | `mobile-developer`    | mobile-design                 |
-| **WEB** (Next.js, React web)           | `frontend-specialist` | frontend-design               |
-| **BACKEND** (API, server, DB)          | `backend-specialist`  | api-patterns, database-design |
+| **MOBILE** (iOS, Android, RN, Flutter) | `mobile-developer`    | mobile-design                             |
+| **WEB** (Next.js, React web, Editorial)| `dna-lock`, `impeccable`, `awwwards-motion-engine` | `dna-lock`, `impeccable`, `awwwards-motion-engine` |
+| **BACKEND** (API, server, DB)          | `backend-specialist`  | api-patterns, database-design             |
 
 > 🔴 **Mobile + frontend-specialist = WRONG.** Mobile = mobile-developer ONLY.
 
@@ -77,8 +77,7 @@ description: Apply when writing, building, refactoring, or fixing code — proje
 | `lint_runner.py`           | lint-and-validate     | Every code change   |
 | `test_runner.py`           | testing-patterns      | After logic change  |
 | `schema_validator.py`      | database-design       | After DB change     |
-| `ux_audit.py`              | frontend-design       | After UI change     |
-| `accessibility_checker.py` | frontend-design       | After UI change     |
+| `npm run audit:unified -- <clientSlug>` | `impeccable` + `UnifiedQualityGate` | After UI/client change (replaces legacy `ux_audit.py` / `accessibility_checker.py`) |
 | `seo_checker.py`           | seo-fundamentals      | After page change   |
 | `mobile_audit.py`          | mobile-design         | After mobile change |
 | `lighthouse_audit.py`      | performance-profiling | Before deploy       |

@@ -13,7 +13,7 @@ const { handleV2Review } = require('./routes/v2-review');
 const { handleV2Audit } = require('./routes/v2-audit');
 const { handleV3Persistence } = require('./routes/v3-persistence');
 const { createV4WorkbenchApiHandler } = require('./routes/v4-workbench-api');
-const handleV4Workbench = createV4WorkbenchApiHandler({ workspaceRoot: process.cwd() });
+const { createH02SectionExecutor } = require('../compiler/h02-section-executor');
 const { HybridRepository, writeJsonAtomicSync } = require('../persistence/hybrid-repository');
 const { buildDashboardHtml } = require('./views/dnastudio-dashboard');
 const {
@@ -265,6 +265,13 @@ function startPreviewServer(options = {}) {
     enabled: opts.enableMutations === true,
     token: opts.mutationToken
   };
+  const host = opts.host || '127.0.0.1';
+  const handleV4Workbench = createV4WorkbenchApiHandler({
+    workspaceRoot: rootDir,
+    variantExecutor: createH02SectionExecutor({ dataDir: workspace.dataDir }),
+    canExecuteSection: (req) => ['127.0.0.1', '::1', 'localhost'].includes(host) ||
+      isMutationAuthorized(req, mutationOptions)
+  });
 
   if (!fs.existsSync(copiasDir)) fs.mkdirSync(copiasDir, { recursive: true });
   if (!fs.existsSync(clientesDir)) fs.mkdirSync(clientesDir, { recursive: true });
@@ -1030,7 +1037,6 @@ function startPreviewServer(options = {}) {
     }
   });
 
-  const host = opts.host || '127.0.0.1';
   server.listen(port, host, () => {
     if (opts.silent) return;
     const activePort = server.address().port;

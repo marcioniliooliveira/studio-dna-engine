@@ -410,3 +410,65 @@ test('compileAndWrite helpers: persist valid dna-ir.json and <= 2KB INGESTION_BR
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+// ============================================================================
+// 7. Ingestão WebGL via uiUxData.webglCanvas (Shaders GLSL sem Time Machine 3D)
+// ============================================================================
+
+test('compileDnaIr: extracts GLSL shader constants & activates webgl capability from uiUxData.webglCanvas', () => {
+  const ir = compileDnaIr({
+    specimen: 'jesperlandberg-com',
+    tokens: {
+      colors: { palette: {} },
+      typography: { fonts: { body: 'sans, sans-serif' } }
+    },
+    kineticIr: {
+      sourceUrl: 'https://jesperlandberg.com/',
+      viewport: { width: 1440, height: 900, dpr: 2 },
+      cssAnimations: [],
+      gsapTimelines: [],
+      webglRenders: [],
+      sanitizationReport: { isClean: true }
+    },
+    uiUxData: {
+      webglCanvas: {
+        canvasCount: 1,
+        shadersCount: 2,
+        shaders: [
+          {
+            type: 'vertex',
+            source: `
+              uniform float u_sheetD;
+              uniform float u_sheetV;
+              const float SHEET_BANK = -0.16;
+              const float SHEET_VTWIST = 1.8;
+              void main() { gl_Position = vec4(position, 1.0); }
+            `
+          },
+          {
+            type: 'fragment',
+            source: `
+              uniform float u_dent;
+              uniform float u_ballWarp;
+              const float LIGHT_GLOSS = 48.0;
+              const float LIGHT_SPEC = 0.35;
+              void main() { gl_FragColor = vec4(1.0); }
+            `
+          }
+        ]
+      }
+    }
+  });
+
+  assert.deepStrictEqual(validateDnaIr(ir), { valid: true });
+  assert.equal(ir.capabilities.webgl.active, true);
+  assert.equal(ir.capabilities.webgl.provenance, 'ui-ux-extractor');
+  assert.ok(ir.constraints.some((c) => c.id === 'c-webgl-frame-pacing'));
+  assert.ok(ir.invariants.some((inv) => inv.id === 'inv-webgl-context-healthy'));
+
+  const glossParam = ir.parameters.find((p) => p.id.endsWith('light-gloss'));
+  assert.ok(glossParam, 'Expected parsed GLSL LIGHT_GLOSS parameter');
+  assert.equal(glossParam.value, 48.0);
+  const shaderBinding = ir.bindings.find((b) => b.paramId === glossParam.id);
+  assert.equal(shaderBinding?.adapter, 'shader');
+});

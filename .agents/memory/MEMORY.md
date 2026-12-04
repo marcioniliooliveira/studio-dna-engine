@@ -14,6 +14,10 @@
 - [icm] **Transmutação Determinística:** Usar scripts de transmutação em `scripts/` orientados por `brand-spec.json` para evitar AI Slop ao adaptar esqueletos de 10MB.
 - [icm] **DNA Lock Per-Client:** As regras de P0/P1 devem ser lidas exclusivamente do `DNA.md` ou `brand-spec.json` da pasta do cliente ativo.
 
+## UI Skills & Anti-Mediana Policy
+- [policy] **Banimento de skills UI datadas/limitadoras:** NUNCA usar `frontend-design`, `design-taste-frontend-v1`, `high-end-visual-design`, `minimalist-ui` ou `web-design-guidelines` (arquivadas em `C:\Users\wd\.gemini\skill-archive-2026-12-01` para evitar fuga para medianas e templates engessados).
+- [policy] **Stack UI ativa:** Para trabalho web/editorial, priorizar sempre `dna-lock` (quando houver `DNA.md`/`brand-spec.json`), `impeccable` e `awwwards-motion-engine` (e `design-taste-frontend` v2 apenas para greenfield sem `DNA.md`).
+
 ## Strategic Direction
 - [project] Produto-alvo: infraestrutura reference-driven para sites premium, não um clonador genérico → strategic-alignment.md
 - [project] IA planeja em schemas; compiladores constroem; gates independentes comprovam o resultado → strategic-alignment.md

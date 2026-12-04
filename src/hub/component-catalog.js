@@ -10,9 +10,9 @@ const { CleanRoomCompiler } = require('../generators/clean-room-compiler');
 const { UnifiedCRPQualityGates } = require('../qa/unified-crp-quality-gates');
 const { ReferenceAdoptionRegistry } = require('./adoption-registry');
 const { StudioToHubExporter } = require('./hub-exporter');
+const { readArchetypes } = require('./archetype-catalog');
 
 const ROOT_DIR = path.resolve(__dirname, '../..');
-const ARCHETYPES_DIR = path.join(ROOT_DIR, 'design-vault/components/archetypes');
 const SYNTHESIZED_DIR = path.join(ROOT_DIR, 'design-vault/components/synthesized');
 
 const REFERENCE_FIXTURES = [
@@ -34,22 +34,7 @@ class HubComponentCatalog {
    * Lista todos os 8 arquétipos canônicos disponíveis no Design Vault
    */
   listArchetypes() {
-    if (!fs.existsSync(ARCHETYPES_DIR)) return [];
-    const files = fs.readdirSync(ARCHETYPES_DIR).filter((f) => f.endsWith('.archetype.json'));
-    return files.map((file) => {
-      const fullPath = path.join(ARCHETYPES_DIR, file);
-      const data = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
-      return {
-        archetypeId: data.archetypeId,
-        purpose: data.purpose || data.description,
-        states: data.stateContract?.states || data.canonicalStates || [],
-        slots: (data.canonicalAnatomy?.slots || data.mandatorySlots || []).map((s) =>
-          typeof s === 'string' ? s : s.name || s.role
-        ),
-        filePath: fullPath,
-        raw: data
-      };
-    });
+    return readArchetypes();
   }
 
   /**

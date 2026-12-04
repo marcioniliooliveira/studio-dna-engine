@@ -2,15 +2,70 @@ const path = require('path');
 const fs = require('fs');
 const { UnifiedQualityGate } = require('../src/qa/unified-quality-gate');
 
-async function main() {
-  const clientSlug = process.argv[2] || 'negocia-bem';
-  console.log(`🧪 Iniciando auditoria do UnifiedQualityGate no cliente: ${clientSlug}...`);
+function formatUnifiedGateReport(report) {
+  const gates = (report && report.gates) || {};
+  const consoleGate = gates.console || { passed: true, errorsCount: 0, errors: [] };
+  const networkGate = gates.network || { passed: true, failedRequestsCount: 0, failures: [] };
+  const structuralGate = gates.structural || { passed: true, brokenImagesCount: 0, totalImages: 0, brokenImages: [] };
+  const scrollGate = gates.scrollDynamics || { passed: true, overlapsCount: 0, overlaps: [] };
+  const antiSlopGate = gates.antiSlop || { passed: true, violations: [] };
+  const impeccableGate = gates.impeccable || gates.tier4AntiPatterns || { passed: true, violationsCount: 0, violations: [] };
+  const impeccableCount = Number.isFinite(impeccableGate.violationsCount)
+    ? impeccableGate.violationsCount
+    : (Array.isArray(impeccableGate.violations) ? impeccableGate.violations.length : 0);
+
+  const lines = [
+    '',
+    '================ UNIFIED QUALITY GATE REPORT ================',
+    `Status Geral: ${String(report.status || 'failed').toUpperCase()} (Passed: ${Boolean(report.passed)})`,
+    `Console Gate (JS Errors): Passed=${Boolean(consoleGate.passed)}, Errors=${consoleGate.errorsCount || 0}`,
+    `Network Gate (Failed Requests): Passed=${Boolean(networkGate.passed)}, Failed=${networkGate.failedRequestsCount || 0}`,
+    `Structural Gate (Broken Images): Passed=${Boolean(structuralGate.passed)}, Broken=${structuralGate.brokenImagesCount || 0}, Total=${structuralGate.totalImages || 0}`,
+    `Scroll Dynamics Gate (Overlaps): Passed=${Boolean(scrollGate.passed)}, Overlaps=${scrollGate.overlapsCount || 0}`,
+    `Anti-Slop Gate: Passed=${Boolean(antiSlopGate.passed)}, Violations=${Array.isArray(antiSlopGate.violations) ? antiSlopGate.violations.length : 0}`,
+    `Impeccable Gate (Tier-4 Craft Floor): Passed=${Boolean(impeccableGate.passed)}, Violations=${impeccableCount}`,
+    '=============================================================',
+    ''
+  ];
+
+  if (!report.passed) {
+    lines.push('🔍 Evidência das Falhas Detectadas:');
+    if (Array.isArray(consoleGate.errors) && consoleGate.errors.length) {
+      lines.push(` - JS Errors: ${JSON.stringify(consoleGate.errors, null, 2)}`);
+    }
+    if (Array.isArray(networkGate.failures) && networkGate.failures.length) {
+      lines.push(` - Network Failures: ${JSON.stringify(networkGate.failures, null, 2)}`);
+    }
+    if (Array.isArray(structuralGate.brokenImages) && structuralGate.brokenImages.length) {
+      lines.push(` - Broken Images: ${JSON.stringify(structuralGate.brokenImages, null, 2)}`);
+    }
+    if (Array.isArray(scrollGate.overlaps) && scrollGate.overlaps.length) {
+      lines.push(` - Scroll Dynamics Overlaps: ${JSON.stringify(scrollGate.overlaps, null, 2)}`);
+    }
+    if (Array.isArray(antiSlopGate.violations) && antiSlopGate.violations.length) {
+      lines.push(` - Anti-Slop Violations: ${JSON.stringify(antiSlopGate.violations, null, 2)}`);
+    }
+    if (Array.isArray(impeccableGate.violations) && impeccableGate.violations.length) {
+      lines.push(` - Impeccable Violations: ${JSON.stringify(impeccableGate.violations, null, 2)}`);
+    }
+  }
+
+  return lines.join('\n');
+}
+
+async function main(argv = process.argv.slice(2)) {
+  const jsonMode = argv.includes('--json');
+  const clientSlug = argv.find((arg) => !arg.startsWith('-')) || 'negocia-bem';
+
+  if (!jsonMode) {
+    console.log(`🧪 Iniciando auditoria do UnifiedQualityGate no cliente: ${clientSlug}...`);
+  }
 
   const clientDir = path.resolve(__dirname, '..', 'clientes', clientSlug);
   const siteDir = path.join(clientDir, 'site');
 
   let refDir = null;
-  let originalKeywords = [];
+  const originalKeywords = [];
   const refSelectionPath = path.join(clientDir, 'reference-selection.json');
   if (fs.existsSync(refSelectionPath)) {
     try {
@@ -30,28 +85,10 @@ async function main() {
     headless: true
   });
 
-  console.log('\n================ UNIFIED QUALITY GATE REPORT ================');
-  console.log(`Status Geral: ${report.status.toUpperCase()} (Passed: ${report.passed})`);
-  console.log(`Console Gate (JS Errors): Passed=${report.gates.console.passed}, Errors=${report.gates.console.errorsCount}`);
-  console.log(`Network Gate (Failed Requests): Passed=${report.gates.network.passed}, Failed=${report.gates.network.failedRequestsCount}`);
-  console.log(`Structural Gate (Broken Images): Passed=${report.gates.structural.passed}, Broken=${report.gates.structural.brokenImagesCount}, Total=${report.gates.structural.totalImages}`);
-  console.log(`Anti-Slop Gate: Passed=${report.gates.antiSlop.passed}, Violations=${report.gates.antiSlop.violations.length}`);
-  console.log('=============================================================\n');
-
-  if (!report.passed) {
-    console.log('🔍 Evidência das Falhas Detectadas:');
-    if (report.gates.console.errors && report.gates.console.errors.length) {
-      console.log(' - JS Errors:', JSON.stringify(report.gates.console.errors, null, 2));
-    }
-    if (report.gates.network.failures && report.gates.network.failures.length) {
-      console.log(' - Network Failures:', JSON.stringify(report.gates.network.failures, null, 2));
-    }
-    if (report.gates.structural.brokenImages && report.gates.structural.brokenImages.length) {
-      console.log(' - Broken Images:', JSON.stringify(report.gates.structural.brokenImages, null, 2));
-    }
-    if (report.gates.antiSlop.violations && report.gates.antiSlop.violations.length) {
-      console.log(' - Anti-Slop Violations:', JSON.stringify(report.gates.antiSlop.violations, null, 2));
-    }
+  if (jsonMode) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(formatUnifiedGateReport(report));
   }
 
   return report;
@@ -66,4 +103,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { main };
+module.exports = { main, formatUnifiedGateReport };

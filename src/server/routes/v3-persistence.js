@@ -12,7 +12,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { assertSafeSlug, resolveStaticPath } = require('../security');
+const { MAX_BRIEF_BYTES, utf8ByteLength } = require('../../extractors/ingestion-brief');
 
 /**
  * Handles incoming /api/v3/* requests.
@@ -86,6 +88,102 @@ async function handleV3Persistence(req, res, pathname, opts = {}) {
       });
     } catch (err) {
       return sendJson(500, { success: false, error: err.message });
+    }
+  }
+
+  // GET /api/v3/sites/:siteSlug/ingestion-brief — latest completed L0 artifact only
+  if (pathname.startsWith('/api/v3/sites/') && pathname.endsWith('/ingestion-brief') && req.method === 'GET') {
+    try {
+      const slugCandidate = pathname
+        .slice('/api/v3/sites/'.length, -'/ingestion-brief'.length)
+        .trim();
+      const siteSlug = assertSafeSlug(slugCandidate);
+      const statusPath = resolveStaticPath({
+        rootDir,
+        copiasDir,
+        clientesDir,
+        pathname: `copias/${siteSlug}/PIPELINE_STATUS.json`
+      });
+      const briefPath = resolveStaticPath({
+        rootDir,
+        copiasDir,
+        clientesDir,
+        pathname: `copias/${siteSlug}/INGESTION_BRIEF.md`
+      });
+
+      if (!fs.existsSync(statusPath) || !fs.statSync(statusPath).isFile()) {
+        return sendJson(404, { success: false, error: 'PIPELINE_STATUS_NOT_FOUND' });
+      }
+      if (fs.statSync(statusPath).size > 64 * 1024) {
+        return sendJson(422, { success: false, error: 'PIPELINE_STATUS_INVALID' });
+      }
+
+      let pipelineStatus;
+      try {
+        pipelineStatus = JSON.parse(fs.readFileSync(statusPath, 'utf8'));
+      } catch (_) {
+        return sendJson(422, { success: false, error: 'PIPELINE_STATUS_INVALID' });
+      }
+      if (
+        pipelineStatus.status !== 'completed' ||
+        pipelineStatus.mode !== 'all' ||
+        pipelineStatus.siteName !== siteSlug
+      ) {
+        return sendJson(409, { success: false, error: 'PIPELINE_NOT_COMPLETED_FOR_SITE' });
+      }
+
+      let sourceUrl;
+      try {
+        sourceUrl = new URL(pipelineStatus.url);
+      } catch (_) {
+        return sendJson(422, { success: false, error: 'PIPELINE_SOURCE_INVALID' });
+      }
+      if (sourceUrl.protocol !== 'https:' || sourceUrl.username || sourceUrl.password) {
+        return sendJson(422, { success: false, error: 'PIPELINE_SOURCE_INVALID' });
+      }
+
+      const generatedAt = new Date(pipelineStatus.completedAt);
+      if (!Number.isFinite(generatedAt.getTime())) {
+        return sendJson(422, { success: false, error: 'PIPELINE_STATUS_INVALID' });
+      }
+      if (!fs.existsSync(briefPath) || !fs.statSync(briefPath).isFile()) {
+        return sendJson(404, { success: false, error: 'INGESTION_BRIEF_NOT_FOUND' });
+      }
+
+      const stat = fs.statSync(briefPath);
+      if (stat.size > MAX_BRIEF_BYTES) {
+        return sendJson(413, { success: false, error: 'INGESTION_BRIEF_TOO_LARGE' });
+      }
+
+      let content;
+      try {
+        content = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(briefPath));
+      } catch (_) {
+        return sendJson(422, { success: false, error: 'INGESTION_BRIEF_INVALID_TEXT' });
+      }
+      const payloadBytes = utf8ByteLength(content);
+      if (!content.trim() || payloadBytes !== stat.size) {
+        return sendJson(422, { success: false, error: 'INGESTION_BRIEF_INVALID_TEXT' });
+      }
+      if (/<\s*\/?\s*[a-z][\w:-]*(?:\s[^<>]*)?>/i.test(content)) {
+        return sendJson(422, { success: false, error: 'INGESTION_BRIEF_MARKUP_FORBIDDEN' });
+      }
+
+      return sendJson(200, {
+        success: true,
+        siteSlug,
+        sourceTitle: pipelineStatus.siteName,
+        sourceUrl: sourceUrl.toString(),
+        generatedAt: generatedAt.toISOString(),
+        payloadBytes,
+        sha256: crypto.createHash('sha256').update(content, 'utf8').digest('hex'),
+        content
+      });
+    } catch (err) {
+      return sendJson(err.statusCode || 500, {
+        success: false,
+        error: err.statusCode === 400 ? 'UNSAFE_SITE_SLUG' : 'INGESTION_BRIEF_UNAVAILABLE'
+      });
     }
   }
 

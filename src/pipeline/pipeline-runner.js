@@ -318,6 +318,7 @@ function createPipelineRunner(dependencies) {
             tokens: tokensPayload,
             kineticIr,
             motionContract,
+            uiUxData: isPlainObject(uiUxData) ? uiUxData : null,
             provenance: {
               sourceUrl: url,
               framework: (siteInfo && siteInfo.framework) || null,

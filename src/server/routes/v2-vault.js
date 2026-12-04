@@ -7,10 +7,30 @@
 const fs = require('fs');
 const path = require('path');
 const { assertSafeSlug } = require('../security');
+const { listArchetypeMetadata } = require('../../hub/archetype-catalog');
 
 async function handleV2Vault(req, res, pathname, opts = {}) {
   const rootDir = opts.rootDir || process.cwd();
   const vaultDir = opts.vaultDir || path.join(rootDir, 'design-vault');
+
+  // 0. GET /api/v2/vault/component-archetypes (generic metadata only; no fixtures or raw code)
+  if (pathname === '/api/v2/vault/component-archetypes' && req.method === 'GET') {
+    try {
+      const archetypes = listArchetypeMetadata({ rootDir, vaultDir });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        catalogVersion: 1,
+        count: archetypes.length,
+        archetypes
+      }));
+      return true;
+    } catch (_) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'COMPONENT_CATALOG_INVALID' }));
+      return true;
+    }
+  }
 
   // 1. GET /api/v2/vault/references
   if (pathname === '/api/v2/vault/references' && req.method === 'GET') {

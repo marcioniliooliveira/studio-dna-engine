@@ -816,7 +816,17 @@ function decompileSorbetCategoryModule(fnStr, allModulesMap) {
   return results;
 }
 
+/**
+ * Replaces the module-id → runtime-kind map used to label imports.
+ * Webpack ids are build-specific: call this per site (the built-in map targets React Bits Pro).
+ */
+function configureKnownRuntimeModules(map) {
+  for (const key of Object.keys(KNOWN_RUNTIME_MODULES)) delete KNOWN_RUNTIME_MODULES[key];
+  Object.assign(KNOWN_RUNTIME_MODULES, map);
+}
+
 module.exports = {
+  configureKnownRuntimeModules,
   extractSyncDependencies,
   decompileDefaultModule,
   decompileSorbetCategoryModule

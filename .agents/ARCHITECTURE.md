@@ -37,7 +37,7 @@ Specialist AI personas for different domains.
 | ------------------------ | -------------------------- | -------------------------------------------------------- |
 | `orchestrator`           | Multi-agent coordination   | parallel-agents, coordinator-mode, memory-system, context-compression, verify-changes |
 | `project-planner`        | Discovery, task planning   | brainstorming, plan-writing, architecture                |
-| `frontend-specialist`    | Web UI/UX                  | frontend-design, nextjs-react-expert, tailwind-patterns |
+| `frontend-specialist`    | Web UI/UX                  | dna-lock, impeccable, awwwards-motion-engine, nextjs-react-expert, tailwind-patterns |
 | `backend-specialist`     | API, business logic        | api-patterns, nodejs-best-practices, database-design     |
 | `database-architect`     | Schema, SQL                | database-design                                          |
 | `mobile-developer`       | iOS, Android, RN           | mobile-design                                            |
@@ -66,10 +66,11 @@ Modular knowledge domains that agents can load on-demand based on task context. 
 
 | Skill                   | Description                                                           |
 | ----------------------- | --------------------------------------------------------------------- |
-| `nextjs-react-expert`   | React & Next.js performance optimization (Vercel - 58 rules)          |
-| `web-design-guidelines` | Web UI audit - 100+ rules for accessibility, UX, performance (Vercel) |
-| `tailwind-patterns`     | Tailwind CSS v4 utilities                                             |
-| `frontend-design`       | UI/UX patterns, design systems                                        |
+| `nextjs-react-expert`    | React & Next.js performance optimization (Vercel - 58 rules)          |
+| `tailwind-patterns`      | Tailwind CSS v4 utilities                                             |
+| `dna-lock`               | Per-client visual identity & token invariant enforcement              |
+| `impeccable`             | Adaptive UI craft, visual hierarchy, critique & polish                |
+| `awwwards-motion-engine` | Motion physics, easing curves, Lenis & SplitText choreography         |
 
 ### Backend & API
 
@@ -295,7 +296,7 @@ For details, see [scripts/README.md](scripts/README.md)
 
 | Need     | Agent                 | Skills                                |
 | -------- | --------------------- | ------------------------------------- |
-| Web App  | `frontend-specialist` | nextjs-react-expert, frontend-design |
+| Web App  | `frontend-specialist` | dna-lock, impeccable, awwwards-motion-engine, nextjs-react-expert |
 | API      | `backend-specialist`  | api-patterns, nodejs-best-practices   |
 | Mobile   | `mobile-developer`    | mobile-design                         |
 | Database | `database-architect`  | database-design                       |

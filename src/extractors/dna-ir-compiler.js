@@ -667,6 +667,106 @@ function collectKineticParameters(kineticIr, motionContract, store) {
   };
 }
 
+function inferShaderParamCategory(rawName) {
+  const lower = String(rawName || '').toLowerCase();
+  if (/(gloss|spec|diff|shade|wash|scrim|glint|lit|fog|color|bg|alpha)/.test(lower)) return 'surface';
+  if (/(twist|rear|vel|spin|travel|warp|orbit|breath|hover|dent|bend|ball)/.test(lower)) return 'motion';
+  if (/(clip|avoid|center|pos|rad|reach)/.test(lower)) return 'interaction';
+  return 'geometry';
+}
+
+/**
+ * Extrai constantes e uniforms GLSL capturados por `extractUiUx` (`webglCanvas`)
+ * convertendo-os em parâmetros canônicos neutros com adapter `shader`.
+ */
+function collectWebglShaderParameters(uiUxData, store) {
+  const webglCanvas = isPlainObject(uiUxData && uiUxData.webglCanvas) ? uiUxData.webglCanvas : null;
+  if (!webglCanvas) {
+    return { hasWebglCanvas: false, shadersCount: 0, extractedCount: 0 };
+  }
+
+  const shaders = Array.isArray(webglCanvas.shaders) ? webglCanvas.shaders : [];
+  const canvasCount = Number(webglCanvas.canvasCount) || 0;
+  const shadersCount = Number(webglCanvas.shadersCount) || shaders.length;
+  const constMap = new Map();
+  const uniformMap = new Map();
+
+  for (let i = 0; i < shaders.length; i += 1) {
+    const sh = shaders[i];
+    if (!isPlainObject(sh) || typeof sh.source !== 'string') continue;
+    const shaderKind = sh.type === 'vertex' || sh.type === 'fragment' ? sh.type : 'shader';
+
+    const constMatches = sh.source.matchAll(/\bconst\s+(float|int)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([-+]?\d+(?:\.\d+)?)\s*;/g);
+    for (const m of constMatches) {
+      const name = m[2];
+      const numVal = Number(m[3]);
+      if (!Number.isFinite(numVal) || constMap.has(name)) continue;
+      constMap.set(name, { name, glslType: m[1], value: numVal, shaderKind });
+    }
+
+    const uniformMatches = sh.source.matchAll(/\buniform\s+(float|int|vec2|vec3|vec4|bool)\s+([A-Za-z_][A-Za-z0-9_]*)\s*;/g);
+    for (const m of uniformMatches) {
+      const name = m[2];
+      if (!name.startsWith('u_') && !name.startsWith('u')) continue;
+      if (uniformMap.has(name)) continue;
+      uniformMap.set(name, { name, glslType: m[1], shaderKind });
+    }
+  }
+
+  let extractedCount = 0;
+  for (const name of Array.from(constMap.keys()).sort().slice(0, 32)) {
+    const item = constMap.get(name);
+    const paramId = sanitizeParameterId(['shader', 'const', name], `shader.const.c${extractedCount}`);
+    registerParameterAndBinding(
+      store,
+      {
+        id: paramId,
+        category: inferShaderParamCategory(name),
+        type: 'NumberRange',
+        value: item.value,
+        mutability: 'mutable',
+        confidence: 0.96,
+        origin: { source: 'ui-ux-extractor', method: 'glsl-const-parser' }
+      },
+      {
+        adapter: 'shader',
+        target: `${item.shaderKind}-stage`,
+        property: name
+      }
+    );
+    extractedCount += 1;
+  }
+
+  for (const name of Array.from(uniformMap.keys()).sort().slice(0, 32)) {
+    const item = uniformMap.get(name);
+    const paramId = sanitizeParameterId(['shader', 'uniform', name], `shader.uniform.u${extractedCount}`);
+    registerParameterAndBinding(
+      store,
+      {
+        id: paramId,
+        category: inferShaderParamCategory(name),
+        type: 'StringText',
+        value: item.glslType,
+        mutability: 'mutable',
+        confidence: 0.95,
+        origin: { source: 'ui-ux-extractor', method: 'glsl-uniform-parser' }
+      },
+      {
+        adapter: 'shader',
+        target: `${item.shaderKind}-stage`,
+        property: name
+      }
+    );
+    extractedCount += 1;
+  }
+
+  return {
+    hasWebglCanvas: canvasCount > 0 || shadersCount > 0 || shaders.length > 0,
+    shadersCount,
+    extractedCount
+  };
+}
+
 function buildSections({ tokens, kineticIr, customSections, viewport }) {
   const sectionMap = new Map();
 
@@ -774,6 +874,7 @@ function buildSections({ tokens, kineticIr, customSections, viewport }) {
 function buildCapabilities({
   tokens,
   kineticSummary,
+  shaderSummary,
   surfaceCount,
   typographyCount,
   motionContract
@@ -784,12 +885,14 @@ function buildCapabilities({
   const motionActive = hasRuntimeMotion || hasContractMotion;
 
   const hasWebglRuntime = kineticSummary.webglRendersCount > 0;
+  const hasWebglShaderCapture = Boolean(shaderSummary && shaderSummary.hasWebglCanvas);
   const hasWebglTokenHint = Boolean(tokens && tokens.motion && tokens.motion.webgl);
-  const webglActive = hasWebglRuntime || hasWebglTokenHint;
+  const webglActive = hasWebglRuntime || hasWebglShaderCapture || hasWebglTokenHint;
 
   const interactionActive =
     kineticSummary.scrollLinkedCount > 0 ||
     hasWebglRuntime ||
+    hasWebglShaderCapture ||
     Boolean(
       isPlainObject(motionContract) &&
       isPlainObject(motionContract.taxonomy) &&
@@ -825,9 +928,11 @@ function buildCapabilities({
     },
     webgl: {
       active: webglActive,
-      confidence: hasWebglRuntime ? 0.98 : (hasWebglTokenHint ? 0.78 : 0.92),
-      driver: hasWebglRuntime ? 'threejs-camera-runtime' : (hasWebglTokenHint ? String(tokens.motion.webgl) : 'none'),
-      provenance: hasWebglRuntime ? 'cdp-timemachine' : 'token-compiler'
+      confidence: hasWebglRuntime ? 0.98 : (hasWebglShaderCapture ? 0.96 : (hasWebglTokenHint ? 0.78 : 0.92)),
+      driver: hasWebglRuntime
+        ? 'threejs-camera-runtime'
+        : (hasWebglShaderCapture ? 'glsl-shader-pipeline' : (hasWebglTokenHint ? String(tokens.motion.webgl) : 'none')),
+      provenance: hasWebglRuntime ? 'cdp-timemachine' : (hasWebglShaderCapture ? 'ui-ux-extractor' : 'token-compiler')
     },
     interaction: {
       active: interactionActive,
@@ -960,6 +1065,7 @@ function compileDnaIr({
   tokens = {},
   kineticIr = null,
   motionContract = null,
+  uiUxData = null,
   sections: customSections = null,
   provenance = {}
 } = {}) {
@@ -1010,6 +1116,7 @@ function compileDnaIr({
   const surfaceCount = collectSurfaceTokens(tokens || {}, store);
   const typographyCount = collectTypographyTokens(tokens || {}, store);
   const kineticSummary = collectKineticParameters(kineticIr || {}, motionContract, store);
+  const shaderSummary = collectWebglShaderParameters(uiUxData, store);
   const sections = buildSections({
     tokens: tokens || {},
     kineticIr: kineticIr || {},
@@ -1020,6 +1127,7 @@ function compileDnaIr({
   const capabilities = buildCapabilities({
     tokens: tokens || {},
     kineticSummary,
+    shaderSummary,
     surfaceCount,
     typographyCount,
     motionContract

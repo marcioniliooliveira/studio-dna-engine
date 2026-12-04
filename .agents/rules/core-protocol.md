@@ -27,7 +27,7 @@ Agent activated → Check frontmatter "skills:" → Read SKILL.md (INDEX) → Re
 📚 **Using skill: `@[skill-name]`...**
 ```
 
-- List multiple skills together: `📚 Using skills: @frontend-design + @minimalist-ui...`
+- List multiple skills together: `📚 Using skills: @dna-lock + @impeccable...`
 - Announce on-demand skills too (e.g. a companion skill pulled from a hub, or `app-builder` for a new app), not just frontmatter ones.
 - ❌ Applying a skill without announcing it = **USER CANNOT VERIFY THE SKILL WAS USED**.
 
