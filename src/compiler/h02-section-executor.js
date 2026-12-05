@@ -32,7 +32,8 @@ img { display: block; width: 100%; height: auto; }
 
 function compileSection(spec, frozenMedia) {
   const { headline, body } = spec.copy;
-  const { order, lead } = spec.direction;
+  const { lead } = spec.direction;
+  const order = frozenMedia.length ? spec.direction.order : ['message', 'proof'];
   const blocks = {
     message: () => `<header data-h02-part="message"><h1 id="section-heading">${escapeHtml(headline)}</h1><p>${escapeHtml(body)}</p></header>`,
     proof: () => `<ul data-h02-part="proof">${spec.clientFactsP0.map((fact) => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>`,
