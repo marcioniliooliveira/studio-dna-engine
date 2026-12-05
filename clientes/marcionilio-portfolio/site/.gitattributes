@@ -1,0 +1,4 @@
+*.html -text
+assets/** -text
+fonts/** -text
+styles/** -text

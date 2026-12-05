@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capítulo I — 5 Variantes de Layout | Marcionilio Oliveira</title>
+  <link rel="stylesheet" href="./assets/_astro/global.BvueZpQ-.css">
+  <link rel="stylesheet" href="./styles/chapter1-lab-fonts.css?v=fonts1">
+  <link rel="stylesheet" href="./styles/chapter1-lab.css?v=ch1v7">
+  <link rel="stylesheet" href="./styles/chapter1-lab-panels.css?v=panels1">
+</head>
+<body class="ch1-lab-body">
+
+  <!-- Left Fixed Editorial Rail (64px desktop / 64px top mobile — igual ao site) -->
+  <header class="ch1-rail" aria-label="Navegação lateral do portfólio">
+    <a class="ch1-rail-mobile-brand" href="./index.html">Marcionilio</a>
+    <a class="ch1-rail-menu-btn" href="./index.html" title="Voltar para index.html" aria-label="Voltar ao portfólio">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect y="8" width="32" height="2" fill="currentColor"></rect>
+        <rect y="15" width="32" height="2" fill="currentColor"></rect>
+        <rect y="22" width="32" height="2" fill="currentColor"></rect>
+      </svg>
+    </a>
+    <div class="ch1-rail-body">
+      <p class="ch1-rail-vt">Folio — Edition</p>
+      <a class="ch1-rail-brand" href="./index.html" aria-label="Marcionilio">
+        <svg class="block w-full" viewBox="0 0 16 134" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <text x="-132" y="12" font-family="'PP Editorial Old', serif" font-size="12" letter-spacing="0.22em" fill="currentColor" transform="rotate(-90)" font-weight="400">MARCIONILIO</text>
+        </svg>
+      </a>
+      <p class="ch1-rail-vt">© 2026</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="ch1-stage" data-ch1-stage aria-label="Capítulo I — Estudo de Variantes"></section>
+  </main>
+
+  <!-- Interactive 5-Variant HUD -->
+  <aside class="ch1-hud" data-ch1-hud data-collapsed="false" aria-label="Seletor de variantes do Capítulo I">
+    <div class="ch1-hud-bar">
+      <span class="ch1-hud-label" data-ch1-active-label>Cap. I</span>
+      <div class="ch1-hud-pills" role="group" aria-label="13 variantes de layout">
+        <button type="button" class="ch1-hud-btn" data-variant-btn="1" title="V1 · Clássico Assimétrico">V1</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="2" title="V2 · Split Arquitetônico">V2</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="3" title="V3 · Olimpo Inverted">V3</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="4" title="V4 · Manifesto Suíço">V4</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="5" title="V5 · Galeria Esquerda">V5</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="6" title="V6 · Ficha Indexada">V6</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="7" title="V7 · Tríptico Centralizado">V7</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="8" title="V8 · Monólito Direito">V8</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="9" title="V9 · Equator Display">V9</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="10" title="V10 · Diálogo Cruzado">V10</button>
+        <span class="ch1-hud-divider" aria-hidden="true"></span>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="11" title="V11 · Diagonal Direta (V10+V4+V5+V8+V9)">V11 Direta</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="12" title="V12 · Monólito Pleno + Diagonal">V12 Pleno</button>
+        <button type="button" class="ch1-hud-btn" data-variant-btn="13" title="V13 · Ponte Escultórica Diagonal">V13 Ponte</button>
+      </div>
+      <span class="ch1-hud-divider" aria-hidden="true"></span>
+      <button type="button" class="ch1-hud-btn" data-action="replay-dissolve">▶ Dissolve</button>
+      <button type="button" class="ch1-hud-btn" data-action="toggle-reveal-panel" aria-expanded="false" title="Controle fino do reveal atrasado">◷ Reveal</button>
+      <button type="button" class="ch1-hud-btn" data-action="toggle-fonts-panel" aria-expanded="false" title="20 fontes: 10 texto + 10 destaque">Aa Fontes</button>
+      <button type="button" class="ch1-hud-btn" data-action="copy-variant">Escolher</button>
+      <button type="button" class="ch1-hud-btn" data-action="toggle-hud">Ocultar</button>
+    </div>
+    <div class="ch1-variant-desc" data-ch1-desc></div>
+  </aside>
+
+  <!-- Painel: Reveal atrasado (timeline + controles) -->
+  <aside class="ch1-panel" data-panel="reveal" data-dock="right" hidden aria-label="Controle do reveal atrasado">
+    <div class="ch1-panel-head">
+      <strong>◷ Reveal atrasado</strong>
+      <div class="ch1-panel-head-actions">
+        <button type="button" class="ch1-hud-btn" data-panel-dock title="Mover painel para o outro lado da tela">⇆</button>
+        <button type="button" class="ch1-hud-btn" data-panel-close title="Fechar (Esc)">✕</button>
+      </div>
+    </div>
+    <div class="ch1-chip-row" data-reveal-presets role="group" aria-label="Presets de ritmo"></div>
+    <div class="ch1-tl" aria-label="Linha do tempo do reveal">
+      <div class="ch1-tl-rows" data-tl-rows></div>
+      <div class="ch1-tl-axis" data-tl-axis></div>
+    </div>
+    <div data-reveal-controls></div>
+    <label class="ch1-check"><input type="checkbox" data-reveal-auto checked> Replay automático ao ajustar</label>
+    <div class="ch1-panel-actions">
+      <button type="button" class="ch1-hud-btn" data-reveal-reset>Resetar</button>
+      <button type="button" class="ch1-hud-btn" data-reveal-copy>Copiar JSON</button>
+      <button type="button" class="ch1-hud-btn" data-active="true" data-reveal-play>▶ Testar</button>
+    </div>
+  </aside>
+
+  <!-- Painel: Fontes (10 texto + 10 destaque) -->
+  <aside class="ch1-panel" data-panel="fonts" data-dock="right" hidden aria-label="Seleção de fontes">
+    <div class="ch1-panel-head">
+      <strong>Aa Fontes</strong>
+      <div class="ch1-panel-head-actions">
+        <button type="button" class="ch1-hud-btn" data-panel-dock title="Mover painel para o outro lado da tela">⇆</button>
+        <button type="button" class="ch1-hud-btn" data-panel-close title="Fechar (Esc)">✕</button>
+      </div>
+    </div>
+    <p class="ch1-font-preview" data-font-preview>Trabalho como web designer criando interfaces digitais ricas em <em class="ch1-em">movimento e tipografia</em>.</p>
+    <p class="ch1-panel-title">Texto normal · 10 grotescas</p>
+    <div class="ch1-font-grid" data-font-grid="body"></div>
+    <p class="ch1-panel-title">Palavras de destaque · 10 serifas itálicas</p>
+    <div class="ch1-font-grid" data-font-grid="accent"></div>
+    <div class="ch1-panel-actions">
+      <button type="button" class="ch1-hud-btn" data-fonts-reset>Restaurar originais</button>
+      <button type="button" class="ch1-hud-btn" data-fonts-copy>Copiar escolha</button>
+    </div>
+  </aside>
+
+  <script type="module">
+    import { g as gsap } from "./assets/_astro/setup.ehf6vWB0.js";
+    import {
+      playDissolveTween,
+      cleanupDissolveTargets,
+      SITE_REVEAL_PRESET,
+      DISSOLVE_PRESET,
+    } from "./assets/text-dissolve.mjs?v=align4";
+
+    const COPY = {
+      kicker: "Capítulo I",
+      label: "Introdução",
+      intro: "Trabalho como web designer criando interfaces digitais ricas em movimento e tipografia. Passo meus dias com tranquilidade, prezo meu descanso e escolho onde coloco meu tempo. Quando assumo uma ideia, dedico energia monumental para entregar um resultado gráfico impecável.",
+      introAccented: `Trabalho como web designer criando interfaces digitais ricas em <em class="ch1-em" data-dissolve-accent>movimento e tipografia</em>. Passo meus dias com tranquilidade, prezo meu descanso e escolho onde coloco meu tempo. Quando assumo uma ideia, dedico <em class="ch1-em" data-dissolve-accent>energia monumental</em> para entregar um <em class="ch1-em" data-dissolve-accent>resultado gráfico impecável</em>.`,
+      quoteHtml: "“Vida calma.<br>Código com valor.”",
+      quoteSingle: "“Vida calma. Código com valor.”",
+      cta: "Mais sobre mim",
+      principles: "Princípios: foco onde coloco o tempo, vida calma e rigor gráfico.",
+      portraitSrc: "./assets/_astro/home-portrait.beOnDaN4_Z2jhemt.webp",
+      portraitAlt: "Retrato de Marcionilio Oliveira",
+    };
+
+    const ARROW_SVG = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.175 13H4V11H16.175L10.575 5.4L12 4L20 12L12 20L10.575 18.6L16.175 13Z" fill="currentColor"/></svg>`;
+
+    const VARIANTS = {
+      "1": {
+        name: "V1 · Clássico Assimétrico",
+        desc: "Base atual refinada: âncora direita 61.4u + tríade inferior limpa",
+        render: () => `
+          <div class="ch1-layout-v1">
+            <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+            <div class="ch1-top-copy">
+              <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+              <p class="ch1-intro" data-dissolve-target>${COPY.intro}</p>
+            </div>
+            <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+            <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+            <blockquote class="ch1-quote" data-dissolve-target>${COPY.quoteHtml}</blockquote>
+            <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+          </div>
+        `,
+      },
+      "2": {
+        name: "V2 · Split Arquitetônico",
+        desc: "Mesma divisão de 2 colunas com hairline 1px do Capítulo III",
+        render: () => `
+          <div class="ch1-layout-v2">
+            <div class="ch1-col-left">
+              <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+              <div class="ch1-left-main">
+                <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+                <p class="ch1-intro" data-dissolve-target>${COPY.intro}</p>
+              </div>
+              <div class="ch1-left-footer">
+                <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+              </div>
+            </div>
+            <div class="ch1-col-right">
+              <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+              <div class="ch1-right-meta">
+                <blockquote class="ch1-quote ch1-quote-display" data-dissolve-target>${COPY.quoteHtml}</blockquote>
+                <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+      "3": {
+        name: "V3 · Olimpo Inverted",
+        desc: "Peso tipográfico ancorado no rodapé ecoando a composição da Hero",
+        render: () => `
+          <div class="ch1-layout-v3">
+            <div class="ch1-v3-top">
+              <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+              <div class="ch1-v3-top-right">
+                <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+                <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+              </div>
+            </div>
+            <div class="ch1-v3-bottom">
+              <div class="ch1-v3-left-stack">
+                <p class="ch1-intro-serif" data-dissolve-target>${COPY.intro}</p>
+                <div class="ch1-v3-sub">
+                  <blockquote class="ch1-quote" data-dissolve-target>${COPY.quoteSingle}</blockquote>
+                  <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+                </div>
+              </div>
+              <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+            </div>
+          </div>
+        `,
+      },
+      "4": {
+        name: "V4 · Manifesto Suíço",
+        desc: "Cabeçalho pautado superior + citação display em serifa liderando a foto",
+        render: () => `
+          <div class="ch1-layout-v4">
+            <div class="ch1-v4-topbar">
+              <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+              <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+              <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+            </div>
+            <div class="ch1-v4-grid">
+              <div class="ch1-v4-copy-col">
+                <blockquote class="ch1-quote ch1-quote-callout" data-dissolve-target>${COPY.quoteHtml}</blockquote>
+                <p class="ch1-intro" data-dissolve-target>${COPY.intro}</p>
+              </div>
+              <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+            </div>
+            <div class="ch1-v4-foot">
+              <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+              <span class="ch1-label">01 / Biografia</span>
+            </div>
+          </div>
+        `,
+      },
+      "5": {
+        name: "V5 · Galeria Esquerda",
+        desc: "Retrato ancora à esquerda abrindo espaço respirado para a leitura à direita",
+        render: () => `
+          <div class="ch1-layout-v5">
+            <div class="ch1-v5-media-col">
+              <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+              <blockquote class="ch1-quote" data-dissolve-target>${COPY.quoteHtml}</blockquote>
+            </div>
+            <div class="ch1-v5-text-col">
+              <div class="ch1-v5-header">
+                <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+                <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+              </div>
+              <p class="ch1-intro" data-dissolve-target>
+                Trabalho como web designer criando interfaces digitais ricas em <em>movimento e tipografia</em>. Passo meus dias com tranquilidade, prezo meu descanso e escolho onde coloco meu tempo. Quando assumo uma ideia, dedico energia monumental para entregar um resultado gráfico impecável.
+              </p>
+              <div class="ch1-v5-bottom">
+                <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+                <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+      "6": {
+        name: "V6 · Ficha Indexada",
+        desc: "Mesma gramática numérica do Cap. III (01) com tabela editorial em 3 colunas",
+        render: () => `
+          <div class="ch1-layout-v6">
+            <div class="ch1-v6-head">
+              <div class="ch1-v6-index">
+                <span class="ch1-v6-num" data-dissolve-target>01</span>
+                <div>
+                  <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+                  <p class="ch1-label" style="margin-top:6px;" data-dissolve-target>${COPY.label}</p>
+                </div>
+              </div>
+              <span class="ch1-label" data-dissolve-target>Paraná · Brasil</span>
+            </div>
+            <div class="ch1-v6-body">
+              <div class="ch1-v6-meta-col">
+                <div class="ch1-v6-block">
+                  <span class="ch1-label">Mantra</span>
+                  <blockquote class="ch1-quote" data-dissolve-target>${COPY.quoteHtml}</blockquote>
+                </div>
+                <div class="ch1-v6-block">
+                  <span class="ch1-label">Princípios</span>
+                  <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+                </div>
+              </div>
+              <div class="ch1-v6-copy-col">
+                <p class="ch1-intro" data-dissolve-target>${COPY.intro}</p>
+              </div>
+              <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+            </div>
+            <div class="ch1-v6-foot">
+              <span class="ch1-label">Folio — Edition 2026</span>
+              <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+            </div>
+          </div>
+        `,
+      },
+      "7": {
+        name: "V7 · Tríptico Centralizado",
+        desc: "3 baias pautadas por hairlines 1px com retrato em eixo central",
+        render: () => `
+          <div class="ch1-layout-v7">
+            <div class="ch1-v7-bay">
+              <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+              <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+            </div>
+            <div class="ch1-v7-bay">
+              <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+              <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+              <blockquote class="ch1-quote" data-dissolve-target>${COPY.quoteSingle}</blockquote>
+            </div>
+            <div class="ch1-v7-bay">
+              <span class="ch1-label" data-dissolve-target>Perfil</span>
+              <p class="ch1-intro-serif" data-dissolve-target>${COPY.intro}</p>
+              <div class="ch1-v7-cta-row">
+                <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+      "8": {
+        name: "V8 · Monólito Direito",
+        desc: "Retrato vertical ocupando toda a coluna direita + campo amplo à esquerda",
+        render: () => `
+          <div class="ch1-layout-v8">
+            <div class="ch1-v8-left">
+              <div class="ch1-v8-top">
+                <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+                <p class="ch1-label" data-dissolve-target>— ${COPY.label}</p>
+              </div>
+              <div class="ch1-v8-center">
+                <p class="ch1-intro" data-dissolve-target>${COPY.intro}</p>
+                <blockquote class="ch1-quote" data-dissolve-target>${COPY.quoteSingle}</blockquote>
+              </div>
+              <div class="ch1-v8-foot">
+                <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+                <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+              </div>
+            </div>
+            <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+          </div>
+        `,
+      },
+      "9": {
+        name: "V9 · Equator Display",
+        desc: "Citação gigante acima do equador horizontal + biografia e foto abaixo",
+        render: () => `
+          <div class="ch1-layout-v9">
+            <div class="ch1-v9-top">
+              <div class="ch1-v9-meta">
+                <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+                <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+              </div>
+              <blockquote class="ch1-quote ch1-quote-mega" data-dissolve-target>${COPY.quoteHtml}</blockquote>
+            </div>
+            <div class="ch1-v9-bottom">
+              <div class="ch1-v9-left">
+                <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+                <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+              </div>
+              <p class="ch1-intro" data-dissolve-target>${COPY.intro}</p>
+              <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+            </div>
+          </div>
+        `,
+      },
+      "10": {
+        name: "V10 · Diálogo Cruzado",
+        desc: "Fluxo diagonal (bloco editorial no topo esquerdo → retrato no rodapé direito)",
+        render: () => `
+          <div class="ch1-layout-v10">
+            <div class="ch1-v10-tl">
+              <div class="ch1-v10-title-row">
+                <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+                <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+              </div>
+              <p class="ch1-intro" data-dissolve-target>${COPY.intro}</p>
+            </div>
+            <div class="ch1-v10-tr">
+              <span class="ch1-label" data-dissolve-target>01 / Perfil</span>
+              <blockquote class="ch1-quote" data-dissolve-target>${COPY.quoteHtml}</blockquote>
+            </div>
+            <div class="ch1-v10-bl">
+              <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+              <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+            </div>
+            <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+          </div>
+        `,
+      },
+      "11": {
+        name: "V11 · Diagonal Direta",
+        desc: "Fusão V10 + V4 + V5 + V8 + V9: citação monolítica no topo esquerdo, destaques itálicos com dissolve atrasado e rodapé V8",
+        render: () => `
+          <div class="ch1-layout-v11">
+            <div class="ch1-v11-tl">
+              <div class="ch1-v11-head">
+                <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+                <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+              </div>
+              <blockquote class="ch1-quote ch1-quote-mono" data-dissolve-target>${COPY.quoteHtml}</blockquote>
+              <p class="ch1-intro" data-dissolve-target>${COPY.introAccented}</p>
+            </div>
+            <div class="ch1-v11-tr">
+              <span class="ch1-label" data-dissolve-target>01 / Perfil</span>
+            </div>
+            <div class="ch1-v11-bl">
+              <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+              <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+            </div>
+            <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+          </div>
+        `,
+      },
+      "12": {
+        name: "V12 · Monólito Pleno",
+        desc: "Citação monolítica V9 em largura plena no topo + diagonal V10 com copy V4/V5 e rodapé V8 abaixo",
+        render: () => `
+          <div class="ch1-layout-v12">
+            <div class="ch1-v12-top">
+              <div class="ch1-v12-meta">
+                <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+                <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+              </div>
+              <blockquote class="ch1-quote ch1-quote-mega" data-dissolve-target>${COPY.quoteHtml}</blockquote>
+            </div>
+            <div class="ch1-v12-lower">
+              <div class="ch1-v12-left">
+                <p class="ch1-intro" data-dissolve-target>${COPY.introAccented}</p>
+                <div class="ch1-v12-foot">
+                  <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+                  <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+                </div>
+              </div>
+              <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+            </div>
+          </div>
+        `,
+      },
+      "13": {
+        name: "V13 · Ponte Escultórica",
+        desc: "Copy editorial V4/V5 abre no topo esquerdo, citação monolítica V9 faz ponte central até o retrato diagonal + rodapé V8",
+        render: () => `
+          <div class="ch1-layout-v13">
+            <div class="ch1-v13-tl">
+              <div class="ch1-v13-head">
+                <p class="ch1-kicker" data-dissolve-target>${COPY.kicker}</p>
+                <p class="ch1-label" data-dissolve-target>${COPY.label}</p>
+              </div>
+              <p class="ch1-intro" data-dissolve-target>${COPY.introAccented}</p>
+            </div>
+            <div class="ch1-v13-tr">
+              <span class="ch1-label" data-dissolve-target>01 / Perfil</span>
+            </div>
+            <div class="ch1-v13-bridge">
+              <blockquote class="ch1-quote ch1-quote-mono" data-dissolve-target>${COPY.quoteHtml}</blockquote>
+            </div>
+            <div class="ch1-v13-bl">
+              <p class="ch1-principles" data-dissolve-target>${COPY.principles}</p>
+              <a class="ch1-cta" href="./index.html#contact" data-dissolve-target>${COPY.cta}${ARROW_SVG}</a>
+            </div>
+            <div class="ch1-portrait-frame"><img src="${COPY.portraitSrc}" alt="${COPY.portraitAlt}"></div>
+          </div>
+        `,
+      },
+    };
+
+    const REVEAL_STORAGE_KEY = "ch1_lab_reveal_cfg_v4";
+    const FONTS_STORAGE_KEY = "ch1_lab_fonts_v1";
+
+    const DEFAULT_REVEAL = {
+      ...SITE_REVEAL_PRESET,
+      autoReplay: true,
+    };
+
+    const REVEAL_PRESETS = [
+      {
+        id: "fast",
+        label: "Rápido",
+        cfg: {
+          baseDur: 1.0,
+          baseStagger: 0,
+          parentScale: 0.35,
+          accentDelayAfterParent: 0.02,
+          accentDur: 0.9,
+          accentStagger: 0.04,
+          accentEdge: 0.16,
+          noiseScale: 5.0,
+          baseEase: "sine.out",
+          accentEase: "power3.out",
+        },
+      },
+      {
+        id: "balanced",
+        label: "Equilibrado",
+        cfg: {
+          baseDur: SITE_REVEAL_PRESET.baseDur,
+          baseStagger: SITE_REVEAL_PRESET.baseStagger,
+          parentScale: SITE_REVEAL_PRESET.parentScale,
+          accentDelayAfterParent: SITE_REVEAL_PRESET.accentDelayAfterParent,
+          accentDur: SITE_REVEAL_PRESET.accentDur,
+          accentStagger: SITE_REVEAL_PRESET.accentStagger,
+          accentEdge: SITE_REVEAL_PRESET.accentEdge,
+          noiseScale: SITE_REVEAL_PRESET.noiseScale,
+          baseEase: SITE_REVEAL_PRESET.baseEase,
+          accentEase: SITE_REVEAL_PRESET.accentEase,
+        },
+      },
+      {
+        id: "slow",
+        label: "Ênfase Lenta",
+        cfg: {
+          baseDur: 1.75,
+          baseStagger: 0.12,
+          parentScale: 0.55,
+          accentDelayAfterParent: 0.05,
+          accentDur: 1.65,
+          accentStagger: 0.12,
+          accentEdge: 0.18,
+          noiseScale: 5.0,
+          baseEase: "sine.out",
+          accentEase: "power3.out",
+        },
+      },
+      {
+        id: "dramatic",
+        label: "Dramático",
+        cfg: {
+          baseDur: 1.9,
+          baseStagger: 0.18,
+          parentScale: 0.85,
+          accentDelayAfterParent: 0.25,
+          accentDur: 1.85,
+          accentStagger: 0.2,
+          accentEdge: 0.22,
+          noiseScale: 4.5,
+          baseEase: "sine.out",
+          accentEase: "expo.out",
+        },
+      },
+    ];
+
+    const REVEAL_CONTROLS = [
+      { key: "baseDur", label: "Duração texto base", unit: "s", min: 0.25, max: 3.0, step: 0.05 },
+      { key: "baseStagger", label: "Intervalo blocos base", unit: "s", min: 0.0, max: 0.5, step: 0.01 },
+      {
+        key: "parentScale",
+        label: "Fator duração do parágrafo",
+        unit: "x",
+        min: 0.3,
+        max: 1.0,
+        step: 0.05,
+        note: "0.50x conclui o texto normal do parágrafo na metade do tempo para não atrasar os destaques (zero filtros SVG sobrepostos).",
+      },
+      { key: "accentDelayAfterParent", label: "Pausa pós-parágrafo", unit: "s", min: 0.02, max: 2.0, step: 0.01 },
+      { key: "accentDur", label: "Duração dos destaques", unit: "s", min: 0.18, max: 2.5, step: 0.01 },
+      { key: "accentStagger", label: "Escalonamento entre destaques", unit: "s", min: 0.0, max: 0.8, step: 0.01 },
+      { key: "accentEdge", label: "Suavidade da borda (edge)", unit: "", min: 0.04, max: 0.45, step: 0.005 },
+      { key: "noiseScale", label: "Grão do ruído (scale)", unit: "", min: 1.5, max: 12.0, step: 0.5 },
+    ];
+
+    const EASE_OPTIONS = [
+      { value: "power1.out", label: "power1.out (Suave)" },
+      { value: "power2.out", label: "power2.out (Natural)" },
+      { value: "power3.out", label: "power3.out (Decisivo)" },
+      { value: "sine.out", label: "sine.out (Orgânico)" },
+      { value: "expo.out", label: "expo.out (Editorial)" },
+    ];
+
+    const BODY_FONTS = [
+      { id: "original", label: "PP Neue Montreal", stack: "'PP Neue Montreal', sans-serif", meta: "Original do site", original: true },
+      { id: "inter-tight", label: "Inter Tight", stack: "'Inter Tight', sans-serif", meta: "Grotesca compacta" },
+      { id: "manrope", label: "Manrope", stack: "'Manrope', sans-serif", meta: "Geométrica limpa" },
+      { id: "dm-sans", label: "DM Sans", stack: "'DM Sans', sans-serif", meta: "Editorial moderna" },
+      { id: "instrument-sans", label: "Instrument Sans", stack: "'Instrument Sans', sans-serif", meta: "Neo-grotesca precisa" },
+      { id: "hanken-grotesk", label: "Hanken Grotesk", stack: "'Hanken Grotesk', sans-serif", meta: "Proporção alta" },
+      { id: "schibsted-grotesk", label: "Schibsted Grotesk", stack: "'Schibsted Grotesk', sans-serif", meta: "Digital nórdica" },
+      { id: "geist", label: "Geist", stack: "'Geist', sans-serif", meta: "Suíça técnica" },
+      { id: "albert-sans", label: "Albert Sans", stack: "'Albert Sans', sans-serif", meta: "Geométrica suave" },
+      { id: "familjen-grotesk", label: "Familjen Grotesk", stack: "'Familjen Grotesk', sans-serif", meta: "Contemporânea" },
+      { id: "host-grotesk", label: "Host Grotesk", stack: "'Host Grotesk', sans-serif", meta: "Humanista neutra" },
+    ];
+
+    const ACCENT_FONTS = [
+      { id: "original", label: "PP Editorial Old", stack: "'PP Editorial Old', serif", meta: "Original do site", original: true },
+      { id: "instrument-serif", label: "Instrument Serif", stack: "'Instrument Serif', serif", meta: "Editorial condensada" },
+      { id: "cormorant-garamond", label: "Cormorant Garamond", stack: "'Cormorant Garamond', serif", meta: "Alto contraste" },
+      { id: "playfair-display", label: "Playfair Display", stack: "'Playfair Display', serif", meta: "Transicional" },
+      { id: "fraunces", label: "Fraunces", stack: "'Fraunces', serif", meta: "Old-style expressiva" },
+      { id: "eb-garamond", label: "EB Garamond", stack: "'EB Garamond', serif", meta: "Renascentista" },
+      { id: "newsreader", label: "Newsreader", stack: "'Newsreader', serif", meta: "Editorial refinada" },
+      { id: "dm-serif-display", label: "DM Serif Display", stack: "'DM Serif Display', serif", meta: "Display nítida" },
+      { id: "bodoni-moda", label: "Bodoni Moda", stack: "'Bodoni Moda', serif", meta: "Didone dramática" },
+      { id: "spectral", label: "Spectral", stack: "'Spectral', serif", meta: "Literária fluida" },
+      { id: "libre-caslon-text", label: "Libre Caslon Text", stack: "'Libre Caslon Text', serif", meta: "Clássica firme" },
+    ];
+
+    const stageEl = document.querySelector("[data-ch1-stage]");
+    const hudEl = document.querySelector("[data-ch1-hud]");
+    const activeLabelEl = document.querySelector("[data-ch1-active-label]");
+    const descEl = document.querySelector("[data-ch1-desc]");
+    const copyBtn = document.querySelector('[data-action="copy-variant"]');
+    const replayBtn = document.querySelector('[data-action="replay-dissolve"]');
+    const toggleBtn = document.querySelector('[data-action="toggle-hud"]');
+    const revealPanelBtn = document.querySelector('[data-action="toggle-reveal-panel"]');
+    const fontsPanelBtn = document.querySelector('[data-action="toggle-fonts-panel"]');
+    const revealPanel = document.querySelector('[data-panel="reveal"]');
+    const fontsPanel = document.querySelector('[data-panel="fonts"]');
+    const revealPresetsEl = document.querySelector("[data-reveal-presets]");
+    const tlRowsEl = document.querySelector("[data-tl-rows]");
+    const tlAxisEl = document.querySelector("[data-tl-axis]");
+    const revealControlsEl = document.querySelector("[data-reveal-controls]");
+    const revealAutoChk = document.querySelector("[data-reveal-auto]");
+    const revealResetBtn = document.querySelector("[data-reveal-reset]");
+    const revealCopyBtn = document.querySelector("[data-reveal-copy]");
+    const revealPlayBtn = document.querySelector("[data-reveal-play]");
+    const fontGridBodyEl = document.querySelector('[data-font-grid="body"]');
+    const fontGridAccentEl = document.querySelector('[data-font-grid="accent"]');
+    const fontsResetBtn = document.querySelector("[data-fonts-reset]");
+    const fontsCopyBtn = document.querySelector("[data-fonts-copy]");
+    const variantBtns = [...document.querySelectorAll("[data-variant-btn]")];
+
+    let currentV = new URLSearchParams(window.location.search).get("v") || "11";
+    if (!VARIANTS[currentV]) currentV = "11";
+    let activeTl = null;
+    let playheadEl = null;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (!raw) return { ...fallback };
+        return { ...fallback, ...JSON.parse(raw) };
+      } catch {
+        return { ...fallback };
+      }
+    }
+
+    function saveJson(key, value) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    let revealCfg = loadJson(REVEAL_STORAGE_KEY, DEFAULT_REVEAL);
+    let fontCfg = loadJson(FONTS_STORAGE_KEY, { body: "original", accent: "original" });
+
+    function formatDecimals(step) {
+      if (step < 0.01) return 3;
+      if (step < 0.1) return 2;
+      return 2;
+    }
+
+    function describeTarget(el, idx, accents) {
+      if (accents.some((em) => el.contains(em))) return "Parágrafo";
+      if (el.classList.contains("ch1-kicker")) return "Capítulo I";
+      if (el.classList.contains("ch1-label")) {
+        const txt = (el.textContent || "").trim();
+        return txt ? txt.slice(0, 14) : "Rótulo";
+      }
+      if (el.classList.contains("ch1-quote-mono") || el.classList.contains("ch1-quote")) return "Citação";
+      if (el.classList.contains("ch1-principles")) return "Princípios";
+      if (el.classList.contains("ch1-cta")) return "Mais sobre";
+      return `Bloco ${idx + 1}`;
+    }
+
+    function computeSchedule() {
+      const targets = [...stageEl.querySelectorAll("[data-dissolve-target]")];
+      const accents = [...stageEl.querySelectorAll("[data-dissolve-accent]")];
+      const items = [];
+      let maxBaseEnd = 0;
+      let accentParentEnd = 0;
+      const pScale = Math.max(0.25, Math.min(1, revealCfg.parentScale ?? 0.5));
+
+      targets.forEach((el, idx) => {
+        const hasAccent = accents.some((em) => el.contains(em));
+        const dur = hasAccent ? revealCfg.baseDur * pScale : revealCfg.baseDur;
+        const at = idx * revealCfg.baseStagger;
+        const end = at + dur;
+        maxBaseEnd = Math.max(maxBaseEnd, end);
+        if (hasAccent) {
+          accentParentEnd = Math.max(accentParentEnd, end);
+        }
+        items.push({
+          kind: hasAccent ? "parent" : "base",
+          label: describeTarget(el, idx, accents),
+          start: at,
+          end,
+          dur,
+          el,
+        });
+      });
+
+      const parentFinish = accents.length > 0 && accentParentEnd > 0 ? accentParentEnd : maxBaseEnd;
+      const accentStart = parentFinish + Math.max(0.02, revealCfg.accentDelayAfterParent);
+
+      accents.forEach((em, idx) => {
+        const at = accentStart + idx * revealCfg.accentStagger;
+        const end = at + revealCfg.accentDur;
+        const cleanText = (em.textContent || "").trim();
+        items.push({
+          kind: "accent",
+          label: `Destaque ${idx + 1}`,
+          title: cleanText,
+          start: at,
+          end,
+          el: em,
+        });
+      });
+
+      const totalDur = Math.max(0.1, ...items.map((item) => item.end));
+      return { targets, accents, items, accentStart, totalDur };
+    }
+
+    function renderTimeline(progress = 0) {
+      if (!tlRowsEl || !tlAxisEl) return;
+      const { items, accents, accentStart, totalDur } = computeSchedule();
+      tlRowsEl.innerHTML = "";
+
+      const overlay = document.createElement("div");
+      overlay.className = "ch1-tl-overlay";
+
+      if (accents.length > 0) {
+        const mark = document.createElement("div");
+        mark.className = "ch1-tl-mark";
+        mark.style.left = `${(accentStart / totalDur) * 100}%`;
+        mark.title = `Início dos destaques: ${accentStart.toFixed(2)}s`;
+        overlay.appendChild(mark);
+      }
+
+      playheadEl = document.createElement("div");
+      playheadEl.className = "ch1-tl-head";
+      playheadEl.style.left = `${Math.max(0, Math.min(1, progress)) * 100}%`;
+      overlay.appendChild(playheadEl);
+      tlRowsEl.appendChild(overlay);
+
+      items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "ch1-tl-row";
+        row.title = item.title
+          ? `${item.label}: "${item.title}" (${item.start.toFixed(2)}s → ${item.end.toFixed(2)}s)`
+          : `${item.label}: ${item.start.toFixed(2)}s → ${item.end.toFixed(2)}s`;
+
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = item.label;
+
+        const track = document.createElement("div");
+        track.className = "ch1-tl-track";
+
+        const bar = document.createElement("span");
+        bar.className = "ch1-tl-bar";
+        if (item.kind === "parent") bar.classList.add("is-parent");
+        if (item.kind === "accent") bar.classList.add("is-accent");
+        bar.style.left = `${(item.start / totalDur) * 100}%`;
+        bar.style.width = `${Math.max(2, ((item.end - item.start) / totalDur) * 100)}%`;
+        track.appendChild(bar);
+
+        track.addEventListener("click", (evt) => {
+          const rect = track.getBoundingClientRect();
+          if (rect.width <= 0) return;
+          const p = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
+          if (!activeTl) runDissolveSequence({ paused: true, progress: p });
+          else {
+            activeTl.pause();
+            activeTl.progress(p);
+          }
+          if (playheadEl) playheadEl.style.left = `${p * 100}%`;
+        });
+
+        row.appendChild(labelSpan);
+        row.appendChild(track);
+        tlRowsEl.appendChild(row);
+      });
+
+      const mid = totalDur / 2;
+      tlAxisEl.innerHTML = `<span>0.00s</span><span>${mid.toFixed(2)}s · destaques ${
+        accents.length > 0 ? `@${accentStart.toFixed(2)}s` : "—"
+      }</span><span>${totalDur.toFixed(2)}s</span>`;
+    }
+
+    function runDissolveSequence({ paused = false, progress = 0 } = {}) {
+      if (activeTl) {
+        activeTl.kill();
+        activeTl = null;
+      }
+      const { targets, accents, items, accentStart } = computeSchedule();
+
+      cleanupDissolveTargets(targets);
+      accents.forEach((em) => {
+        em.style.filter = "";
+        em.style.opacity = "0";
+      });
+
+      const tl = gsap.timeline({
+        paused,
+        onUpdate: () => {
+          if (playheadEl) {
+            playheadEl.style.left = `${tl.progress() * 100}%`;
+          }
+        },
+      });
+
+      items
+        .filter((it) => it.kind !== "accent")
+        .forEach((item, idx) => {
+          tl.add(
+            playDissolveTween(gsap, item.el, {
+              duration: item.dur,
+              ease: revealCfg.baseEase,
+              noiseScale: revealCfg.noiseScale,
+              edge: revealCfg.accentEdge,
+              seed: idx * 0.45,
+              crispAtRest: true,
+            }),
+            item.start
+          );
+        });
+
+      if (accents.length > 0) {
+        accents.forEach((em, idx) => {
+          tl.add(
+            playDissolveTween(gsap, em, {
+              duration: revealCfg.accentDur,
+              ease: revealCfg.accentEase,
+              noiseScale: revealCfg.noiseScale,
+              edge: revealCfg.accentEdge,
+              seed: 5.1 + idx * 0.65,
+              crispAtRest: true,
+            }),
+            accentStart + idx * revealCfg.accentStagger
+          );
+        });
+      }
+
+      if (progress > 0) tl.progress(progress);
+      activeTl = tl;
+      renderTimeline(progress);
+    }
+
+    function syncPresetChips() {
+      if (!revealPresetsEl) return;
+      const buttons = [...revealPresetsEl.querySelectorAll("[data-reveal-preset]")];
+      buttons.forEach((btn) => {
+        const p = REVEAL_PRESETS.find((item) => item.id === btn.dataset.revealPreset);
+        if (!p) return;
+        const match = Object.entries(p.cfg).every(([k, val]) => {
+          if (typeof val === "number") return Math.abs((revealCfg[k] ?? 0) - val) < 0.005;
+          return revealCfg[k] === val;
+        });
+        btn.setAttribute("data-active", String(match));
+      });
+    }
+
+    let autoReplayTimer = null;
+    function scheduleAutoReplay() {
+      if (!revealCfg.autoReplay) return;
+      window.clearTimeout(autoReplayTimer);
+      autoReplayTimer = window.setTimeout(() => runDissolveSequence(), 160);
+    }
+
+    function buildRevealControls() {
+      if (!revealPresetsEl || !revealControlsEl) return;
+
+      revealPresetsEl.innerHTML = "";
+      REVEAL_PRESETS.forEach((preset) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ch1-hud-btn";
+        btn.dataset.revealPreset = preset.id;
+        btn.textContent = preset.label;
+        btn.addEventListener("click", () => {
+          revealCfg = { ...revealCfg, ...preset.cfg };
+          saveJson(REVEAL_STORAGE_KEY, revealCfg);
+          buildRevealControls();
+          renderTimeline();
+          runDissolveSequence();
+        });
+        revealPresetsEl.appendChild(btn);
+      });
+
+      revealControlsEl.innerHTML = "";
+      REVEAL_CONTROLS.forEach((meta) => {
+        const wrap = document.createElement("div");
+        wrap.className = "ch1-ctrl";
+
+        const top = document.createElement("div");
+        top.className = "ch1-ctrl-top";
+        const lbl = document.createElement("span");
+        lbl.textContent = meta.unit ? `${meta.label} (${meta.unit})` : meta.label;
+
+        const num = document.createElement("input");
+        num.type = "number";
+        num.className = "ch1-ctrl-num";
+        num.min = String(meta.min);
+        num.max = String(meta.max);
+        num.step = String(meta.step);
+        num.value = Number(revealCfg[meta.key]).toFixed(formatDecimals(meta.step));
+
+        top.appendChild(lbl);
+        top.appendChild(num);
+
+        const row = document.createElement("div");
+        row.className = "ch1-ctrl-row";
+        const minus = document.createElement("button");
+        minus.type = "button";
+        minus.className = "ch1-step";
+        minus.textContent = "−";
+
+        const range = document.createElement("input");
+        range.type = "range";
+        range.min = String(meta.min);
+        range.max = String(meta.max);
+        range.step = String(meta.step);
+        range.value = String(revealCfg[meta.key]);
+        range.dataset.revealInput = meta.key;
+
+        const plus = document.createElement("button");
+        plus.type = "button";
+        plus.className = "ch1-step";
+        plus.textContent = "+";
+
+        const commit = (rawVal) => {
+          const clamped = Math.max(meta.min, Math.min(meta.max, Number(rawVal) || meta.min));
+          const rounded = Number(clamped.toFixed(formatDecimals(meta.step)));
+          revealCfg[meta.key] = rounded;
+          range.value = String(rounded);
+          num.value = rounded.toFixed(formatDecimals(meta.step));
+          saveJson(REVEAL_STORAGE_KEY, revealCfg);
+          syncPresetChips();
+          renderTimeline();
+          scheduleAutoReplay();
+        };
+
+        range.addEventListener("input", () => commit(range.value));
+        num.addEventListener("change", () => commit(num.value));
+        minus.addEventListener("click", () => commit(revealCfg[meta.key] - meta.step));
+        plus.addEventListener("click", () => commit(revealCfg[meta.key] + meta.step));
+
+        row.appendChild(minus);
+        row.appendChild(range);
+        row.appendChild(plus);
+        wrap.appendChild(top);
+        wrap.appendChild(row);
+
+        if (meta.note) {
+          const note = document.createElement("p");
+          note.className = "ch1-ctrl-note";
+          note.textContent = meta.note;
+          wrap.appendChild(note);
+        }
+
+        revealControlsEl.appendChild(wrap);
+      });
+
+      [
+        { key: "baseEase", label: "Curva texto base" },
+        { key: "accentEase", label: "Curva dos destaques" },
+      ].forEach((selMeta) => {
+        const wrap = document.createElement("div");
+        wrap.className = "ch1-ctrl";
+        const top = document.createElement("div");
+        top.className = "ch1-ctrl-top";
+        const lbl = document.createElement("span");
+        lbl.textContent = selMeta.label;
+        top.appendChild(lbl);
+
+        const select = document.createElement("select");
+        select.className = "ch1-select";
+        select.dataset.revealSelect = selMeta.key;
+        EASE_OPTIONS.forEach((opt) => {
+          const option = document.createElement("option");
+          option.value = opt.value;
+          option.textContent = opt.label;
+          option.selected = revealCfg[selMeta.key] === opt.value;
+          select.appendChild(option);
+        });
+
+        select.addEventListener("change", () => {
+          revealCfg[selMeta.key] = select.value;
+          saveJson(REVEAL_STORAGE_KEY, revealCfg);
+          syncPresetChips();
+          scheduleAutoReplay();
+        });
+
+        wrap.appendChild(top);
+        wrap.appendChild(select);
+        revealControlsEl.appendChild(wrap);
+      });
+
+      if (revealAutoChk) {
+        revealAutoChk.checked = Boolean(revealCfg.autoReplay);
+      }
+
+      syncPresetChips();
+    }
+
+    function applyFontCfg() {
+      const bodyFont = BODY_FONTS.find((f) => f.id === fontCfg.body) || BODY_FONTS[0];
+      const accentFont = ACCENT_FONTS.find((f) => f.id === fontCfg.accent) || ACCENT_FONTS[0];
+      document.documentElement.style.setProperty("--ch1-font-body", bodyFont.stack);
+      document.documentElement.style.setProperty("--ch1-font-accent", accentFont.stack);
+      saveJson(FONTS_STORAGE_KEY, fontCfg);
+
+      document.querySelectorAll("[data-font-body-id]").forEach((btn) => {
+        btn.setAttribute("data-active", String(btn.dataset.fontBodyId === bodyFont.id));
+      });
+      document.querySelectorAll("[data-font-accent-id]").forEach((btn) => {
+        btn.setAttribute("data-active", String(btn.dataset.fontAccentId === accentFont.id));
+      });
+    }
+
+    function renderFontTileContent(font, isAccent) {
+      const sample = isAccent ? `${font.meta} · movimento` : `${font.meta} · AaBb`;
+      return `
+        <strong style="display:block;width:100%;font-size:13px;line-height:1.25;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${font.label}</strong>
+        <span style="display:block;width:100%;font-size:10px;line-height:1.25;font-family:var(--ch1-font-body,'PP Neue Montreal',sans-serif);font-style:normal;opacity:0.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${sample}</span>
+      `;
+    }
+
+    function buildFontGrids() {
+      if (!fontGridBodyEl || !fontGridAccentEl) return;
+
+      fontGridBodyEl.innerHTML = "";
+      BODY_FONTS.forEach((font) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ch1-font-tile" + (font.original ? " is-original" : "");
+        btn.dataset.fontBodyId = font.id;
+        btn.style.cssText = `font-family:${font.stack};display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-width:0;`;
+        btn.innerHTML = renderFontTileContent(font, false);
+        btn.addEventListener("click", () => {
+          fontCfg.body = font.id;
+          applyFontCfg();
+        });
+        fontGridBodyEl.appendChild(btn);
+      });
+
+      fontGridAccentEl.innerHTML = "";
+      ACCENT_FONTS.forEach((font) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ch1-font-tile" + (font.original ? " is-original" : "");
+        btn.dataset.fontAccentId = font.id;
+        btn.style.cssText = `font-family:${font.stack};font-style:italic;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-width:0;`;
+        btn.innerHTML = renderFontTileContent(font, true);
+        btn.addEventListener("click", () => {
+          fontCfg.accent = font.id;
+          applyFontCfg();
+        });
+        fontGridAccentEl.appendChild(btn);
+      });
+
+      applyFontCfg();
+    }
+
+    function openPanel(name) {
+      const pairs = [
+        { name: "reveal", panel: revealPanel, btn: revealPanelBtn },
+        { name: "fonts", panel: fontsPanel, btn: fontsPanelBtn },
+      ];
+      pairs.forEach((item) => {
+        const shouldOpen = item.name === name && item.panel?.hidden;
+        if (item.panel) item.panel.hidden = !shouldOpen;
+        if (item.btn) {
+          item.btn.setAttribute("aria-expanded", String(shouldOpen));
+          item.btn.setAttribute("data-active", String(shouldOpen));
+        }
+      });
+      if (name === "reveal" && revealPanel && !revealPanel.hidden) {
+        renderTimeline(activeTl ? activeTl.progress() : 0);
+      }
+    }
+
+    document.querySelectorAll(".ch1-panel").forEach((panel) => {
+      const dockBtn = panel.querySelector("[data-panel-dock]");
+      const closeBtn = panel.querySelector("[data-panel-close]");
+      dockBtn?.addEventListener("click", () => {
+        const next = panel.getAttribute("data-dock") === "left" ? "right" : "left";
+        panel.setAttribute("data-dock", next);
+      });
+      closeBtn?.addEventListener("click", () => {
+        panel.hidden = true;
+        revealPanelBtn?.setAttribute("aria-expanded", String(!revealPanel.hidden));
+        revealPanelBtn?.setAttribute("data-active", String(!revealPanel.hidden));
+        fontsPanelBtn?.setAttribute("aria-expanded", String(!fontsPanel.hidden));
+        fontsPanelBtn?.setAttribute("data-active", String(!fontsPanel.hidden));
+      });
+    });
+
+    window.addEventListener("keydown", (evt) => {
+      if (evt.key !== "Escape") return;
+      [revealPanel, fontsPanel].forEach((p) => {
+        if (p) p.hidden = true;
+      });
+      [revealPanelBtn, fontsPanelBtn].forEach((b) => {
+        b?.setAttribute("aria-expanded", "false");
+        b?.setAttribute("data-active", "false");
+      });
+    });
+
+    function flashLabel(btn, msg) {
+      if (!btn) return;
+      const prev = btn.textContent;
+      btn.textContent = msg;
+      window.setTimeout(() => {
+        btn.textContent = prev;
+      }, 1200);
+    }
+
+    function applyVariant(vId, { animate = false } = {}) {
+      const cfg = VARIANTS[vId] || VARIANTS["11"];
+      currentV = vId;
+      if (activeTl) {
+        activeTl.kill();
+        activeTl = null;
+      }
+      stageEl.innerHTML = cfg.render();
+      if (activeLabelEl) activeLabelEl.textContent = `V${vId}`;
+      descEl.textContent = `${cfg.name} — ${cfg.desc}`;
+      if (copyBtn) copyBtn.textContent = `Escolher V${vId}`;
+
+      variantBtns.forEach((btn) => {
+        btn.setAttribute("data-active", String(btn.getAttribute("data-variant-btn") === vId));
+      });
+
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", vId);
+      window.history.replaceState(null, "", url.toString());
+
+      renderTimeline(0);
+      if (animate) runDissolveSequence();
+    }
+
+    variantBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vId = btn.getAttribute("data-variant-btn");
+        applyVariant(vId, { animate: true });
+      });
+    });
+
+    revealPanelBtn?.addEventListener("click", () => openPanel("reveal"));
+    fontsPanelBtn?.addEventListener("click", () => openPanel("fonts"));
+    replayBtn?.addEventListener("click", () => runDissolveSequence());
+    revealPlayBtn?.addEventListener("click", () => runDissolveSequence());
+
+    revealAutoChk?.addEventListener("change", () => {
+      revealCfg.autoReplay = revealAutoChk.checked;
+      saveJson(REVEAL_STORAGE_KEY, revealCfg);
+    });
+
+    revealResetBtn?.addEventListener("click", () => {
+      revealCfg = { ...DEFAULT_REVEAL };
+      saveJson(REVEAL_STORAGE_KEY, revealCfg);
+      buildRevealControls();
+      renderTimeline();
+      runDissolveSequence();
+    });
+
+    revealCopyBtn?.addEventListener("click", () => {
+      navigator.clipboard?.writeText(JSON.stringify(revealCfg, null, 2)).catch(() => {});
+      flashLabel(revealCopyBtn, "JSON copiado!");
+    });
+
+    fontsResetBtn?.addEventListener("click", () => {
+      fontCfg = { body: "original", accent: "original" };
+      applyFontCfg();
+      flashLabel(fontsResetBtn, "Restaurado!");
+    });
+
+    fontsCopyBtn?.addEventListener("click", () => {
+      const bodyFont = BODY_FONTS.find((f) => f.id === fontCfg.body) || BODY_FONTS[0];
+      const accentFont = ACCENT_FONTS.find((f) => f.id === fontCfg.accent) || ACCENT_FONTS[0];
+      const text = `Fontes Capítulo I: normal="${bodyFont.label}" | destaque="${accentFont.label}"`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      flashLabel(fontsCopyBtn, "Copiado!");
+    });
+
+    toggleBtn?.addEventListener("click", () => {
+      if (!hudEl) return;
+      const collapsed = hudEl.getAttribute("data-collapsed") === "true";
+      hudEl.setAttribute("data-collapsed", String(!collapsed));
+      toggleBtn.textContent = collapsed ? "Ocultar" : "Mostrar HUD";
+    });
+
+    copyBtn?.addEventListener("click", () => {
+      const bodyFont = BODY_FONTS.find((f) => f.id === fontCfg.body) || BODY_FONTS[0];
+      const accentFont = ACCENT_FONTS.find((f) => f.id === fontCfg.accent) || ACCENT_FONTS[0];
+      const text = `Variante escolhida para o Capítulo I: ${VARIANTS[currentV].name} (?v=${currentV}) | normal=${bodyFont.label} | destaque=${accentFont.label}`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      flashLabel(copyBtn, "Copiado!");
+    });
+
+    buildRevealControls();
+    buildFontGrids();
+    applyVariant(currentV, { animate: false });
+  </script>
+</body>
+</html>

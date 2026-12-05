@@ -1,0 +1,485 @@
+/* Studio Olimpo Hero Layout (1A Dark DNA + 2A Left 64px Rail) + HelloLoader Dissolve Intro + A/B HUD */
+
+@layer components {
+  /* 1. HelloLoader Fullscreen Intro Overlay */
+  .hello-loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 125;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #262220;
+    color: #f3eee8;
+    pointer-events: all;
+    will-change: opacity, transform;
+  }
+
+  .hello-loader-overlay[data-done="true"] {
+    pointer-events: none;
+  }
+
+  .hello-loader-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: min(84vw, 720px);
+    min-height: 160px;
+    padding: 0 24px;
+    text-align: center;
+  }
+
+  .hello-loader-words {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: clamp(64px, 9.6vw, 136px);
+  }
+
+  .hello-loader-words > .hello-loader-word {
+    grid-area: 1 / 1;
+  }
+
+  .hello-loader-word {
+    position: relative;
+    margin: 0;
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: clamp(54px, 8.2vw, 118px);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    color: #faf9f6;
+    user-select: none;
+    will-change: opacity, filter;
+  }
+
+  .hello-loader-lang {
+    margin-top: 14px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(243, 238, 232, 0.82);
+    user-select: none;
+  }
+
+  /* 2. Hero Section — Studio Olimpo Bottom-Aligned Editorial Composition */
+  [data-section="loading"].hero-olimpo-section {
+    background-color: #262220;
+    color: #f3eee8;
+    padding-top: 64px;
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-bottom: clamp(24px, 4.2vh, 44px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  @media (min-width: 768px) {
+    [data-section="loading"].hero-olimpo-section {
+      padding-top: var(--vg);
+      padding-left: calc(64px + clamp(24px, 3vw, 48px));
+      padding-right: clamp(24px, 3.2vw, 52px);
+      padding-bottom: clamp(24px, 3.8vh, 42px);
+    }
+  }
+
+  .hero-olimpo-contain {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .hero-olimpo-layout {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(4px, 0.7vw, 12px);
+  }
+
+  /* Top Display Row: Name Left + Micro-Description Right */
+  .hero-olimpo-header {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .hero-olimpo-header {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(20px, 2.5vw, 44px);
+    }
+  }
+
+  .hero-olimpo-left {
+    width: 100%;
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .hero-olimpo-left {
+      flex: 0 0 60%;
+      max-width: 60%;
+    }
+  }
+
+  .hero-olimpo-right {
+    order: -1;
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .hero-olimpo-right {
+      order: 0;
+      flex: 1;
+      justify-content: flex-start;
+      text-align: left;
+      padding-left: clamp(8px, 1.5vw, 24px);
+    }
+  }
+
+  .hero-olimpo-display {
+    margin: 0;
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    color: #faf9f6;
+    font-feature-settings: "dlig" 1, "liga" 1;
+    white-space: nowrap;
+  }
+
+  /* Calibrated so 11-letter MARCIONILIO cleanly fits ~60% desktop and 83% mobile */
+  .hero-olimpo-display.is-first {
+    font-size: clamp(44px, 11.4vw, 68px);
+  }
+
+  .hero-olimpo-display.is-second {
+    font-size: clamp(48px, 12.6vw, 76px);
+    text-align: right;
+  }
+
+  @media (min-width: 768px) {
+    .hero-olimpo-display.is-first {
+      font-size: clamp(58px, 9.15vw, 158px);
+    }
+
+    .hero-olimpo-display.is-second {
+      font-size: clamp(64px, 10.6vw, 182px);
+      text-align: left;
+    }
+  }
+
+  .hero-olimpo-tagline {
+    margin: 0;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 500;
+    font-size: clamp(11px, 0.88vw, 13.5px);
+    line-height: 1.45;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(250, 249, 246, 0.86);
+    max-width: 34ch;
+  }
+
+  /* Bottom Display Row: Right-aligned OLIVEIRA + subtle left geo meta */
+  .hero-olimpo-subrow {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  @media (min-width: 768px) {
+    .hero-olimpo-subrow {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+  }
+
+  .hero-olimpo-meta {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(243, 238, 232, 0.82);
+    order: 2;
+  }
+
+  @media (min-width: 768px) {
+    .hero-olimpo-meta {
+      order: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding-bottom: 0.9em;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+  }
+
+  .hero-olimpo-subheader {
+    width: 88%;
+    margin-left: auto;
+  }
+
+  @media (min-width: 768px) {
+    .hero-olimpo-subheader {
+      width: 60.5%;
+      margin-left: auto;
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
+
+  .hero-scroll-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(250, 249, 246, 0.82);
+  }
+
+  /* 3. Intro Timing Option Selector HUD (T1 / T2 / T3) */
+  [data-intro-timing-hud] {
+    position: fixed;
+    top: 12px;
+    right: 215px;
+    z-index: 130;
+    font-family: 'Manrope', system-ui, sans-serif;
+  }
+
+  @media (max-width: 767px) {
+    [data-intro-timing-hud] {
+      top: 72px;
+      right: 12px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .ab-hud-label {
+      display: none;
+    }
+
+    .ab-hud-inner {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+  }
+
+  .ab-hud-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 7px 4px 10px;
+    border-radius: 999px;
+    background: rgba(26, 23, 21, 0.88);
+    border: 1px solid rgba(250, 249, 246, 0.18);
+    backdrop-filter: blur(10px);
+    color: #faf9f6;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .ab-hud-label {
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: rgba(250, 249, 246, 0.62);
+    font-size: 10px;
+  }
+
+  .ab-hud-pills {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .ab-hud-btn,
+  .ab-hud-replay,
+  .ab-hud-toggle {
+    appearance: none;
+    border: 1px solid rgba(250, 249, 246, 0.16);
+    background: transparent;
+    color: rgba(250, 249, 246, 0.78);
+    padding: 4px 9px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ab-hud-btn:hover,
+  .ab-hud-replay:hover,
+  .ab-hud-toggle:hover {
+    border-color: rgba(250, 249, 246, 0.5);
+    color: #faf9f6;
+  }
+
+  .ab-hud-btn.is-active,
+  .ab-hud-toggle.is-active {
+    background: #faf9f6;
+    color: #262220;
+    border-color: #faf9f6;
+    font-weight: 500;
+  }
+
+  .ab-hud-drawer {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(440px, calc(100vw - 24px));
+    max-height: min(76dvh, 540px);
+    overflow-y: auto;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(26, 23, 21, 0.95);
+    border: 1px solid rgba(250, 249, 246, 0.18);
+    backdrop-filter: blur(12px);
+    color: #faf9f6;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+    font-size: 11px;
+  }
+
+  .ab-hud-drawer[hidden] {
+    display: none;
+  }
+
+  .ab-hud-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(250, 249, 246, 0.12);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 10px;
+    color: rgba(250, 249, 246, 0.72);
+  }
+
+  .ab-hud-total {
+    color: #faf9f6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ab-hud-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ab-hud-row {
+    display: grid;
+    grid-template-columns: 92px 1fr 1fr;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(250, 249, 246, 0.04);
+  }
+
+  @media (max-width: 767px) {
+    .ab-hud-row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .ab-hud-row-title {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: space-between;
+    }
+  }
+
+  .ab-hud-row-title {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .ab-hud-row-title strong {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: 14px;
+    color: #faf9f6;
+  }
+
+  .ab-hud-row-title span {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(250, 249, 246, 0.56);
+  }
+
+  .ab-hud-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ab-hud-field span {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: rgba(250, 249, 246, 0.72);
+  }
+
+  .ab-hud-field em {
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    color: #faf9f6;
+  }
+
+  .ab-hud-field input[type="range"] {
+    width: 100%;
+    accent-color: #faf9f6;
+    cursor: pointer;
+    height: 4px;
+  }
+
+  .ab-hud-global-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(250, 249, 246, 0.12);
+  }
+
+  .ab-hud-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(250, 249, 246, 0.12);
+  }
+}
+
+/* Apply each rail foreground/background pair together to keep it legible across themes. */
+header[data-intro-header] {
+  transition-property: border-color;
+}

@@ -1,0 +1,443 @@
+/* Laboratório Interativo THE WORK — Comparador V1–V5 & Controles Modulares */
+.vx-lab-page {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+}
+
+.vx-lab-stage-host {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+
+.vx-lab-hud {
+  --lab-bg: rgba(250, 249, 246, 0.96);
+  --lab-fg: #2e2b28;
+  --lab-mute: rgba(46, 43, 40, 0.76);
+  --lab-line: rgba(46, 43, 40, 0.16);
+  --lab-chip: rgba(46, 43, 40, 0.06);
+  --lab-chip-active-bg: #2e2b28;
+  --lab-chip-active-fg: #faf9f6;
+
+  position: fixed;
+  left: 24px;
+  top: 78px;
+  width: 344px;
+  max-height: calc(100vh - 340px);
+  min-height: 220px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid var(--lab-line);
+  background: var(--lab-bg);
+  color: var(--lab-fg);
+  box-shadow: 0 18px 48px -18px rgba(30, 24, 18, 0.25);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vx-lab-hud[data-theme="dark"] {
+  --lab-bg: rgba(31, 29, 27, 0.95);
+  --lab-fg: #faf9f6;
+  --lab-mute: rgba(250, 249, 246, 0.76);
+  --lab-line: rgba(250, 249, 246, 0.18);
+  --lab-chip: rgba(250, 249, 246, 0.09);
+  --lab-chip-active-bg: #faf9f6;
+  --lab-chip-active-fg: #1f1d1b;
+}
+
+.vx-lab-hud[data-collapsed="true"] {
+  width: auto;
+  max-height: none;
+  left: 50%;
+  top: 20px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+}
+
+.vx-lab-hud[data-collapsed="true"] .vx-lab-body {
+  display: none;
+}
+
+.vx-lab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--lab-line);
+  white-space: nowrap;
+}
+
+.vx-lab-hud[data-collapsed="true"] .vx-lab-bar {
+  border-bottom: 0;
+  padding: 7px 10px 7px 14px;
+}
+
+.vx-lab-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.vx-lab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.vx-lab-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vx-lab-mini {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--lab-line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.vx-lab-mini:hover {
+  background: var(--lab-chip);
+}
+
+.vx-lab-body {
+  padding: 12px 14px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vx-lab-telemetry {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--lab-line);
+  background: var(--lab-chip);
+  font-size: 11px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: var(--lab-fg);
+}
+
+.vx-lab-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lab-line);
+}
+
+.vx-lab-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.vx-lab-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lab-mute);
+}
+
+.vx-lab-hint {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--lab-mute);
+}
+
+.vx-lab-variant-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.vx-lab-variant-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--lab-line);
+  background: var(--lab-chip);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.vx-lab-variant-btn[data-active="true"] {
+  background: var(--lab-chip-active-bg);
+  color: var(--lab-chip-active-fg);
+  border-color: var(--lab-chip-active-bg);
+}
+
+.vx-lab-v-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.vx-lab-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.vx-lab-v-sub {
+  font-size: 11px;
+  opacity: 0.82;
+}
+
+.vx-lab-variant-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--lab-line);
+  background: transparent;
+}
+
+.vx-lab-variant-card strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vx-lab-variant-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--lab-mute);
+}
+
+.vx-lab-variant-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.vx-lab-variant-prov {
+  color: var(--lab-mute);
+  font-size: 10px;
+}
+
+.vx-lab-variant-link {
+  color: var(--lab-fg);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--lab-line);
+  padding: 2px 0;
+}
+
+.vx-lab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vx-lab-chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--lab-line);
+  background: var(--lab-chip);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.vx-lab-chip[data-active="true"] {
+  background: var(--lab-chip-active-bg);
+  color: var(--lab-chip-active-fg);
+  border-color: var(--lab-chip-active-bg);
+}
+
+.vx-lab-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vx-lab-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--lab-line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.vx-lab-toggle-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid var(--lab-line);
+  background: var(--lab-chip);
+}
+
+.vx-lab-toggle[data-active="true"] .vx-lab-toggle-pill {
+  background: var(--lab-chip-active-bg);
+  color: var(--lab-chip-active-fg);
+  border-color: var(--lab-chip-active-bg);
+}
+
+.vx-lab-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vx-lab-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vx-lab-slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vx-lab-slider-head span:last-child {
+  color: var(--lab-mute);
+}
+
+.vx-lab-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--lab-fg);
+  cursor: pointer;
+  height: 4px;
+}
+
+.vx-lab-upload-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vx-lab-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--lab-line);
+  background: var(--lab-chip);
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.vx-lab-upload-btn:hover {
+  border-style: solid;
+}
+
+.vx-lab-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.vx-lab-slot-btn {
+  padding: 5px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--lab-line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  text-align: center;
+}
+
+.vx-lab-slot-btn[data-has-file="true"] {
+  border-color: var(--lab-fg);
+  background: var(--lab-chip);
+}
+
+.vx-lab-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vx-lab-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--lab-mute);
+  text-decoration: none;
+}
+
+.vx-lab-back:hover {
+  color: var(--lab-fg);
+}
+
+@media (max-width: 760px) {
+  .vx-lab-hud {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 146px;
+    width: auto;
+    max-height: 36vh;
+  }
+
+  .vx-lab-hud[data-collapsed="true"] {
+    left: 50%;
+    top: auto;
+    bottom: 146px;
+    width: auto;
+  }
+}
