@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capítulo III — Laboratório Mix-and-Match | Marcionilio Oliveira</title>
+  <link rel="stylesheet" href="./styles/chapter3-lab.css">
+</head>
+<body class="ch3-lab-scope" data-entry="B" data-thumbs="T1" data-rail="R1" data-exit="E3">
+
+  <!-- Editorial Left Rail / Mobile Top Header -->
+  <header class="lab-rail" data-lab-rail data-rail-hidden="false" data-rail-tone="dark" aria-label="Navegação lateral do portfólio">
+    <a class="lab-rail-mobile-brand" href="./index.html" aria-label="Voltar ao portfólio principal">Marcionilio</a>
+    <a class="lab-rail-btn" href="./index.html" title="Voltar para index.html" aria-label="Voltar para o portfólio principal">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect y="8" width="32" height="2" fill="currentColor"></rect>
+        <rect y="15" width="32" height="2" fill="currentColor"></rect>
+        <rect y="22" width="32" height="2" fill="currentColor"></rect>
+      </svg>
+    </a>
+    <div class="lab-rail-body">
+      <p class="lab-rail-vt">Folio — Edition</p>
+      <a class="lab-rail-brand" href="./index.html">MARCIONILIO</a>
+      <p class="lab-rail-vt">© 2026</p>
+    </div>
+  </header>
+
+  <!-- Mix-and-Match Interactive Lab HUD -->
+  <aside class="lab-hud" data-lab-hud data-collapsed="false" aria-label="Controles do Laboratório Mix-and-Match">
+    <div class="lab-hud-bar">
+      <div class="lab-hud-title">
+        <span class="lab-hud-dot" aria-hidden="true"></span>
+        <span>Lab Cap. III</span>
+        <span class="lab-hud-phase" data-hud-phase>entry · 0%</span>
+      </div>
+      <div class="lab-hud-actions">
+        <button type="button" class="lab-hud-mini-btn" data-action="copy-preset">Copiar Preset</button>
+        <button type="button" class="lab-hud-mini-btn" data-action="toggle-hud">Ocultar</button>
+      </div>
+    </div>
+
+    <div class="lab-hud-body">
+      <div class="lab-group">
+        <span class="lab-group-label">1. Entrada do Ponto 01 (Estilo Inicial → Tela Cheia)</span>
+        <div class="lab-chips">
+          <button type="button" class="lab-chip" data-config-key="entryVariant" data-config-val="A">A · Coluna Ampla</button>
+          <button type="button" class="lab-chip" data-config-key="entryVariant" data-config-val="B" data-active="true">B · Frame Encaixado</button>
+          <button type="button" class="lab-chip" data-config-key="entryVariant" data-config-val="C">C · Card Compacto</button>
+        </div>
+      </div>
+
+      <div class="lab-group">
+        <span class="lab-group-label">2. Rail de Thumbnails (4 Pontos)</span>
+        <div class="lab-chips">
+          <button type="button" class="lab-chip" data-config-key="thumbVariant" data-config-val="T1" data-active="true">T1 · Uniforme 16:10</button>
+          <button type="button" class="lab-chip" data-config-key="thumbVariant" data-config-val="T2">T2 · Escala + Progresso</button>
+          <button type="button" class="lab-chip" data-config-key="thumbVariant" data-config-val="T3">T3 · Compacto Numerado</button>
+        </div>
+      </div>
+
+      <div class="lab-group">
+        <span class="lab-group-label">3. Rail Lateral &amp; 4. Transição de Saída</span>
+        <div class="lab-chips">
+          <button type="button" class="lab-chip" data-config-key="railVariant" data-config-val="R1" data-active="true">R1 · Rail Recolhe</button>
+          <button type="button" class="lab-chip" data-config-key="railVariant" data-config-val="R2">R2 · Rail Fixo</button>
+          <button type="button" class="lab-chip" data-config-key="exitVariant" data-config-val="E1">E1 · Desliza Cap. IV</button>
+          <button type="button" class="lab-chip" data-config-key="exitVariant" data-config-val="E2">E2 · Recolhe Cap. IV</button>
+          <button type="button" class="lab-chip" data-config-key="exitVariant" data-config-val="E3" data-active="true">E3 · Morph → Cap. V</button>
+        </div>
+      </div>
+
+      <div class="lab-sliders">
+        <label class="lab-slider-row">
+          <span class="lab-slider-head"><span>Largura P1</span><span data-slider-val="entryW">42vw</span></span>
+          <input type="range" min="24" max="54" step="1" value="42" data-slider="entryW">
+        </label>
+        <label class="lab-slider-row">
+          <span class="lab-slider-head"><span>Altura P1</span><span data-slider-val="entryH">52dvh</span></span>
+          <input type="range" min="28" max="88" step="1" value="52" data-slider="entryH">
+        </label>
+        <label class="lab-slider-row">
+          <span class="lab-slider-head"><span>Tamanho Thumbs</span><span data-slider-val="thumbW">115px</span></span>
+          <input type="range" min="80" max="160" step="1" value="115" data-slider="thumbW">
+        </label>
+        <label class="lab-slider-row">
+          <span class="lab-slider-head"><span>Contra-zoom Câmera</span><span data-slider-val="counterZoom">1.18x</span></span>
+          <input type="range" min="1.00" max="1.30" step="0.01" value="1.18" data-slider="counterZoom">
+        </label>
+      </div>
+
+      <div class="lab-jump-row">
+        <button type="button" class="lab-jump-btn" data-jump="entry">Entrada</button>
+        <button type="button" class="lab-jump-btn" data-jump="morph50">Morph 50%</button>
+        <button type="button" class="lab-jump-btn" data-jump="ch1">01</button>
+        <button type="button" class="lab-jump-btn" data-jump="ch2">02</button>
+        <button type="button" class="lab-jump-btn" data-jump="ch3">03</button>
+        <button type="button" class="lab-jump-btn" data-jump="ch4">04</button>
+        <button type="button" class="lab-jump-btn" data-jump="ch5-card1">Cap. V #1</button>
+        <button type="button" class="lab-jump-btn" data-jump="ch5-card3">Cap. V #3</button>
+        <button type="button" class="lab-jump-btn" data-jump="ch5-card5">Cap. V #5</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <section id="ch3-runway" class="ch3-runway" data-ch3-runway aria-label="Capítulo III — Palco Interativo">
+      <div class="ch3-sticky">
+
+        <!-- Layer 1: Initial Editorial Presentation (Only Point 01 on the right) -->
+        <div class="ch3-entry-layer" data-entry-layer>
+          <div class="ch3-entry-left" data-entry-left>
+            <p class="ch3-chapter-kicker">Capítulo III</p>
+            <div class="ch3-entry-copy-block">
+              <p class="ch3-entry-label">O que faço?</p>
+              <h1 class="ch3-entry-headline">Desenho interfaces digitais com hierarquia visual clara, física de movimento calculada e arquitetura estável.</h1>
+            </div>
+          </div>
+
+          <div class="ch3-entry-right" data-entry-right>
+            <div class="ch3-entry-anchor" data-entry-anchor aria-hidden="true"></div>
+
+            <div class="ch3-entry-p1-overlay" data-entry-p1-overlay>
+              <div class="ch3-entry-p1-title-row">
+                <span class="ch3-entry-p1-num">01</span>
+                <span class="ch3-entry-dots" aria-hidden="true">
+                  <span data-active="true">01</span>
+                  <span>02</span>
+                  <span>03</span>
+                  <span>04</span>
+                </span>
+              </div>
+              <div class="ch3-entry-copy-block">
+                <p class="ch3-entry-p1-title">Web Design</p>
+                <p class="ch3-entry-p1-desc">Desenho layouts limpos com hierarquia visual clara e tipografia equilibrada. Cada tela existe para guiar o usuário sem ruído.</p>
+              </div>
+            </div>
+          </div>
+
+          <span class="ch3-scroll-hint" data-scroll-hint>Role para expandir →</span>
+        </div>
+
+        <!-- Layer 2: Interactive Fullscreen Stage (4 Chapters + Right 4-Thumbnail Rail) -->
+        <div class="ch3-stage" data-ch3-stage>
+          <div class="ch3-media-stack">
+            <div class="ch3-media-layer" data-ch3-media-slot="0">
+              <div class="ch3-media-inner" data-ch3-media-inner>
+                <img src="./assets/_astro/product-design.DfgsIgHZ_2ep3iR@2x.webp" alt="Web Design — Sistemas de Design e Hierarquia Tipográfica" loading="eager" decoding="async">
+              </div>
+            </div>
+            <div class="ch3-media-layer" data-ch3-media-slot="1">
+              <div class="ch3-media-inner" data-ch3-media-inner>
+                <img src="./assets/_astro/digital-experiences.DDLaUBVQ_Z19kMkW@2x.webp" alt="Creative Dev — Movimento Fluido e Resposta Tátil" loading="eager" decoding="async">
+              </div>
+            </div>
+            <div class="ch3-media-layer" data-ch3-media-slot="2">
+              <div class="ch3-media-inner" data-ch3-media-inner>
+                <img src="./assets/_astro/art-direction.DvxnZOBk_UzEGf@2x.webp" alt="Frontend Build — Engenharia Estável e Código Enxuto" loading="eager" decoding="async">
+              </div>
+            </div>
+            <div class="ch3-media-layer" data-ch3-media-slot="3">
+              <div class="ch3-media-inner" data-ch3-media-inner>
+                <img src="./assets/_astro/development.DAJZlvuy_ZLxwRa@2x.webp" alt="Internal Tools — Motores Determinísticos e Automação" loading="eager" decoding="async">
+              </div>
+            </div>
+          </div>
+
+          <div class="ch3-stage-scrim" aria-hidden="true"></div>
+
+          <div class="ch3-stage-hud" data-ch3-stage-hud>
+            <div class="ch3-chapter-copy-wrap">
+              <article class="ch3-chapter-panel" data-ch3-panel="0" data-active="true">
+                <p class="ch3-chapter-tag">[ PONTO 01 ] WEB DESIGN</p>
+                <h2 class="ch3-chapter-title">
+                  <span class="ch3-chapter-line-mask"><span class="ch3-chapter-line">Hierarquia limpa,</span></span>
+                  <span class="ch3-chapter-line-mask"><span class="ch3-chapter-line">tipografia sem ruído</span></span>
+                </h2>
+                <p class="ch3-chapter-desc">Desenho layouts limpos com hierarquia visual clara e tipografia equilibrada. Cada tela existe para guiar o usuário com intenção e legibilidade real.</p>
+                <span class="ch3-chapter-slot-note">Conteúdo futuro correlacionado: Design System interativo</span>
+              </article>
+
+              <article class="ch3-chapter-panel" data-ch3-panel="1" data-active="false">
+                <p class="ch3-chapter-tag">[ PONTO 02 ] CREATIVE DEV</p>
+                <h2 class="ch3-chapter-title">
+                  <span class="ch3-chapter-line-mask"><span class="ch3-chapter-line">Física de movimento</span></span>
+                  <span class="ch3-chapter-line-mask"><span class="ch3-chapter-line">com resposta tátil</span></span>
+                </h2>
+                <p class="ch3-chapter-desc">Dou vida às páginas com movimento fluido e interações com resposta tátil. Animações calculadas em GPU para enriquecer o uso sem atrasar o tempo de resposta.</p>
+                <span class="ch3-chapter-slot-note">Conteúdo futuro correlacionado: Estudos de micro-interação</span>
+              </article>
+
+              <article class="ch3-chapter-panel" data-ch3-panel="2" data-active="false">
+                <p class="ch3-chapter-tag">[ PONTO 03 ] FRONTEND BUILD</p>
+                <h2 class="ch3-chapter-title">
+                  <span class="ch3-chapter-line-mask"><span class="ch3-chapter-line">Arquitetura modular</span></span>
+                  <span class="ch3-chapter-line-mask"><span class="ch3-chapter-line">e entrega estável</span></span>
+                </h2>
+                <p class="ch3-chapter-desc">Construo interfaces modernas e estáveis. Código limpo, carregamento rápido em qualquer tela e zero dependências pesadas acumuladas à toa.</p>
+                <span class="ch3-chapter-slot-note">Conteúdo futuro correlacionado: Telemetria &amp; Core Web Vitals</span>
+              </article>
+
+              <article class="ch3-chapter-panel" data-ch3-panel="3" data-active="false">
+                <p class="ch3-chapter-tag">[ PONTO 04 ] INTERNAL TOOLS</p>
+                <h2 class="ch3-chapter-title">
+                  <span class="ch3-chapter-line-mask"><span class="ch3-chapter-line">Motores determinísticos</span></span>
+                  <span class="ch3-chapter-line-mask"><span class="ch3-chapter-line">de produção segura</span></span>
+                </h2>
+                <p class="ch3-chapter-desc">Desenvolvo automações, scripts e motores determinísticos que resolvem gargalos de produção. Código direto ao ponto para transformar esforço manual em processo seguro.</p>
+                <span class="ch3-chapter-slot-note">Conteúdo futuro correlacionado: Pipeline &amp; QA automatizado</span>
+              </article>
+            </div>
+
+            <ul class="ch3-thumb-rail" data-thumb-rail aria-label="Navegação entre os 4 pontos">
+              <li>
+                <button type="button" class="ch3-thumb-item entry--active" data-thumb-idx="0" aria-label="Ir para Ponto 01 — Web Design">
+                  <span class="ch3-thumb-num">01</span>
+                  <span class="ch3-thumb-frame">
+                    <img src="./assets/_astro/product-design.DfgsIgHZ_2ep3iR.webp" alt="Miniatura Ponto 01 — Web Design" loading="eager" decoding="async">
+                    <span class="ch3-thumb-progress" data-thumb-progress="0"></span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="ch3-thumb-item" data-thumb-idx="1" aria-label="Ir para Ponto 02 — Creative Dev">
+                  <span class="ch3-thumb-num">02</span>
+                  <span class="ch3-thumb-frame">
+                    <img src="./assets/_astro/digital-experiences.DDLaUBVQ_Z19kMkW.webp" alt="Miniatura Ponto 02 — Creative Dev" loading="eager" decoding="async">
+                    <span class="ch3-thumb-progress" data-thumb-progress="1"></span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="ch3-thumb-item" data-thumb-idx="2" aria-label="Ir para Ponto 03 — Frontend Build">
+                  <span class="ch3-thumb-num">03</span>
+                  <span class="ch3-thumb-frame">
+                    <img src="./assets/_astro/art-direction.DvxnZOBk_UzEGf.webp" alt="Miniatura Ponto 03 — Frontend Build" loading="eager" decoding="async">
+                    <span class="ch3-thumb-progress" data-thumb-progress="2"></span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="ch3-thumb-item" data-thumb-idx="3" aria-label="Ir para Ponto 04 — Internal Tools">
+                  <span class="ch3-thumb-num">04</span>
+                  <span class="ch3-thumb-frame">
+                    <img src="./assets/_astro/development.DAJZlvuy_ZLxwRa.webp" alt="Miniatura Ponto 04 — Internal Tools" loading="eager" decoding="async">
+                    <span class="ch3-thumb-progress" data-thumb-progress="3"></span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Layer 3A: Exit E1 / E2 Preview -> Chapter IV -->
+        <section class="ch3-exit-ch4" data-exit-ch4 aria-label="Prévia da transição para o Capítulo IV">
+          <div class="ch3-exit-ch4-head">
+            <p class="ch3-chapter-kicker">Capítulo IV</p>
+            <div class="ch3-exit-ch4-list">
+              <p class="ch3-exit-ch4-label">Experiência selecionada</p>
+              <p class="ch3-exit-ch4-item">Motion &amp; Física (GSAP + Lenis)</p>
+              <p class="ch3-exit-ch4-item">Arquitetura Modular (Next.js + Astro)</p>
+              <p class="ch3-exit-ch4-item">Rigor Visual (Tailwind CSS + Tokens Semânticos)</p>
+              <p class="ch3-exit-ch4-item">Motores Locais (Node.js + SQLite Nativo)</p>
+            </div>
+          </div>
+          <p class="ch3-exit-ch4-foot">Projetos que conectam marcas, produtos e equipes digitais.</p>
+        </section>
+
+        <!-- Layer 3B: Exit E3 -> Chapter V Horizontal Gallery (Session lands into Card #1) -->
+        <section class="ch3-exit-ch5" data-exit-ch5 aria-label="Capítulo V — Galeria Horizontal de Projetos">
+          <div class="ch5-grid">
+            <div class="ch5-top-area">
+              <div class="ch5-meta-col">
+                <span class="ch5-kicker">Capítulo V</span>
+                <p class="ch5-cat" data-ch5-cat>Design Systems &amp; Motion</p>
+                <p class="ch5-tags" data-ch5-tags>Direção Visual · Física de Scroll · Arquitetura Modular</p>
+              </div>
+
+              <div class="ch5-info-col">
+                <article class="ch5-info-panel" data-ch5-info="0" data-active="true">
+                  <h2 class="ch5-project-title">Design System &amp; Síntese</h2>
+                  <p class="ch5-project-desc">A apresentação do Capítulo III pousa como o primeiro cartão da vitrine: uma síntese viva entre direção de arte, tipografia e engenharia de movimento.</p>
+                </article>
+                <article class="ch5-info-panel" data-ch5-info="1" data-active="false">
+                  <h2 class="ch5-project-title">Plataforma Modular Fintech</h2>
+                  <p class="ch5-project-desc">Sistema de design escalável em tokens semânticos, páginas orientadas a produto e fluxos de conversão com latência controlada.</p>
+                </article>
+                <article class="ch5-info-panel" data-ch5-info="2" data-active="false">
+                  <h2 class="ch5-project-title">Botânica &amp; Micro-interação</h2>
+                  <p class="ch5-project-desc">Experiência editorial com física tátil, revelações sincronizadas ao scroll e renderização previsível em desktop e mobile.</p>
+                </article>
+                <article class="ch5-info-panel" data-ch5-info="3" data-active="false">
+                  <h2 class="ch5-project-title">Arquitetura Digital Modular</h2>
+                  <p class="ch5-project-desc">Grid suíço de alto contraste construído em geração estática para carregamento instantâneo e manutenção zero-ruído.</p>
+                </article>
+                <article class="ch5-info-panel" data-ch5-info="4" data-active="false">
+                  <h2 class="ch5-project-title">Sistemas &amp; Automação Interna</h2>
+                  <p class="ch5-project-desc">Ferramentas determinísticas para validação visual, auditoria de tokens e certificação automatizada de entregas digitais.</p>
+                </article>
+              </div>
+
+              <div class="ch5-progress-rail">
+                <a class="ch5-all-link" href="./index.html#contact">Ver todos os projetos →</a>
+                <div class="ch5-progress-track" aria-hidden="true">
+                  <div class="ch5-progress-thumb" data-ch5-progress-thumb></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ch5-track-wrap">
+              <ul class="ch5-track" data-ch5-track>
+                <li class="ch5-card" data-ch5-card="0" data-ch5-card1-anchor>
+                  <div class="ch5-card-slot-placeholder">
+                    <span>01 · Capítulo III acoplado</span>
+                  </div>
+                </li>
+                <li class="ch5-card" data-ch5-card="1">
+                  <div class="ch5-card-media" data-ch5-parallax>
+                    <img src="./assets/_astro/evo-money-thumbnail-16-9.B00Lym5-_qy4LO.webp" alt="Projeto 02 — Plataforma Modular Fintech" loading="eager" decoding="async">
+                  </div>
+                  <span class="ch5-card-badge">02 · Fintech</span>
+                </li>
+                <li class="ch5-card" data-ch5-card="2">
+                  <div class="ch5-card-media" data-ch5-parallax>
+                    <img src="./assets/_astro/plant-tag-thumbnail-16-9.CEaBMfaz_Z64N3z.webp" alt="Projeto 03 — Botânica e Micro-interação" loading="eager" decoding="async">
+                  </div>
+                  <span class="ch5-card-badge">03 · Motion</span>
+                </li>
+                <li class="ch5-card" data-ch5-card="3">
+                  <div class="ch5-card-media" data-ch5-parallax>
+                    <img src="./assets/_astro/swisshaus-thumbnail-16-9.Dl-P9oLP_Z1jbLrY.webp" alt="Projeto 04 — Arquitetura Digital Modular" loading="eager" decoding="async">
+                  </div>
+                  <span class="ch5-card-badge">04 · Editorial</span>
+                </li>
+                <li class="ch5-card" data-ch5-card="4">
+                  <div class="ch5-card-media" data-ch5-parallax>
+                    <img src="./assets/_astro/betahaus-thumbnail-16-9.ZH-WOOsP_GLeLu.webp" alt="Projeto 05 — Sistemas e Automação Interna" loading="eager" decoding="async">
+                  </div>
+                  <span class="ch5-card-badge">05 · Ferramentas</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./assets/chapter3-lab.mjs"></script>
+</body>
+</html>
