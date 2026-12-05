@@ -14,6 +14,7 @@ const { handleV2Audit } = require('./routes/v2-audit');
 const { handleV3Persistence } = require('./routes/v3-persistence');
 const { createV4WorkbenchApiHandler } = require('./routes/v4-workbench-api');
 const { createH02SectionExecutor } = require('../compiler/h02-section-executor');
+const { createH02PromotionService } = require('../qa/h02-section-promotion');
 const { HybridRepository, writeJsonAtomicSync } = require('../persistence/hybrid-repository');
 const { buildDashboardHtml } = require('./views/dnastudio-dashboard');
 const {
@@ -268,7 +269,8 @@ function startPreviewServer(options = {}) {
   const host = opts.host || '127.0.0.1';
   const handleV4Workbench = createV4WorkbenchApiHandler({
     workspaceRoot: rootDir,
-    variantExecutor: createH02SectionExecutor({ dataDir: workspace.dataDir }),
+    variantExecutor: createH02SectionExecutor({ dataDir: workspace.dataDir, mediaTransport: opts.h02MediaTransport }),
+    sectionPromotion: createH02PromotionService({ dataDir: workspace.dataDir }),
     canExecuteSection: (req) => ['127.0.0.1', '::1', 'localhost'].includes(host) ||
       isMutationAuthorized(req, mutationOptions)
   });

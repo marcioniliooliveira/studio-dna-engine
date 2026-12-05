@@ -10,7 +10,10 @@ const { buildOrthogonalVariantSpecs } = require('../../design/variant-operators'
 const { runN0FastGate } = require('../../qa/n0-fast-gate');
 const { executeParallelVariants } = require('../../orchestration/parallel-variant-runner');
 
-const SECTION_INPUT_ERRORS = new Set(['H02_COPY_REQUIRED', 'H02_MEDIA_URL_REQUIRED', 'H02_STATIC_GATE_REJECTED']);
+const SECTION_INPUT_ERRORS = new Set([
+  'H02_COPY_REQUIRED', 'H02_MEDIA_URL_REQUIRED', 'H02_MEDIA_FETCH_FAILED', 'H02_MEDIA_TYPE_UNSUPPORTED',
+  'H02_MEDIA_BUDGET_EXCEEDED', 'H02_STATIC_GATE_REJECTED'
+]);
 
 const PRIVATE_HOST_PATTERNS = [
   /^localhost$/i,
@@ -150,6 +153,21 @@ function createV4WorkbenchApiHandler(options = {}) {
       if (req.method === 'POST' && pathname === '/api/v4/direction/revoke') {
         const result = h02.revoke(await readJsonBody(req));
         sendJson(res, result.status, result.payload);
+        return true;
+      }
+
+      const evidenceAction = /^\/api\/v4\/section\/(capture|review|promote)$/.exec(pathname)?.[1];
+      if (req.method === 'POST' && evidenceAction && options.sectionPromotion) {
+        if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
+          sendJson(res, 415, { error: 'SECTION_JSON_REQUIRED' });
+          return true;
+        }
+        if (options.canExecuteSection && !options.canExecuteSection(req)) {
+          sendJson(res, 403, { error: 'SECTION_EXECUTION_DISABLED' });
+          return true;
+        }
+        const result = await options.sectionPromotion(evidenceAction, await readJsonBody(req, 16 * 1024));
+        sendJson(res, result.status, result.body);
         return true;
       }
 

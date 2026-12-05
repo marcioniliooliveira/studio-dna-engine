@@ -1,0 +1,20 @@
+[
+  {
+    "name": "archive",
+    "baseline": "Ajude moradores a localizar os registros históricos da cidade.",
+    "paraphrase": "Facilite a busca por documentos municipais para quem mora na cidade.",
+    "changedGoal": "Gere confiança no acervo com dados verificáveis sobre a coleção.",
+    "ambiguous": "Ajude moradores a localizar registros históricos e gere confiança no acervo com dados verificáveis. Os dois objetivos têm o mesmo peso.",
+    "baselineOrder": ["message", "proof"],
+    "changedOrder": ["proof", "message"]
+  },
+  {
+    "name": "exhibition",
+    "baseline": "Build trust in the collection through verified figures.",
+    "paraphrase": "Let visitors verify the exhibition's credentials with documented facts.",
+    "changedGoal": "Let visitors see the featured maps and their details before they plan a visit.",
+    "ambiguous": "Let visitors verify the exhibition's credentials with documented facts. Let them see the featured maps. Either goal could take precedence.",
+    "baselineOrder": ["proof", "message", "media"],
+    "changedOrder": ["media", "message", "proof"]
+  }
+]

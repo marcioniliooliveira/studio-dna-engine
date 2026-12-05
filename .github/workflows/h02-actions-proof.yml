@@ -1,0 +1,25 @@
+name: H02 Actions verification
+
+on:
+  push:
+    branches:
+      - codex/h02-actions-baseline
+      - codex/h02-actions-regression
+
+permissions:
+  contents: read
+
+jobs:
+  h02-promotion:
+    name: H02 Promotion Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run gate:h02-promotion
