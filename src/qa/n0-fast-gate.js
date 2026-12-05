@@ -48,7 +48,8 @@ function runN0FastGate({
   for (const match of html.matchAll(imgTagRegex)) {
     const tagName = match[1].toLowerCase();
     const attrs = match[2] || '';
-    const srcMatch = attrs.match(/(?:src|srcset)\s*=\s*["']([^"'\s,]+)["']/i);
+    const srcMatch = attrs.match(/(?:^|\s)src\s*=\s*["']([^"']+)["']/i) ||
+      attrs.match(/(?:^|\s)srcset\s*=\s*["']([^"'\s,]+)["']/i);
     if (srcMatch) {
       const src = srcMatch[1].trim();
       if (src && !src.startsWith('data:image/svg')) {

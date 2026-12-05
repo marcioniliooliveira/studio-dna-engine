@@ -4,10 +4,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spotlightRawBriefing, compileAndValidateIntakeContract, sha256Canonical } = require('../../intake/intake-shield');
 const { compileArtDirectionIR, generateThreeVisualDirections } = require('../../design/art-direction-ir');
+const { createH02SectionGate } = require('../../design/h02-section-gate');
 const { harmonizeScopedDonation } = require('../../design/dna-harmonizer');
 const { buildOrthogonalVariantSpecs } = require('../../design/variant-operators');
 const { runN0FastGate } = require('../../qa/n0-fast-gate');
 const { executeParallelVariants } = require('../../orchestration/parallel-variant-runner');
+
+const SECTION_INPUT_ERRORS = new Set([
+  'H02_COPY_REQUIRED', 'H02_MEDIA_URL_REQUIRED', 'H02_MEDIA_FETCH_FAILED', 'H02_MEDIA_TYPE_UNSUPPORTED',
+  'H02_MEDIA_BUDGET_EXCEEDED', 'H02_STATIC_GATE_REJECTED'
+]);
 
 const PRIVATE_HOST_PATTERNS = [
   /^localhost$/i,
@@ -103,6 +109,7 @@ function createV4WorkbenchApiHandler(options = {}) {
   const workspaceRoot = options.workspaceRoot || process.cwd();
   const fetchImpl = options.fetchImpl || globalThis.fetch;
   const variantExecutor = options.variantExecutor || null;
+  const h02 = createH02SectionGate();
   const allowLocalTestOrigin = Boolean(options.allowLocalTestOrigin);
 
   return async function handleV4WorkbenchRoute(req, res) {
@@ -131,7 +138,40 @@ function createV4WorkbenchApiHandler(options = {}) {
         return true;
       }
 
-      // 2. POST /api/v4/direction/propose (H02: 3 Direções Visuais + Art Direction IR)
+      if (req.method === 'POST' && pathname === '/api/v4/direction/evidence') {
+        const result = h02.propose(await readJsonBody(req));
+        sendJson(res, result.status, result.payload);
+        return true;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/v4/section/authorize') {
+        const result = h02.authorize(await readJsonBody(req));
+        sendJson(res, result.status, result.payload);
+        return true;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/v4/direction/revoke') {
+        const result = h02.revoke(await readJsonBody(req));
+        sendJson(res, result.status, result.payload);
+        return true;
+      }
+
+      const evidenceAction = /^\/api\/v4\/section\/(capture|review|promote)$/.exec(pathname)?.[1];
+      if (req.method === 'POST' && evidenceAction && options.sectionPromotion) {
+        if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
+          sendJson(res, 415, { error: 'SECTION_JSON_REQUIRED' });
+          return true;
+        }
+        if (options.canExecuteSection && !options.canExecuteSection(req)) {
+          sendJson(res, 403, { error: 'SECTION_EXECUTION_DISABLED' });
+          return true;
+        }
+        const result = await options.sectionPromotion(evidenceAction, await readJsonBody(req, 16 * 1024));
+        sendJson(res, result.status, result.body);
+        return true;
+      }
+
+      // 2. POST /api/v4/direction/propose (presets para rascunho)
       if (req.method === 'POST' && pathname === '/api/v4/direction/propose') {
         const body = await readJsonBody(req);
         if (!body.clientScope || !body.referenceSlug) {
@@ -160,6 +200,46 @@ function createV4WorkbenchApiHandler(options = {}) {
       // 4. POST /api/v4/section/variants (3 Variantes Composicionais Ortogonais + Fan-out opcional)
       if (req.method === 'POST' && pathname === '/api/v4/section/variants') {
         const body = await readJsonBody(req);
+        if (body.executeNow) {
+          if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
+            sendJson(res, 415, { error: 'SECTION_JSON_REQUIRED' });
+            return true;
+          }
+          if (options.canExecuteSection && !options.canExecuteSection(req)) {
+            sendJson(res, 403, { error: 'SECTION_EXECUTION_DISABLED' });
+            return true;
+          }
+          if (typeof variantExecutor !== 'function') {
+            sendJson(res, 503, { error: 'SECTION_EXECUTOR_UNAVAILABLE' });
+            return true;
+          }
+          const claim = h02.claim(body);
+          if (!claim) {
+            sendJson(res, 409, { error: 'H02_AUTHORIZATION_REQUIRED' });
+            return true;
+          }
+          try {
+            const execution = await executeParallelVariants({
+              variantSpecs: [claim.spec],
+              executorFn: variantExecutor,
+              maxConcurrency: 1
+            });
+            if (!execution.allSucceeded) {
+              const reason = execution.variants[0].error;
+              const inputError = SECTION_INPUT_ERRORS.has(reason);
+              sendJson(res, inputError ? 422 : 502, {
+                error: inputError ? reason : 'SECTION_EXECUTION_FAILED'
+              });
+              return true;
+            }
+            sendJson(res, 200, {
+              sectionId: claim.spec.sectionId, specs: [claim.spec], execution
+            });
+          } finally {
+            claim.release();
+          }
+          return true;
+        }
         const artDirectionIR =
           body.artDirectionIR ||
           compileArtDirectionIR({
@@ -177,16 +257,7 @@ function createV4WorkbenchApiHandler(options = {}) {
           harmonizedDonation: body.harmonizedDonation || null
         });
 
-        let execution = null;
-        if (body.executeNow && typeof variantExecutor === 'function') {
-          execution = await executeParallelVariants({
-            variantSpecs: specs,
-            executorFn: variantExecutor,
-            maxConcurrency: body.maxConcurrency || 3
-          });
-        }
-
-        sendJson(res, 200, { sectionId: body.sectionId, specs, execution });
+        sendJson(res, 200, { sectionId: body.sectionId, specs, execution: null });
         return true;
       }
 
