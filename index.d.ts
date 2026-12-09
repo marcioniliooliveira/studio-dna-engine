@@ -3,6 +3,10 @@ export interface ViewportOptions {
   height: number;
 }
 
+export type KineticAction = { selector: string; observe?: string[]; stateClasses?: string[]; settleMs?: number } & (
+  { type: 'click' } | { type: 'scroll'; top: number }
+);
+
 export interface PipelineOptions {
   url: string;
   mode?: 'all' | 'clone' | 'dna' | 'ui';
@@ -10,6 +14,15 @@ export interface PipelineOptions {
   headless?: boolean;
   timeout?: number;
   viewport?: ViewportOptions;
+  kineticActions?: KineticAction[];
+  kineticScenario?: { id: string; scopeSelector: string };
+  kineticScrollTracks?: {
+    targetSelector: string;
+    rangeSelector: string;
+    scrollContainerSelector?: string;
+    steps?: number;
+    adaptive?: { tolerancePx: number; maxProbes: number };
+  }[];
   userAgent?: string;
   proxy?: {
     server: string;

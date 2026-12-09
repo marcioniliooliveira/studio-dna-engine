@@ -12,6 +12,8 @@
 
 'use strict';
 
+const { readGsapSnapshot } = require('./gsap-observation');
+
 class RuntimeHookInjector {
   /**
    * Generates the self-executing JavaScript code to be injected at document start
@@ -84,74 +86,12 @@ class RuntimeHookInjector {
     };
   }
 
-  // Helper: Resolves DOM or Three element to a valid CSS or named selector
-  function resolveTargetSelector(target) {
-    if (!target) return 'unknown';
-    if (typeof target === 'string') return target;
-    if (target.nodeType === 1) { // DOM Element
-      if (target.id) return '#' + target.id;
-      if (target.getAttribute && target.getAttribute('data-kinetic-slot')) {
-        return '[data-kinetic-slot="' + target.getAttribute('data-kinetic-slot') + '"]';
-      }
-      if (target.className && typeof target.className === 'string') {
-        const firstClass = target.className.trim().split(/\\s+/)[0];
-        if (firstClass) return '.' + firstClass;
-      }
-      return target.tagName.toLowerCase();
-    }
-    if (target.isObject3D) {
-      return target.name || 'THREE.Object3D';
-    }
-    return String(target.constructor ? target.constructor.name : 'Object');
-  }
-
   // -------------------------------------------------------------
   // 2. GSAP & ScrollTrigger Hook
   // -------------------------------------------------------------
+  const readGsapSnapshot = (${readGsapSnapshot});
   function harvestGsapData(gsap) {
-    try {
-      if (!gsap) return;
-
-      if (gsap.globalTimeline && typeof gsap.globalTimeline.getChildren === 'function') {
-        const children = gsap.globalTimeline.getChildren(true, true, true);
-        hookData.gsap.tweens = [];
-        for (const tween of children) {
-          if (tween && typeof tween.duration === 'function') {
-            const targets = tween.targets ? tween.targets() : (tween.target ? [tween.target] : []);
-            const targetSelector = targets.length > 0 ? resolveTargetSelector(targets[0]) : 'unknown';
-            const ease = (tween._ease && tween._ease.name) ? tween._ease.name : 'power1.out';
-            const vars = tween.vars ? { ...tween.vars } : {};
-            delete vars.target;
-            delete vars.targets;
-            delete vars.parent;
-            delete vars.scrollTrigger;
-
-            hookData.gsap.tweens.push({
-              targetSelector,
-              duration: tween.duration() || 0,
-              ease,
-              vars
-            });
-          }
-        }
-      }
-
-      const ST = window.ScrollTrigger || (gsap.plugins && gsap.plugins.scrollTrigger);
-      if (ST && typeof ST.getAll === 'function') {
-        const triggers = ST.getAll();
-        hookData.gsap.scrollTriggers = [];
-        for (const st of triggers) {
-          const triggerSelector = st.trigger ? resolveTargetSelector(st.trigger) : undefined;
-          hookData.gsap.scrollTriggers.push({
-            triggerSelector,
-            startBound: String(st.start || 'top top'),
-            endBound: String(st.end || 'bottom bottom'),
-            scrub: st.vars && st.vars.scrub !== undefined ? st.vars.scrub : false,
-            pin: st.vars && st.vars.pin !== undefined ? st.vars.pin : false
-          });
-        }
-      }
-    } catch (e) {}
+    hookData.gsap = readGsapSnapshot(gsap);
   }
 
   window.__HARVEST_GSAP_DATA__ = function() {

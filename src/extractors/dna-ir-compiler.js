@@ -13,6 +13,9 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { validateDnaIr } = require('../../icm/_core/contracts');
+const { MechanismCaptureSchema } = require('../../icm/_core/mechanism-capture');
+const { hasVersionedEvidence, writeDnaIrL1 } = require('../pipeline/compiler-context');
+const { isDeepStrictEqual } = require('node:util');
 
 const COMPILER_SCHEMA_VERSION = '0.1.0';
 const COUPLED_LIB_REPLACEMENTS = [
@@ -310,10 +313,22 @@ function collectTypographyTokens(tokens, store) {
   return detectedCount;
 }
 
+function normalizeMotionKeyframes(animation) {
+  const frames = Array.isArray(animation.keyframes) ? structuredClone(animation.keyframes) : [];
+  // Earlier CDP captures stored percentage offsets as numbers from 0 to 100.
+  const legacyPercentOffsets = !animation.driver && frames.some(frame => frame.offset > 1);
+  if (legacyPercentOffsets) {
+    for (const frame of frames) {
+      if (typeof frame.offset === 'number') frame.offset /= 100;
+    }
+  }
+  return frames;
+}
+
 function collectKineticParameters(kineticIr, motionContract, store) {
   const cssAnimations = Array.isArray(kineticIr && kineticIr.cssAnimations)
     ? [...kineticIr.cssAnimations].sort((a, b) =>
-        String((a && a.id) || '').localeCompare(String((b && b.id) || '')) ||
+        String(a?.trackId || a?.id || '').localeCompare(String(b?.trackId || b?.id || '')) ||
         String((a && a.targetSelector) || '').localeCompare(String((b && b.targetSelector) || ''))
       )
     : [];
@@ -331,7 +346,8 @@ function collectKineticParameters(kineticIr, motionContract, store) {
     : [];
 
   let pinnedCount = 0;
-  let scrollLinkedCount = 0;
+  let scrollLinkedCount = Array.isArray(kineticIr.scrollTracks) ? kineticIr.scrollTracks.length : 0;
+  const motionTracks = [];
 
   // 1. Animações CSS / WAAPI capturadas pela Time Machine
   for (let i = 0; i < cssAnimations.length; i += 1) {
@@ -340,7 +356,23 @@ function collectKineticParameters(kineticIr, motionContract, store) {
     const selector = typeof anim.targetSelector === 'string' && anim.targetSelector.trim()
       ? anim.targetSelector.trim()
       : 'body';
-    const trackKey = sanitizeNeutralSegment(anim.id || selector, `track-${i}`);
+    const trackKey = sanitizeNeutralSegment(anim.trackId || anim.id || selector, `track-${i}`);
+    const driver = anim.driver || 'unknown';
+    if (driver === 'scroll' || driver === 'view') scrollLinkedCount += 1;
+    const timing = Object.fromEntries(
+      ['durationMs', 'delayMs', 'endDelayMs', 'iterations', 'iterationStart', 'direction', 'fill', 'easing']
+        .filter(key => anim[key] !== undefined)
+        .map(key => [key, anim[key]])
+    );
+    motionTracks.push({
+      id: sanitizeParameterId(['motion', 'track', trackKey]),
+      name: anim.name || anim.id || '',
+      targetSelector: selector,
+      ...(anim.pseudoElement ? { pseudoElement: anim.pseudoElement } : {}),
+      driver,
+      timing,
+      keyframes: normalizeMotionKeyframes(anim)
+    });
 
     if (typeof anim.durationMs === 'number' && Number.isFinite(anim.durationMs)) {
       registerParameterAndBinding(
@@ -659,6 +691,7 @@ function collectKineticParameters(kineticIr, motionContract, store) {
   }
 
   return {
+    motionTracks,
     cssAnimationsCount: cssAnimations.length,
     scrollTimelinesCount: scrollTimelines.length,
     webglRendersCount: webglRenders.length,
@@ -686,7 +719,7 @@ function collectWebglShaderParameters(uiUxData, store) {
   }
 
   const shaders = Array.isArray(webglCanvas.shaders) ? webglCanvas.shaders : [];
-  const canvasCount = Number(webglCanvas.canvasCount) || 0;
+  const webglContextCount = Number(webglCanvas.webglContextCount) || 0;
   const shadersCount = Number(webglCanvas.shadersCount) || shaders.length;
   const constMap = new Map();
   const uniformMap = new Map();
@@ -695,27 +728,29 @@ function collectWebglShaderParameters(uiUxData, store) {
     const sh = shaders[i];
     if (!isPlainObject(sh) || typeof sh.source !== 'string') continue;
     const shaderKind = sh.type === 'vertex' || sh.type === 'fragment' ? sh.type : 'shader';
+    const sourceId = crypto.createHash('sha256').update(sh.source).digest('hex').slice(0, 16);
+    const target = `${shaderKind}-stage.${sourceId}`;
 
     const constMatches = sh.source.matchAll(/\bconst\s+(float|int)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([-+]?\d+(?:\.\d+)?)\s*;/g);
     for (const m of constMatches) {
       const name = m[2];
       const numVal = Number(m[3]);
-      if (!Number.isFinite(numVal) || constMap.has(name)) continue;
-      constMap.set(name, { name, glslType: m[1], value: numVal, shaderKind });
+      if (!Number.isFinite(numVal)) continue;
+      constMap.set(`${target}.${name}`, { name, value: numVal, target });
     }
 
     const uniformMatches = sh.source.matchAll(/\buniform\s+(float|int|vec2|vec3|vec4|bool)\s+([A-Za-z_][A-Za-z0-9_]*)\s*;/g);
     for (const m of uniformMatches) {
       const name = m[2];
       if (!name.startsWith('u_') && !name.startsWith('u')) continue;
-      if (uniformMap.has(name)) continue;
-      uniformMap.set(name, { name, glslType: m[1], shaderKind });
+      uniformMap.set(`${target}.${name}`, { name, glslType: m[1], target });
     }
   }
 
   let extractedCount = 0;
-  for (const name of Array.from(constMap.keys()).sort().slice(0, 32)) {
-    const item = constMap.get(name);
+  for (const key of Array.from(constMap.keys()).sort().slice(0, 32)) {
+    const item = constMap.get(key);
+    const { name } = item;
     const paramId = sanitizeParameterId(['shader', 'const', name], `shader.const.c${extractedCount}`);
     registerParameterAndBinding(
       store,
@@ -730,15 +765,16 @@ function collectWebglShaderParameters(uiUxData, store) {
       },
       {
         adapter: 'shader',
-        target: `${item.shaderKind}-stage`,
+        target: item.target,
         property: name
       }
     );
     extractedCount += 1;
   }
 
-  for (const name of Array.from(uniformMap.keys()).sort().slice(0, 32)) {
-    const item = uniformMap.get(name);
+  for (const key of Array.from(uniformMap.keys()).sort().slice(0, 32)) {
+    const item = uniformMap.get(key);
+    const { name } = item;
     const paramId = sanitizeParameterId(['shader', 'uniform', name], `shader.uniform.u${extractedCount}`);
     registerParameterAndBinding(
       store,
@@ -753,7 +789,7 @@ function collectWebglShaderParameters(uiUxData, store) {
       },
       {
         adapter: 'shader',
-        target: `${item.shaderKind}-stage`,
+        target: item.target,
         property: name
       }
     );
@@ -761,7 +797,7 @@ function collectWebglShaderParameters(uiUxData, store) {
   }
 
   return {
-    hasWebglCanvas: canvasCount > 0 || shadersCount > 0 || shaders.length > 0,
+    hasWebglCanvas: webglContextCount > 0 || shadersCount > 0,
     shadersCount,
     extractedCount
   };
@@ -880,7 +916,8 @@ function buildCapabilities({
   motionContract
 }) {
   const hasRuntimeMotion =
-    kineticSummary.cssAnimationsCount > 0 || kineticSummary.scrollTimelinesCount > 0;
+    kineticSummary.cssAnimationsCount > 0 || kineticSummary.scrollTimelinesCount > 0 ||
+    kineticSummary.scrollLinkedCount > 0;
   const hasContractMotion = Boolean(isPlainObject(motionContract) && motionContract.taxonomy);
   const motionActive = hasRuntimeMotion || hasContractMotion;
 
@@ -921,7 +958,7 @@ function buildCapabilities({
     motion: {
       active: motionActive,
       confidence: hasRuntimeMotion ? 0.97 : (hasContractMotion ? 0.88 : 0.9),
-      driver: kineticSummary.scrollTimelinesCount > 0
+      driver: kineticSummary.scrollLinkedCount > 0
         ? 'scroll-linked-timeline'
         : (kineticSummary.cssAnimationsCount > 0 ? 'css-waapi' : (hasContractMotion ? 'jev-contract' : 'static')),
       provenance: hasRuntimeMotion ? 'cdp-timemachine' : 'jev-classifier'
@@ -931,7 +968,8 @@ function buildCapabilities({
       confidence: hasWebglRuntime ? 0.98 : (hasWebglShaderCapture ? 0.96 : (hasWebglTokenHint ? 0.78 : 0.92)),
       driver: hasWebglRuntime
         ? 'threejs-camera-runtime'
-        : (hasWebglShaderCapture ? 'glsl-shader-pipeline' : (hasWebglTokenHint ? String(tokens.motion.webgl) : 'none')),
+        : (hasWebglShaderCapture ? (shaderSummary.shadersCount > 0 ? 'glsl-shader-pipeline' : 'webgl-context')
+          : (hasWebglTokenHint ? String(tokens.motion.webgl) : 'none')),
       provenance: hasWebglRuntime ? 'cdp-timemachine' : (hasWebglShaderCapture ? 'ui-ux-extractor' : 'token-compiler')
     },
     interaction: {
@@ -1055,6 +1093,33 @@ function computeDnaIrHash(dnaIr) {
     .digest('hex');
 }
 
+function collectMechanismCapture({ uiUxData, kineticIr }) {
+  const captures = [];
+  if (uiUxData && (uiUxData.mechanismCapture !== undefined || uiUxData.gsap?.observations !== undefined || uiUxData.captureGaps !== undefined)) {
+    captures.push({ id: 'ui-ux',
+      ...(uiUxData.mechanismCapture !== undefined ? { report: uiUxData.mechanismCapture } : {}),
+      ...(uiUxData.gsap?.observations !== undefined ? { runtimeObservations: { gsap: uiUxData.gsap.observations } } : {}),
+      ...(uiUxData.captureGaps !== undefined ? { captureGaps: uiUxData.captureGaps } : {}) });
+  }
+  if (kineticIr && ['mechanismCapture', 'runtimeObservations', 'captureGaps'].some(key => kineticIr[key] !== undefined)) {
+    captures.push({ id: 'kinetic',
+      ...(kineticIr.mechanismCapture !== undefined ? { report: kineticIr.mechanismCapture } : {}),
+      ...(kineticIr.runtimeObservations !== undefined ? { runtimeObservations: kineticIr.runtimeObservations } : {}),
+      ...(kineticIr.captureGaps !== undefined ? { captureGaps: kineticIr.captureGaps } : {}) });
+  }
+  if (!captures.length) return undefined;
+  const parsed = MechanismCaptureSchema.safeParse({ schemaVersion: '1.0.0', captures });
+  if (!parsed.success) throw new Error(`[DNA-IR Compiler] Invalid mechanism capture: ${parsed.error.message}`);
+  return structuredClone(parsed.data);
+}
+
+function assertCapturePreserved(input, dnaIr) {
+  if (!isDeepStrictEqual(collectMechanismCapture(input), dnaIr.mechanismCapture) ||
+      (input.mechanismContracts !== undefined && !isDeepStrictEqual(input.mechanismContracts, dnaIr.mechanismContracts))) {
+    throw new Error('Source preservation failed at /mechanismCapture or /mechanismContracts');
+  }
+}
+
 /**
  * Compila `tokens` + `kineticIr` + `motionContract` em um `dna-ir.json` canônico
  * validado fail-closed contra o schema Zod v4 de `icm/_core/contracts.js`.
@@ -1066,6 +1131,7 @@ function compileDnaIr({
   kineticIr = null,
   motionContract = null,
   uiUxData = null,
+  mechanismContracts,
   sections: customSections = null,
   provenance = {}
 } = {}) {
@@ -1139,6 +1205,7 @@ function compileDnaIr({
     kineticSummary,
     capabilities
   });
+  const mechanismCapture = collectMechanismCapture({ uiUxData, kineticIr });
 
   // Ordenação determinística de parâmetros e bindings
   store.parameters.sort((a, b) => a.id.localeCompare(b.id));
@@ -1162,6 +1229,12 @@ function compileDnaIr({
     sections,
     parameters: store.parameters,
     bindings: store.bindings,
+    ...(kineticSummary.motionTracks.length > 0 ? { motionTracks: kineticSummary.motionTracks } : {}),
+    ...(kineticIr?.scrollTracks ? { scrollTracks: structuredClone(kineticIr.scrollTracks) } : {}),
+    ...(kineticIr?.interactionStates ? { interactionStates: structuredClone(kineticIr.interactionStates) } : {}),
+    ...(kineticIr?.kineticScenario ? { kineticScenario: structuredClone(kineticIr.kineticScenario) } : {}),
+    ...(mechanismCapture ? { mechanismCapture } : {}),
+    ...(mechanismContracts !== undefined ? { mechanismContracts: structuredClone(mechanismContracts) } : {}),
     constraints,
     invariants,
     provenance: {
@@ -1169,6 +1242,7 @@ function compileDnaIr({
       method: 'runtime-kinetic-and-token-synthesis',
       sourceUrl: (isPlainObject(kineticIr) && kineticIr.sourceUrl) || null,
       viewport,
+      ...(kineticIr?.rootScroll ? { rootScroll: structuredClone(kineticIr.rootScroll) } : {}),
       sanitized: isPlainObject(kineticIr && kineticIr.sanitizationReport)
         ? Boolean(kineticIr.sanitizationReport.isClean)
         : null,
@@ -1195,12 +1269,14 @@ function compileAndWriteDnaIr(input, outputPath) {
   const dnaIr = compileDnaIr(input);
   const resolved = path.resolve(outputPath);
   fs.mkdirSync(path.dirname(resolved), { recursive: true });
+  const versioned = hasVersionedEvidence(dnaIr) ? writeDnaIrL1(dnaIr, path.dirname(resolved)) : null;
   fs.writeFileSync(resolved, `${JSON.stringify(dnaIr, null, 2)}\n`, 'utf8');
 
   return {
     dnaIr,
     outputPath: resolved,
-    hash: computeDnaIrHash(dnaIr)
+    hash: computeDnaIrHash(dnaIr),
+    ...(versioned ?? {})
   };
 }
 
@@ -1210,5 +1286,7 @@ module.exports = {
   sanitizeParameterId,
   computeDnaIrHash,
   compileDnaIr,
-  compileAndWriteDnaIr
+  compileAndWriteDnaIr,
+  collectMechanismCapture,
+  assertCapturePreserved
 };

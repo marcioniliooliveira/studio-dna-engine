@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "1.0.0",
+  "referenceSlug": "elyse-residence-dev-webflow-io",
+  "thesis": "Narrativa editorial de arquitetura. Alternar enquadramentos de escala ampla, pausas de leitura e provas do projeto em escala humana. A revelação dá tempo à leitura e deixa a visita sempre alcançável.",
+  "evidence": {
+    "dnaIrHash": "dd84db5f096bf62d6cca2ab0093d361a83633bc2dddea1131f962635b86faab3",
+    "briefHash": "9ce32752e9f2c6fa86bbeacc06a7aebc002eaa2ebed866dca246fee44d219242",
+    "scenarioId": "elyse-project-modal",
+    "sourceUrl": "https://elyse-residence-dev.webflow.io/",
+    "viewport": {
+      "width": 390,
+      "height": 680
+    },
+    "capturedSteps": 7,
+    "plannedSteps": 7,
+    "unexercisedTargets": 6,
+    "totalTargets": 8,
+    "scrollCheckpointsPx": [
+      89,
+      247,
+      466,
+      117,
+      0
+    ]
+  },
+  "p0": [
+    {
+      "id": "editorial-rhythm",
+      "rule": "Preservar o arco imersão → pausa editorial → prova do projeto → convite à visita. Manter um foco dominante por bloco e a ordem de leitura quando a composição se reorganizar no mobile.",
+      "basis": "art-direction"
+    },
+    {
+      "id": "legibility",
+      "rule": "Manter APCA de pelo menos 60 em valor absoluto para os pares texto/superfície e zero overflow horizontal. Medir o texto sobre mídia nos estados em que aparece.",
+      "basis": "dna-ir"
+    },
+    {
+      "id": "motion-intent",
+      "rule": "Preservar a ordem das revelações e a desaceleração. Com movimento reduzido, disponibilizar o conteúdo e os controles sem depender de scrub, pinning ou deslocamentos amplos.",
+      "basis": "brief-l0"
+    },
+    {
+      "id": "project-detail",
+      "rule": "Expor os detalhes ao abrir o painel. Permitir ir ao fim e voltar ao início com a rolagem interna, mantendo fixa a posição da página. Ao fechar, restaurar o estado semântico fechado. Dimensionar a faixa interna conforme o conteúdo e a viewport.",
+      "basis": "dna-ir"
+    },
+    {
+      "id": "accessible-dialog",
+      "rule": "Permitir abrir, navegar e fechar o painel por teclado. Manter o foco dentro do modal enquanto aberto e devolvê-lo ao acionador ao fechar.",
+      "basis": "art-direction"
+    },
+    {
+      "id": "original-material",
+      "rule": "Usar identidade, mídia, textos e seletores próprios do projeto destinatário. A referência fornece princípios de composição e interação.",
+      "basis": "brief-l0"
+    },
+    {
+      "id": "runtime-budget",
+      "rule": "Usar 16,7 ms por frame como orçamento de movimento. Na revisão do artefato, exigir execução sem erros de runtime e carregamento dos scripts e da mídia com os recursos do projeto ativos.",
+      "basis": "brief-l0"
+    }
+  ],
+  "p1": {
+    "typeScaleRatio": {
+      "min": 2.7,
+      "max": 4.5,
+      "unit": "×",
+      "intent": "Razão entre os tamanhos computados do título principal e do texto corrido no mesmo viewport desktop."
+    },
+    "whitespaceRatio": {
+      "min": 0.34,
+      "max": 0.56,
+      "unit": "fração",
+      "intent": "Parcela da área editorial desktop livre dos blocos de texto, mídia e controles."
+    },
+    "gridPrimaryShare": {
+      "min": 0.5,
+      "max": 0.68,
+      "unit": "fração",
+      "intent": "Fração da largura das duas colunas destinada ao foco dominante, excluindo o vão entre elas. No mobile, a ordem de leitura rege o empilhamento."
+    },
+    "bodyMeasureCh": {
+      "min": 58,
+      "max": 72,
+      "unit": "ch",
+      "intent": "Medida máxima do bloco de leitura no desktop."
+    },
+    "mobileGutterPx": {
+      "min": 18,
+      "max": 28,
+      "unit": "px",
+      "intent": "Margem lateral do conteúdo em viewport móvel."
+    },
+    "mobileSectionGapPx": {
+      "min": 48,
+      "max": 88,
+      "unit": "px",
+      "intent": "Separação entre blocos editoriais móveis."
+    },
+    "motionDurationScale": {
+      "min": 0.85,
+      "max": 1.1,
+      "unit": "×",
+      "intent": "Multiplicador da duração-base das transições temporizadas. O movimento acionado por scroll segue o progresso do seu contêiner. O movimento reduzido é regido por P0."
+    }
+  },
+  "contractHash": "0458a4cd85670aa39235c192f1d49ab6551de0de0790a7b5e376a53a7b17dbc9"
+}

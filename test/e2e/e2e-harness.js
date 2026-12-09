@@ -17,6 +17,7 @@ const http = require('node:http');
 const path = require('node:path');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
+const { installPlaywrightOffloadHook, resolveLaunchOptions } = require('../../src/utils/playwright-offload');
 
 // ============================================================================
 // 1. Viewport Standards (TEST_INFRA.md §35-37)
@@ -196,10 +197,11 @@ async function withTestContext(options = {}, testFn) {
       server = await startEphemeralPreviewServer(options.serverOptions || { routes: options.routes, staticDir: options.staticDir });
     }
     const vp = VIEWPORTS[options.viewport || 'desktop'] || VIEWPORTS.desktop;
-    browser = await chromium.launch({
+    installPlaywrightOffloadHook({ chromium });
+    browser = await chromium.launch(resolveLaunchOptions({
       headless: true,
       args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--disable-setuid-sandbox']
-    });
+    }));
     context = await browser.newContext({
       viewport: { width: vp.width, height: vp.height },
       deviceScaleFactor: vp.deviceScaleFactor,

@@ -1,23 +1,24 @@
 'use strict';
 
 const { randomUUID } = require('node:crypto');
-const { h02Input, h02Selection, h02Authorization, h02Revocation } = require('../../schemas/v4/h02-contract');
+const { h02Input, h02Selection, h02Authorization, h02Revocation, h02Proposal } = require('../../schemas/v4/h02-contract');
 const { compileAndValidateIntakeContract, sha256Canonical, spotlightRawBriefing } = require('../intake/intake-shield');
+const { resolveProseIntent } = require('./h02-prose-intent');
 
 const MAX_WORKSPACES = 128;
 const SESSION_TTL_MS = 30 * 60 * 1000;
 const PLACEHOLDER_DOMAINS = new Set(['example.com', 'example.net', 'example.org', 'localhost']);
 
-function proposeDirections(input) {
+function proposeDirections(input, lead, evidence) {
   const parts = input.media.length ? ['message', 'proof', 'media'] : ['message', 'proof'];
   const directions = [{
-    id: `brief-${input.priority}`,
-    lead: input.priority,
-    order: [input.priority, ...parts.filter((part) => part !== input.priority)],
-    evidence: { kind: 'brief', observation: input.objective }
+    id: `brief-${lead}`,
+    lead,
+    order: [lead, ...parts.filter((part) => part !== lead)],
+    evidence: { kind: 'brief', observation: evidence }
   }];
 
-  if (input.reference.lead !== input.priority) {
+  if (input.reference.lead !== lead) {
     const { lead, url, locator, observation } = input.reference;
     directions.push({
       id: `reference-${lead}`,
@@ -33,7 +34,7 @@ function createH02SectionGate() {
   const workspaces = new Map();
   const reject = (status, error) => ({ status, payload: { error } });
 
-  function propose(raw) {
+  function propose(raw, artDirectionHash = null) {
     const parsed = h02Input.safeParse(raw);
     if (!parsed.success) return reject(422, 'H02_INVALID_INPUT');
     const input = parsed.data;
@@ -57,8 +58,12 @@ function createH02SectionGate() {
       return reject(422, 'H02_READ_ONLY');
     }
 
-    const revision = sha256Canonical(input);
-    const directions = proposeDirections(input);
+    const revision = artDirectionHash ? sha256Canonical({ input, artDirectionHash }) : sha256Canonical(input);
+    const intent = input.priority ? undefined : resolveProseIntent(input, spotlight.untrustedSnippets);
+    const directions = intent?.status === 'confirmation-required'
+      ? []
+      : proposeDirections(input, input.priority ?? intent.lead, intent?.evidence ?? input.objective);
+    const proposal = h02Proposal.parse({ revision, directions, ...(intent ? { intent } : {}) });
     const previous = workspaces.get(input.workspaceId);
     if (previous?.executing) return reject(409, 'H02_EXECUTION_IN_PROGRESS');
     workspaces.delete(input.workspaceId);
@@ -68,11 +73,11 @@ function createH02SectionGate() {
       workspaces.delete(evictable[0]);
     }
     workspaces.set(input.workspaceId, {
-      input, revision, directions, intake: intake.contract, expiresAt: Date.now() + SESSION_TTL_MS,
+      input, revision, artDirectionHash, directions: proposal.directions, intake: intake.contract, expiresAt: Date.now() + SESSION_TTL_MS,
       authorization: null,
       executing: false
     });
-    return { status: 200, payload: { revision, directions } };
+    return { status: 200, payload: proposal };
   }
 
   function lookup(raw, schema) {
@@ -80,16 +85,20 @@ function createH02SectionGate() {
     if (!parsed.success) return null;
     const request = parsed.data;
     const workspace = workspaces.get(request.input.workspaceId);
-    if (!workspace || workspace.expiresAt <= Date.now() || workspace.revision !== request.revision ||
-      request.revision !== sha256Canonical(request.input) || workspace.executing) return null;
-    const direction = workspace.directions.find((entry) => entry.id === request.directionId);
-    return direction ? { workspace, direction, request } : null;
+    if (!workspace || workspace.expiresAt <= Date.now() || workspace.revision !== request.revision || workspace.executing) return null;
+    const expected = workspace.artDirectionHash
+      ? sha256Canonical({ input: request.input, artDirectionHash: workspace.artDirectionHash }) : sha256Canonical(request.input);
+    if (request.revision !== expected) return null;
+    return { workspace, request };
   }
 
-  function authorize(raw) {
+  function authorize(raw, artDirectionHash = null) {
     const match = lookup(raw, h02Selection);
-    if (!match) return reject(409, 'H02_REVIEW_REQUIRED');
-    const { workspace, direction } = match;
+    if (!match || match.workspace.artDirectionHash !== artDirectionHash) return reject(409, 'H02_REVIEW_REQUIRED');
+    const { workspace, request } = match;
+    if (!workspace.directions.length) return reject(409, 'H02_INTENT_CONFIRMATION_REQUIRED');
+    const direction = workspace.directions.find((entry) => entry.id === request.directionId);
+    if (!direction) return reject(409, 'H02_REVIEW_REQUIRED');
     const authorizationId = randomUUID();
     workspace.authorization = { authorizationId, directionId: direction.id };
     return { status: 200, payload: {
@@ -110,12 +119,13 @@ function createH02SectionGate() {
     return { status: 200, payload: { revoked: true } };
   }
 
-  function claim(body) {
+  function claim(body, artDirectionContract = null) {
     const match = lookup(body.h02, h02Authorization);
-    if (!match) return null;
-    const { workspace, direction, request } = match;
+    if (!match || match.workspace.artDirectionHash !== (artDirectionContract?.contractHash ?? null)) return null;
+    const { workspace, request } = match;
+    const direction = workspace.directions.find((entry) => entry.id === request.directionId);
     const { clientScope, sectionId } = workspace.input;
-    if (body.clientScope !== clientScope || body.sectionId !== sectionId ||
+    if (!direction || body.clientScope !== clientScope || body.sectionId !== sectionId ||
       workspace.authorization?.authorizationId !== request.authorizationId ||
       workspace.authorization.directionId !== direction.id) return null;
 
@@ -134,7 +144,8 @@ function createH02SectionGate() {
       ...(workspace.input.copy ? { copy: workspace.input.copy } : {}),
       clientFactsP0: workspace.input.facts,
       clientMediaAssets: workspace.input.media,
-      intake: workspace.intake
+      intake: workspace.intake,
+      ...(artDirectionContract ? { artDirectionHash: artDirectionContract.contractHash, artDirectionContract } : {})
     };
     return {
       spec: structuredClone({ ...spec, specHash: sha256Canonical(spec) }),

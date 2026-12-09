@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const postcss = require('postcss');
+const { isCssColorString } = require('../utils/color-space');
 
 /**
  * 13 Official W3C DTCG 2025.10 Types
@@ -184,7 +185,7 @@ function convertCssTokensToDtcg(rawTokens, options = {}) {
   if (rawTokens.customProperties) {
     for (const [prop, val] of Object.entries(rawTokens.customProperties)) {
       const cleanName = prop.replace(/^--/, '');
-      const isColor = /^#([0-9a-f]{3,8})$/i.test(val) || val.startsWith('rgb') || val.startsWith('hsl');
+      const isColor = isCssColorString(val);
       const isDuration = /^\d+(\.\d+)?(ms|s)$/.test(val);
       const isDimension = /^\d+(\.\d+)?(px|rem|em|vh|vw|%)$/.test(val);
 

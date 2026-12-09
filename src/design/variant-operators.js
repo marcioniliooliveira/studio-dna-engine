@@ -1,6 +1,9 @@
 'use strict';
 
 const { sha256Canonical } = require('../intake/intake-shield');
+const { ELYSE_SLUG, validateContract, requiresElyseArtDirection } = require('./reference-art-direction');
+const { buildMechanismVariantSpecs } = require('./mechanism-art-direction');
+const { hasVersionedEvidence, verifyDnaIrReference } = require('../pipeline/compiler-context');
 
 const VARIANT_OPERATORS = Object.freeze({
   A_FAITHFUL_ADAPTED: {
@@ -35,6 +38,15 @@ const VARIANT_OPERATORS = Object.freeze({
   }
 });
 
+const ELYSE_OPERATORS = [
+  { id: 'editorial-reading', label: 'Leitura editorial', layoutDirective: 'TEXT_FIRST_SPLIT', mediaEmphasis: 'SUPPORTING',
+    fidelityLevel: 'art-direction-faithful', fractions: { typeScaleRatio: 0.8, gridPrimaryShare: 0.8, whitespaceRatio: 0.65 } },
+  { id: 'architectural-frame', label: 'Enquadramento arquitetônico', layoutDirective: 'MEDIA_FIRST_SPLIT', mediaEmphasis: 'DOMINANT',
+    fidelityLevel: 'art-direction-faithful', fractions: { typeScaleRatio: 0.25, gridPrimaryShare: 0.9, whitespaceRatio: 0.3 } },
+  { id: 'project-evidence', label: 'Sequência de provas do projeto', layoutDirective: 'PROJECT_EVIDENCE_FLOW', mediaEmphasis: 'BALANCED',
+    fidelityLevel: 'art-direction-faithful', fractions: { bodyMeasureCh: 0.8, mobileSectionGapPx: 0.75, motionDurationScale: 0.25 } }
+];
+
 /**
  * Constrói 3 pacotes de tarefa ortogonais prontos para fan-out paralelo no DAG Scheduler
  * (cada variante escreve em diretório disjunto para zero colisão de write-lock).
@@ -45,13 +57,37 @@ function buildOrthogonalVariantSpecs({
   artDirectionIR,
   dnaIrL1 = null,
   clientFactsP0 = {},
-  harmonizedDonation = null
+  harmonizedDonation = null,
+  review = null,
+  mechanismReview = null
 }) {
-  if (!clientScope || !sectionId || !artDirectionIR) {
+  if (mechanismReview) {
+    if (dnaIrL1) verifyDnaIrReference(dnaIrL1, mechanismReview.compilerContext.l1Ref);
+    return buildMechanismVariantSpecs({ ...mechanismReview, clientScope });
+  }
+  if ((dnaIrL1 && hasVersionedEvidence(dnaIrL1)) || artDirectionIR?.kind === 'mechanism-art-direction') {
+    throw new Error('ART_DIRECTION_HUMAN_APPROVAL_REQUIRED_FOR_MECHANISM_L1');
+  }
+  if (!clientScope || !sectionId || (!artDirectionIR && !review)) {
     throw new Error('VARIANT_SPEC_MISSING_REQUIRED_INPUTS');
   }
+  let contract;
+  if (review || requiresElyseArtDirection({ clientScope, artDirectionIR, dnaIrL1 })) {
+    if (!review?.receipt || !review.contract) throw new Error('ART_DIRECTION_APPROVAL_REQUIRED');
+    contract = validateContract(review.contract);
+    if (contract.referenceSlug !== ELYSE_SLUG || review.receipt.referenceSlug !== contract.referenceSlug ||
+        review.receipt.contractHash !== contract.contractHash || review.receipt.clientScope !== clientScope) {
+      throw new Error('ART_DIRECTION_APPROVAL_REQUIRED');
+    }
+  }
 
-  return Object.values(VARIANT_OPERATORS).map((op) => {
+  const operators = contract ? ELYSE_OPERATORS : Object.values(VARIANT_OPERATORS);
+  return operators.map(({ fractions, ...op }) => {
+    const variation = contract && Object.fromEntries(Object.entries(contract.p1).map(([axis, { min, max }]) => {
+      const value = min + (max - min) * (fractions[axis] ?? 0.5);
+      const rounded = Number(value.toFixed(['ch', 'px'].includes(contract.p1[axis].unit) ? 0 : 2));
+      return [axis, Math.min(max, Math.max(min, rounded))];
+    }));
     const spec = {
       variantId: `${sectionId}--${op.id}`,
       clientScope,
@@ -64,12 +100,14 @@ function buildOrthogonalVariantSpecs({
         evaluateAgainstArtDirectionIR: true,
         requireN0FastGate: true,
         requireN1RuntimeGeometry: true,
-        lockedInvariants: artDirectionIR.lockedInvariants || []
+        lockedInvariants: contract ? contract.p0.map(item => item.rule) : artDirectionIR.lockedInvariants || [],
+        ...(contract ? { mutableRanges: contract.p1 } : {})
       },
       contextL1: dnaIrL1,
       clientFactsP0,
       harmonizationHash: harmonizedDonation?.harmonizationHash || null,
-      artDirectionHash: artDirectionIR.artDirectionHash
+      artDirectionHash: contract?.contractHash ?? artDirectionIR.artDirectionHash,
+      ...(contract ? { artDirectionContract: contract, variation } : {})
     };
 
     return {

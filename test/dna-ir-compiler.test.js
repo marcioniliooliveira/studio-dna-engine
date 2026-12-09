@@ -472,3 +472,15 @@ test('compileDnaIr: extracts GLSL shader constants & activates webgl capability 
   const shaderBinding = ir.bindings.find((b) => b.paramId === glossParam.id);
   assert.equal(shaderBinding?.adapter, 'shader');
 });
+
+test('compileDnaIr accepts legacy CDP captures with percentage keyframe offsets', () => {
+  const dna = compileDnaIr({
+    specimen: 'legacy-cdp',
+    kineticIr: { cssAnimations: [{
+      id: '1', type: 'CSSAnimation', targetSelector: '#legacy',
+      durationMs: 600, easing: 'linear',
+      keyframes: [0, 1, 100].map(offset => ({ offset, properties: { opacity: String(offset / 100) } }))
+    }] }
+  });
+  assert.deepEqual(dna.motionTracks[0].keyframes.map(frame => frame.offset), [0, 0.01, 1]);
+});

@@ -20,6 +20,11 @@ const { z } = require('zod');
 
 const { validateDnaIr } = require('../../icm/_core/contracts');
 const { MAX_BRIEF_BYTES, utf8ByteLength } = require('../extractors/ingestion-brief');
+const {
+  UNTRUSTED_DATA_GUARD_NOTICE,
+  sanitizeUntrustedText,
+  sanitizeUntrustedObject
+} = require('../utils/untrusted-data-guard');
 
 const DEFAULT_CRITIC_MODEL = process.env.STUDIO_DNA_CRITIC_MODEL || 'gemini-3.8-flash';
 const MAX_SNAPSHOTS_PER_AUDIT = 12;
@@ -87,6 +92,7 @@ const SYSTEM_INSTRUCTION = [
   'You are an independent, blind senior visual design and art-direction critic.',
   'You have ZERO access to HTML, CSS, JS, DOM, or the builder agent reasoning.',
   'Judge ONLY what is visible in the provided rendered viewport snapshots against the L0 Ingestion Brief and Brand Direction.',
+  UNTRUSTED_DATA_GUARD_NOTICE,
   'Classify every concrete visual defect strictly as:',
   '- "blocker": broken layout, clipped/unreadable text, blank/corrupted render, severe overlap, obvious template leak or AI slop.',
   '- "major": weak visual hierarchy, poor contrast, optical misalignment, broken rhythm across scroll states, or superficial reskin when divergence was requested.',
@@ -156,10 +162,11 @@ function normalizeEphemeralSnapshots(snapshots) {
       ? Math.max(0, Math.min(1, snap.scrollRatio))
       : (Number.isFinite(snap.offsetProgress) ? Math.max(0, Math.min(1, snap.offsetProgress)) : 0);
 
-    const label =
+    const rawLabel =
       typeof snap.label === 'string' && snap.label.trim().length > 0
         ? snap.label.trim()
         : `snapshot-${idx}-t${timeMs}ms`;
+    const label = sanitizeUntrustedText(rawLabel, { singleLine: true }) || `snapshot-${idx}-t${timeMs}ms`;
 
     const sha256 =
       typeof snap.sha256 === 'string' && snap.sha256.length === 64
@@ -196,7 +203,7 @@ function sanitizeBrandSpecSummary(brandSpec) {
   ];
   for (const key of allowedKeys) {
     if (brandSpec[key] !== undefined) {
-      safe[key] = brandSpec[key];
+      safe[key] = sanitizeUntrustedObject(brandSpec[key], { singleLine: true });
     }
   }
   return Object.keys(safe).length > 0 ? safe : null;
@@ -263,9 +270,10 @@ function buildBlindCriticPayload({
   const safeBrand = sanitizeBrandSpecSummary(brandSpec);
   const safeAntiSlop = sanitizeAntiSlopSummary(antiSlopSummary);
 
-  const manifestLines = snapshots.map(
-    (s, i) => `${i + 1}. "${s.label}" — t=${s.timeMs}ms, scroll=${Math.round(s.scrollRatio * 100)}% (${s.mimeType})`
-  );
+  const manifestLines = snapshots.map((s, i) => {
+    const safeLabel = sanitizeUntrustedText(s.label || `snapshot-${i}`, { singleLine: true });
+    return `${i + 1}. "${safeLabel}" — t=${s.timeMs}ms, scroll=${Math.round(s.scrollRatio * 100)}% (${s.mimeType})`;
+  });
 
   const headerPrompt = [
     `AUDIT_MODE: ${auditMode}`,
@@ -286,8 +294,9 @@ function buildBlindCriticPayload({
   const parts = [{ text: headerPrompt }];
 
   for (const snap of snapshots) {
+    const safeLabel = sanitizeUntrustedText(snap.label || '', { singleLine: true });
     parts.push({
-      text: `SNAPSHOT "${snap.label}" (timeMs=${snap.timeMs}, scrollRatio=${snap.scrollRatio})`
+      text: `SNAPSHOT "${safeLabel}" (timeMs=${snap.timeMs}, scrollRatio=${snap.scrollRatio})`
     });
     parts.push({
       inlineData: {
@@ -729,6 +738,7 @@ function promoteVaultSpecimen({
 
 module.exports = {
   DEFAULT_CRITIC_MODEL,
+  SYSTEM_INSTRUCTION,
   MAX_SNAPSHOTS_PER_AUDIT,
   FORBIDDEN_BLIND_INPUT_KEYS,
   DEFECT_SEVERITIES,

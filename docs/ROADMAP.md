@@ -1,5 +1,9 @@
 # Studio DNA Roadmap
 
+## Active implementation sequence — 2026-12-09
+
+The current experimental snapshot follows the [mechanism workflow roadmap](../plano-correcao-workflow.md). Increments 1–4 have local fixture evidence: typed contracts, discovery, versioned L1/compiler context, and scoped human-reviewed direction/content. Next: (5) prove base-artifact fidelity; (6) unify generation/promotion authorization; (7) mechanism-aware variation operators; (8) heterogeneous-reference validation and ICM/skill alignment. The [global specification](workflow/ESPECIFICACAO_GLOBAL_WORKFLOW.md) defines the contracts and acceptance gates. Historical milestone evidence below does not certify the current snapshot.
+
 This roadmap is ordered by dependency and proof. A milestone is promoted only when its exit evidence is fresh and reproducible.
 
 ## M0 — Reproducible Vault baseline

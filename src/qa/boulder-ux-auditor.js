@@ -15,6 +15,7 @@
 
 const { auditGeometry, generateRegionCropPairs } = require('./geometric-vrt-attrib.js');
 const { captureVisualMatrix } = require('./visual-capture-matrix.js');
+const { areCssColorsEquivalent } = require('../utils/color-space.js');
 
 /**
  * Converts camelCase to kebab-case (e.g. fontSize -> font-size)
@@ -64,6 +65,7 @@ function parseRgb(str) {
 function areColorsEquivalent(colorA, colorB) {
   if (!colorA || !colorB) return colorA === colorB;
   if (String(colorA).trim().toLowerCase() === String(colorB).trim().toLowerCase()) return true;
+  if (areCssColorsEquivalent(colorA, colorB)) return true;
   const rgbA = String(colorA).startsWith('#') ? hexToRgb(colorA) : parseRgb(colorA);
   const rgbB = String(colorB).startsWith('#') ? hexToRgb(colorB) : parseRgb(colorB);
   if (rgbA && rgbB) {
@@ -525,6 +527,7 @@ async function runBoulderUxAudit({
 }
 
 module.exports = {
+  areColorsEquivalent,
   diffComputedCss,
   computeSsim,
   computeOdiffPixelDiff,

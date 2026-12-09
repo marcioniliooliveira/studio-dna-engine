@@ -94,6 +94,8 @@ class ImpeccableGate {
     if (options.staticOnly !== true) {
       try {
         const { chromium } = require('playwright');
+        const { installPlaywrightOffloadHook } = require('../utils/playwright-offload');
+        installPlaywrightOffloadHook({ chromium });
         const browser = await chromium.launch({ headless: true });
         try {
           const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -103,6 +105,7 @@ class ImpeccableGate {
           await browser.close();
         }
       } catch (e) {
+        if (/Colab Offload Guard/i.test(String(e && e.message))) throw e;
         // Fallback to static analysis if Playwright cannot be launched
       }
     }
@@ -126,14 +129,14 @@ class ImpeccableGate {
         throw new Error(`Impeccable browser detector bundle não encontrado em: ${bundlePath}`);
       }
       const bundleCode = fs.readFileSync(bundlePath, 'utf8');
-      await page.addScriptTag({ content: bundleCode });
+      await page.evaluate(`${bundleCode}\n;void 0;`);
     }
 
     const rawFindings = await page.evaluate((opts) => {
       if (typeof window.impeccableDetect === 'function') {
         return window.impeccableDetect({ visualContrast: false, ...opts });
       }
-      return [];
+      throw new Error('Impeccable browser detector did not initialize');
     }, options.evalOptions || {});
 
     const flattened = [];
@@ -671,6 +674,11 @@ class ImpeccableGate {
 
       for (const waiver of validWaivers) {
         if (waiver.ruleId === finding.type) {
+          if (waiver.fontFamily !== undefined) {
+            const detectedFont = /^Primary font:\s*([^()]+)\(/i.exec(finding.detail)?.[1].trim().toLowerCase();
+            if (finding.type !== 'overused-font' || finding.selector !== waiver.dataDs ||
+                typeof waiver.fontFamily !== 'string' || detectedFont !== waiver.fontFamily.trim().toLowerCase()) continue;
+          }
           const matchDataDs = finding.dataDs && finding.dataDs === waiver.dataDs;
           const matchSelector = finding.selector && finding.selector.includes(waiver.dataDs);
 
@@ -681,6 +689,7 @@ class ImpeccableGate {
               ruleId: waiver.ruleId,
               reason: waiver.reason,
               approvedByRole: waiver.approvedByRole,
+              ...(waiver.fontFamily ? { fontFamily: waiver.fontFamily } : {}),
               suppressedFinding: finding
             });
             break;

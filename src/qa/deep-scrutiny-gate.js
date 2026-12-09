@@ -16,6 +16,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { installPlaywrightOffloadHook } = require('../utils/playwright-offload');
+installPlaywrightOffloadHook({ chromium });
 
 const MIME_TYPES = {
   '.html': 'text/html',

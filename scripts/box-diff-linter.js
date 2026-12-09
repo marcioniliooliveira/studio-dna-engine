@@ -1,6 +1,8 @@
 'use strict';
 
 const { chromium } = require('playwright');
+const { installPlaywrightOffloadHook } = require('../src/utils/playwright-offload');
+installPlaywrightOffloadHook({ chromium });
 const crypto = require('node:crypto');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -33,6 +35,7 @@ const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -583,6 +586,9 @@ async function runBoxDiffLinter(
       await page.goto(`http://127.0.0.1:${activePort}/index.html`, { timeout: 15000 });
     }
     await page.waitForTimeout(options.settleMs !== undefined ? options.settleMs : 300);
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-scroll-blocker]')].every(element =>
+      !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    ), undefined, { timeout: 15000 });
 
     // Scripted Scroll-Through com telemetria de frame pacing (rAF) e decodificação de imagens
     const framePacing = await page.evaluate(async () => {
@@ -736,13 +742,7 @@ async function runBoxDiffLinter(
         if (!directText) continue;
 
         const style = window.getComputedStyle(el);
-        if (
-          style.display === 'none' ||
-          style.visibility === 'hidden' ||
-          parseFloat(style.opacity || '1') === 0
-        ) {
-          continue;
-        }
+        if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })) continue;
         const rect = el.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) continue;
 

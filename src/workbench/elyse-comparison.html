@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Casa da Encosta · Bancada de revisão</title>
+  <link rel="stylesheet" href="/workbench/elyse/style.css">
+  <script defer src="/workbench/elyse/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div><p>Studio DNA / Bancada de revisão</p><h1>Casa da Encosta</h1></div>
+    <p class="decision" id="selection-status" role="status">Carregando escolha…</p>
+  </header>
+  <main>
+    <section aria-label="Controles de comparação" class="toolbar">
+      <label>Viewport <select id="viewport"><option value="1440,900">Desktop · 1440 × 900</option><option value="1024,800">Intermediário · 1024 × 800</option><option value="390,680">Mobile · 390 × 680</option><option value="320,640">Compacto · 320 × 640</option></select></label>
+      <label>Estado <select id="scene"><option value="home">Abertura</option><option value="project">Seção do projeto</option><option value="modal-start">Modal aberto no início</option><option value="modal-end">Modal aberto no fim</option><option value="modal-return">Retorno e fechamento</option></select></label>
+      <label>Revisão exibida <select id="revision"></select></label>
+    </section>
+    <p class="live" id="message" role="status"></p>
+    <section class="pair" aria-label="Previews sincronizados" aria-busy="true">
+      <article data-variant="editorial-reading">
+        <header><h2>Leitura editorial</h2><a class="open-preview" target="_blank" rel="noopener" aria-label="Abrir Leitura editorial em uma nova aba">Abrir página</a></header>
+        <p class="metrics">Carregando…</p>
+        <div class="tray"><div class="screen"><iframe title="Preview da Leitura editorial"></iframe></div></div>
+      </article>
+      <article data-variant="architectural-frame">
+        <header><h2>Enquadramento arquitetônico</h2><a class="open-preview" target="_blank" rel="noopener" aria-label="Abrir Enquadramento arquitetônico em uma nova aba">Abrir página</a></header>
+        <p class="metrics">Carregando…</p>
+        <div class="tray"><div class="screen"><iframe title="Preview do Enquadramento arquitetônico"></iframe></div></div>
+      </article>
+    </section>
+    <div class="review">
+      <section aria-labelledby="adjust-title">
+        <h2 id="adjust-title">Ajuste de margem mobile</h2>
+        <p id="adjustment-note"></p>
+        <form id="change-form">
+          <label>Variante <select id="target-variant"><option value="editorial-reading">Leitura editorial</option><option value="architectural-frame">Enquadramento arquitetônico</option></select></label>
+          <label>Margem em px <input id="gutter" type="number" required step="1"></label>
+          <button class="primary" type="submit">Recompilar</button>
+        </form>
+        <button id="rollback" type="button">Voltar à revisão anterior</button>
+        <p id="history"></p>
+      </section>
+      <section aria-labelledby="decision-title">
+        <h2 id="decision-title">Escolha da variante</h2>
+        <p>A aprovação fica vinculada ao build ativo.</p>
+        <form id="choose-form">
+          <label>Variante <select id="choice" required><option value="">Selecione uma opção</option><option value="editorial-reading">Leitura editorial</option><option value="architectural-frame">Enquadramento arquitetônico</option></select></label>
+          <label>Quem aprova <input id="reviewer" type="text" required maxlength="120" autocomplete="name"></label>
+          <button type="submit">Aprovar variante</button>
+        </form>
+      </section>
+    </div>
+    <details class="differences">
+      <summary>O que mudou em relação à Elyse</summary>
+      <ul>
+        <li>Oito seções passaram a quatro. A Casa reuniu a leitura do projeto e os detalhes em um percurso editorial curto.</li>
+        <li>Vídeo, galerias e navegação por miniaturas deram lugar a fotografias e um roteiro compartilhado. A passagem pela prova usa uma revelação curta.</li>
+        <li>FAQ e formulário de contato deram lugar a navegação e visita conceitual. Em 320 × 640, na abertura pela imagem, a primeira ação ficou próxima da dobra.</li>
+      </ul>
+      <p>Revisão independente do build base. A evidência dinâmica publicada da Elyse cobre o modal em 390 × 680.</p>
+    </details>
+  </main>
+</body>
+</html>

@@ -156,10 +156,20 @@ test('pipeline-runner (mode=all): wires Time Machine, compiles fail-closed dna-i
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pipeline-wiring-all-'));
   const vaultDir = path.join(tmpDir, 'vault');
   let masterSpecReceived = null;
+  const kineticScenario = { id: 'details', scopeSelector: 'main' };
+  const kineticActions = [{ type: 'click', selector: '#details', observe: ['#panel'] }];
 
   try {
     const deps = buildBaseDependencies(path.join(tmpDir, 'out'), {
-      captureKineticTimeline: async (url) => buildMockKineticIr(url),
+      captureKineticTimeline: async (url, options) => {
+        assert.deepEqual(options.actions, kineticActions);
+        assert.deepEqual(options.scenario, kineticScenario);
+        return { ...buildMockKineticIr(url),
+          kineticScenario: { ...kineticScenario, plannedSteps: 1, viewport: { width: 390, height: 680 },
+            candidates: [{ type: 'click', selector: '#details' }], truncated: false },
+          interactionStates: [{ sequence: 0, type: 'click', selector: '#details',
+            gaps: ['target-unavailable'], observations: [{ selector: '#details', found: false }] }] };
+      },
       generateMasterSpec: async (payload) => {
         masterSpecReceived = payload;
         fs.writeFileSync(payload.outputPath, '# MASTER SPEC\n', 'utf8');
@@ -171,6 +181,8 @@ test('pipeline-runner (mode=all): wires Time Machine, compiles fail-closed dna-i
       url: 'https://wired.example.com',
       mode: 'all',
       vaultDir,
+      kineticActions,
+      kineticScenario,
       recordExecution: true
     });
 
@@ -189,6 +201,9 @@ test('pipeline-runner (mode=all): wires Time Machine, compiles fail-closed dna-i
     const briefText = fs.readFileSync(result.ingestionBriefPath, 'utf8');
     assert.ok(utf8ByteLength(briefText) <= MAX_BRIEF_BYTES);
     assert.match(briefText, /# INGESTION BRIEF \(L0\) — wired-specimen/);
+    assert.match(briefText, /Scenario details: 0\/1 steps captured\. 1\/1 detected targets unexercised/);
+    const persisted = JSON.parse(fs.readFileSync(result.dnaIrPath, 'utf8'));
+    assert.deepEqual(persisted.interactionStates[0].gaps, ['target-unavailable']);
 
     // Espelhamento limpo no Vault (apenas L0/L1, sem skeleton.html nem PNGs)
     const vaultSpecimenDir = path.join(vaultDir, 'wired-specimen');
@@ -329,6 +344,7 @@ test('captureKineticTimeline: attaches interceptor, sweeps scroll in memory and 
   const events = [];
   const mockIr = buildMockKineticIr('https://time-machine.example.com');
 
+  let scrollY = 0;
   const mockPage = {
     goto: async (url, opts) => {
       events.push(`goto:${url}:${opts.waitUntil}`);
@@ -339,8 +355,9 @@ test('captureKineticTimeline: attaches interceptor, sweeps scroll in memory and 
     evaluate: async (fn, arg) => {
       if (arg === undefined) {
         events.push('eval:height-or-reset');
-        return 1800;
+        return fn.toString().includes('scrollHeight') ? 900 : scrollY;
       }
+      scrollY = arg;
       events.push(`scroll:${arg}`);
       return undefined;
     }
@@ -388,7 +405,10 @@ test('captureKineticTimeline: attaches interceptor, sweeps scroll in memory and 
     settleMs: 0
   });
 
-  assert.deepStrictEqual(ir, mockIr);
+  const { mechanismCapture, ...legacyIr } = ir;
+  assert.deepStrictEqual(legacyIr, { ...mockIr, rootScroll: { status: 'captured', maxScrollY: 900, positions: [450, 900] } });
+  assert.equal(mechanismCapture.status, 'partial');
+  assert.ok(mechanismCapture.gaps.some(gap => gap.code === 'discovery-unobserved'));
   assert.ok(events.includes('interceptor.attach'));
   assert.ok(events.includes('scroll:450'));
   assert.ok(events.includes('scroll:900'));

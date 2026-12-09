@@ -5,6 +5,8 @@ const { loadConfig } = require('../config');
 const { autoScroll } = require('../utils/auto-scroll');
 const { waitForHydrationSettled } = require('../utils/hydration-barrier');
 const { classifyKineticContract } = require('../motion/jev-classifier');
+const { MechanismCapture } = require('../capture/mechanism-discovery');
+const { RuntimeHookInjector } = require('../cdp/runtime-hook-injector');
 
 // Módulos PRO carregados de forma segura
 let AdvancedAssetInterceptor = null;
@@ -72,6 +74,29 @@ function enrichUiFeaturesWithMotionContract(uiFeatures = {}, options = {}) {
 /**
  * Extrai particularidades de UI/UX, animações GSAP, Shaders, Canvas Sequences e micro-interações
  */
+function applyMechanismCapture(uiFeatures, capture, runtime) {
+  uiFeatures.mechanismCapture = capture;
+  const latest = capture.snapshots.findLast(snapshot => snapshot.label === 'final') ?? capture.snapshots[0];
+  const gsap = runtime.gsap;
+  uiFeatures.gsap.timelines = gsap.tweens.map(tween => ({ ...tween, props: tween.vars }));
+  uiFeatures.gsap.tweensCount = gsap.tweens.length;
+  uiFeatures.gsap.observations = gsap;
+  capture.gaps.push(...(gsap.gaps ?? []));
+  capture.gaps.push({ code: 'generic-snippets-unverified',
+    reason: 'The legacy snippets are generic examples. They are not extracted source mechanisms or replay evidence.' });
+  if (capture.gaps.length) capture.status = 'partial';
+  if (!latest) return uiFeatures;
+  uiFeatures.structure = capture.inventory;
+  uiFeatures.typography.observations = latest.typography;
+  uiFeatures.typography.textGroups = latest.textGroups;
+  uiFeatures.typography.splitTextDetected = latest.textGroups.length > 0;
+  uiFeatures.typography.segmentationQualification = 'inferred';
+  uiFeatures.typography.variableFonts = latest.fonts.filter(font => /\d+\s+\d+/.test(font.weight));
+  uiFeatures.typography.fontFaces = latest.stylesheets.fontFaces;
+  uiFeatures.cssEffects.keyframes = latest.stylesheets.keyframes;
+  return uiFeatures;
+}
+
 async function extractUiUx(targetUrl, targetDir = null, customConfig = {}) {
   const config = loadConfig(customConfig);
   console.log(`\n✨ [UI/UX Extractor PRO] Inspecionando Shaders, GSAP e micro-interações para: ${targetUrl}`);
@@ -102,6 +127,8 @@ async function extractUiUx(targetUrl, targetDir = null, customConfig = {}) {
   });
 
   const page = await context.newPage();
+  const discovery = new MechanismCapture(customConfig.discovery);
+  await RuntimeHookInjector.inject(page);
 
   let assetInterceptor = null;
   if (AdvancedAssetInterceptor) {
@@ -117,13 +144,16 @@ async function extractUiUx(targetUrl, targetDir = null, customConfig = {}) {
   }
 
   try {
-    await page.goto(targetUrl, { waitUntil: 'commit', timeout: config.timeout }).catch(() => {});
+    await page.goto(targetUrl, { waitUntil: 'commit', timeout: config.timeout }).catch(error => {
+      discovery.gaps.push({ code: 'navigation-failed', reason: error.message });
+    });
 
     // Barreira Determinística de Hidratação
     await waitForHydrationSettled(page, {
       domSilenceThresholdMs: 400,
       timeoutMs: config.timeout || 30000
     });
+    await discovery.sample(page, 'initial');
 
     // Simula movimentos de mouse
     for (let x = 100; x <= 800; x += 200) {
@@ -132,7 +162,8 @@ async function extractUiUx(targetUrl, targetDir = null, customConfig = {}) {
     }
 
     // Auto-scroll progressivo
-    await autoScroll(page);
+    const rootScroll = await autoScroll(page, { onCheckpoint: top => discovery.sample(page, `root-scroll:${top}`) });
+    if (rootScroll.status !== 'captured') discovery.gaps.push({ code: 'root-scroll-incomplete', ...rootScroll });
     await page.waitForTimeout(600);
 
     // Amostragem de sequência de frames em Canvas (se houver canvas presente)
@@ -182,18 +213,6 @@ async function extractUiUx(targetUrl, targetDir = null, customConfig = {}) {
           try { results.gsap.scrollTriggerInstances = window.ScrollTrigger.getAll().length; } catch (e) {}
         }
         if (window.gsap.plugins) results.gsap.plugins = Object.keys(window.gsap.plugins);
-        try {
-          const children = window.gsap.globalTimeline.getChildren(true, true, true);
-          results.gsap.tweensCount = children.length;
-          results.gsap.timelines = children.slice(0, 15).map(t => {
-            const v = t.vars || {};
-            return {
-              duration: t.duration() || v.duration || 1,
-              ease: typeof v.ease === 'string' ? v.ease : 'power2.out',
-              props: { opacity: v.opacity, y: v.y, x: v.x, scale: v.scale }
-            };
-          });
-        } catch (e) {}
       }
 
       // 2. Lenis Smooth Scroll
@@ -222,15 +241,16 @@ async function extractUiUx(targetUrl, targetDir = null, customConfig = {}) {
       // 4. WebGL, Canvas e Shaders Interceptados
       const canvases = document.querySelectorAll('canvas');
       results.webglCanvas.canvasCount = canvases.length;
+      results.webglCanvas.webglContextCount = window.__ICM_REGISTRY__?.webglContexts?.size || 0;
       if (window.THREE || document.querySelector('[data-three]')) {
         results.webglCanvas.hasThreeJs = true;
       }
       if (window.__ICM_REGISTRY__ && window.__ICM_REGISTRY__.shaders && window.__ICM_REGISTRY__.shaders.length > 0) {
         results.webglCanvas.shadersCount = window.__ICM_REGISTRY__.shaders.length;
-        results.webglCanvas.shaders = window.__ICM_REGISTRY__.shaders.slice(0, 10);
+        results.webglCanvas.shaders = window.__ICM_REGISTRY__.shaders;
       } else if (window.__EXTRACTED_SHADERS__ && window.__EXTRACTED_SHADERS__.length > 0) {
         results.webglCanvas.shadersCount = window.__EXTRACTED_SHADERS__.length;
-        results.webglCanvas.shaders = window.__EXTRACTED_SHADERS__.slice(0, 10);
+        results.webglCanvas.shaders = window.__EXTRACTED_SHADERS__;
       }
 
       // 5. Filtros SVG (Noise/Grain) e Glassmorphism
@@ -247,7 +267,7 @@ async function extractUiUx(targetUrl, targetDir = null, customConfig = {}) {
         try {
           const rules = Array.from(sheet.cssRules || []);
           rules.forEach((rule) => {
-            if (rule.type === CSSRule.KEYFRAMES_RULE && results.cssEffects.keyframes.length < 15) {
+            if (rule.type === CSSRule.KEYFRAMES_RULE) {
               results.cssEffects.keyframes.push({
                 name: rule.name,
                 cssText: rule.cssText
@@ -263,13 +283,21 @@ async function extractUiUx(targetUrl, targetDir = null, customConfig = {}) {
       return results;
     });
 
+    const runtime = await RuntimeHookInjector.extractCapturedData(evaluationTarget);
+    await discovery.sample(page, 'final');
+    await discovery.probeResponsive(page);
+    applyMechanismCapture(uiFeatures, discovery.report(), runtime);
+
     // Mapeamento avançado com CDP
     try {
       const cdpData = await mapEventListenersWithCDP(page);
       if (cdpData && cdpData.mouseMoveElements.length > 0) {
         uiFeatures.cdpListeners = cdpData;
       }
-    } catch (e) {}
+    } catch (error) {
+      uiFeatures.mechanismCapture.gaps.push({ code: 'listener-mapping-unavailable', reason: error.message });
+      uiFeatures.mechanismCapture.status = 'partial';
+    }
 
     const baseSlug = path.basename(outputDir) === 'ui-ux-analysis'
       ? path.basename(path.dirname(outputDir))
@@ -295,7 +323,7 @@ async function extractUiUx(targetUrl, targetDir = null, customConfig = {}) {
 
     // Gera snippets limpos
     const gsapSnippet = `// -------------------------------------------------------------
-// SNIPPET: GSAP & SCROLLTRIGGER REPRODUCER
+// GENERIC EXAMPLE: GSAP & SCROLLTRIGGER — NOT EXTRACTED SOURCE MOTION
 // Origem: ${targetUrl}
 // -------------------------------------------------------------
 import { gsap } from 'gsap';
@@ -322,7 +350,7 @@ export function initScrollAnimations() {
     fs.writeFileSync(path.join(snippetsDir, 'gsap-scrolltrigger.js'), gsapSnippet);
 
     const microInteractionsSnippet = `// -------------------------------------------------------------
-// SNIPPET: MICRO-INTERACTIONS (Spotlight & Magnetic Button)
+// GENERIC EXAMPLE: MICRO-INTERACTIONS — NOT EXTRACTED SOURCE MOTION
 // Origem: ${targetUrl}
 // -------------------------------------------------------------
 export function initMagneticEffect(selector = '.magnetic-btn') {
@@ -356,5 +384,6 @@ export function initMagneticEffect(selector = '.magnetic-btn') {
 
 module.exports = {
   extractUiUx,
-  enrichUiFeaturesWithMotionContract
+  enrichUiFeaturesWithMotionContract,
+  applyMechanismCapture
 };

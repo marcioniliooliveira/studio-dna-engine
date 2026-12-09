@@ -5,6 +5,8 @@ const path = require('node:path');
 const { createArtifactRegistry } = require('../orchestration/artifact-registry');
 const { escapeHtml } = require('../pipeline/adapters/binding-adapters');
 const { runN0FastGate } = require('../qa/n0-fast-gate');
+const { createH02MediaDownloader } = require('../server/h02-media-download');
+const { freezeMedia, imageSource } = require('./h02-frozen-media');
 
 const SECTION_CSS = `
 :root { color: #222b2a; background: #f5f3eb; font-family: system-ui, sans-serif; }
@@ -28,34 +30,20 @@ img { display: block; width: 100%; height: auto; }
   section > :nth-child(3) { grid-column: 1 / -1; }
 }`;
 
-function imageUrl(asset) {
-  let url;
-  try {
-    url = new URL(asset);
-  } catch {
-    throw new Error('H02_MEDIA_URL_REQUIRED');
-  }
-  if (url.protocol !== 'https:' || url.username || url.password) {
-    throw new Error('H02_MEDIA_URL_REQUIRED');
-  }
-  return escapeHtml(url.href);
-}
-
-function compileSection(spec) {
-  if (!spec.copy) throw new Error('H02_COPY_REQUIRED');
+function compileSection(spec, frozenMedia) {
   const { headline, body } = spec.copy;
   const { order, lead } = spec.direction;
   const blocks = {
     message: () => `<header data-h02-part="message"><h1 id="section-heading">${escapeHtml(headline)}</h1><p>${escapeHtml(body)}</p></header>`,
     proof: () => `<ul data-h02-part="proof">${spec.clientFactsP0.map((fact) => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>`,
-    media: () => `<div data-h02-part="media">${spec.clientMediaAssets.map((asset) => `<img src="${imageUrl(asset)}" referrerpolicy="no-referrer" alt="">`).join('')}</div>`
+    media: () => `<div data-h02-part="media">${frozenMedia.map((asset) => `<img src="${imageSource(asset)}" alt="">`).join('')}</div>`
   };
   return `<!doctype html>
 <html lang="${escapeHtml(spec.copy.language || 'en')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>${escapeHtml(headline)} · ${escapeHtml(spec.brandName)}</title>
 <style>${SECTION_CSS}</style>
 </head>
@@ -69,15 +57,31 @@ ${order.map((part) => blocks[part]()).join('\n')}
 </html>`;
 }
 
-function createH02SectionExecutor({ dataDir }) {
+function createH02SectionExecutor({ dataDir, mediaTransport }) {
   const registry = createArtifactRegistry({ rootDir: path.join(dataDir, 'h02-artifacts') });
+  const download = createH02MediaDownloader(mediaTransport);
 
-  return function executeH02Section(spec) {
-    const html = compileSection(spec);
+  return async function executeH02Section(spec) {
+    if (!spec.copy) throw new Error('H02_COPY_REQUIRED');
+    const media = await freezeMedia(spec.clientMediaAssets, download);
+    const html = compileSection(spec, media);
     const audit = runN0FastGate({ html, css: SECTION_CSS });
     if (!audit.passed) throw new Error('H02_STATIC_GATE_REJECTED');
+    const mediaRecords = new Map();
+    const frozenMedia = media.map((record) => {
+      const { sha256, byteLength, mimeType } = record;
+      if (!mediaRecords.has(sha256)) {
+        const reference = registry.putJson({
+          runId: spec.intake.runId, clientId: spec.clientScope, type: 'h02-media',
+          value: record, sources: { assetSha256: sha256 }
+        });
+        mediaRecords.set(sha256, reference.sha256);
+      }
+      return { sha256, byteLength, mimeType, recordSha256: mediaRecords.get(sha256) };
+    });
     const value = {
       html,
+      frozenMedia,
       sha256: createHash('sha256').update(html).digest('hex'),
       sectionId: spec.sectionId,
       revision: spec.revision,
@@ -103,4 +107,4 @@ function createH02SectionExecutor({ dataDir }) {
   };
 }
 
-module.exports = { createH02SectionExecutor };
+module.exports = { compileSection, createH02SectionExecutor };

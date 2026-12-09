@@ -7,10 +7,14 @@ const { compileArtDirectionIR, generateThreeVisualDirections } = require('../../
 const { createH02SectionGate } = require('../../design/h02-section-gate');
 const { harmonizeScopedDonation } = require('../../design/dna-harmonizer');
 const { buildOrthogonalVariantSpecs } = require('../../design/variant-operators');
+const { ELYSE_SLUG, loadContract, readApproval, requiresElyseArtDirection } = require('../../design/reference-art-direction');
 const { runN0FastGate } = require('../../qa/n0-fast-gate');
 const { executeParallelVariants } = require('../../orchestration/parallel-variant-runner');
 
-const SECTION_INPUT_ERRORS = new Set(['H02_COPY_REQUIRED', 'H02_MEDIA_URL_REQUIRED', 'H02_STATIC_GATE_REJECTED']);
+const SECTION_INPUT_ERRORS = new Set([
+  'H02_COPY_REQUIRED', 'H02_MEDIA_URL_REQUIRED', 'H02_MEDIA_FETCH_FAILED', 'H02_MEDIA_TYPE_UNSUPPORTED',
+  'H02_MEDIA_BUDGET_EXCEEDED', 'H02_STATIC_GATE_REJECTED'
+]);
 
 const PRIVATE_HOST_PATTERNS = [
   /^localhost$/i,
@@ -104,10 +108,31 @@ function injectWorkbenchHighlightOverlay(html, baseUrl, highlightScriptPath = '/
  */
 function createV4WorkbenchApiHandler(options = {}) {
   const workspaceRoot = options.workspaceRoot || process.cwd();
+  const dataDir = options.dataDir || path.join(workspaceRoot, 'data');
+  const vaultDir = options.vaultDir || path.join(workspaceRoot, 'design-vault');
   const fetchImpl = options.fetchImpl || globalThis.fetch;
   const variantExecutor = options.variantExecutor || null;
   const h02 = createH02SectionGate();
   const allowLocalTestOrigin = Boolean(options.allowLocalTestOrigin);
+
+  function reviewFor(body) {
+    if (!requiresElyseArtDirection(body)) return null;
+    let contract;
+    try {
+      contract = loadContract(path.join(vaultDir, ELYSE_SLUG, 'art-direction.json'));
+      if (contract.referenceSlug !== ELYSE_SLUG) return { error: 'ART_DIRECTION_CONTRACT_INVALID' };
+    } catch (error) {
+      return { error: error.code === 'ENOENT' ? 'ART_DIRECTION_CONTRACT_REQUIRED' : 'ART_DIRECTION_CONTRACT_INVALID' };
+    }
+    const clientScope = body.clientScope ?? body.h02?.input?.clientScope;
+    const receipt = readApproval({ dataDir, contract, clientScope });
+    return { contract, receipt, error: receipt ? null : 'ART_DIRECTION_APPROVAL_REQUIRED' };
+  }
+
+  function sendReviewConflict(res, review) {
+    sendJson(res, 409, { error: review.error, referenceSlug: ELYSE_SLUG,
+      contractHash: review.contract?.contractHash ?? null });
+  }
 
   return async function handleV4WorkbenchRoute(req, res) {
     const parsedUrl = new URL(req.url, 'http://127.0.0.1');
@@ -136,13 +161,19 @@ function createV4WorkbenchApiHandler(options = {}) {
       }
 
       if (req.method === 'POST' && pathname === '/api/v4/direction/evidence') {
-        const result = h02.propose(await readJsonBody(req));
+        const body = await readJsonBody(req);
+        const review = reviewFor(body);
+        if (review?.error) { sendReviewConflict(res, review); return true; }
+        const result = h02.propose(body, review?.contract.contractHash);
         sendJson(res, result.status, result.payload);
         return true;
       }
 
       if (req.method === 'POST' && pathname === '/api/v4/section/authorize') {
-        const result = h02.authorize(await readJsonBody(req));
+        const body = await readJsonBody(req);
+        const review = reviewFor(body.input ?? {});
+        if (review?.error) { sendReviewConflict(res, review); return true; }
+        const result = h02.authorize(body, review?.contract.contractHash);
         sendJson(res, result.status, result.payload);
         return true;
       }
@@ -153,9 +184,31 @@ function createV4WorkbenchApiHandler(options = {}) {
         return true;
       }
 
+      const evidenceAction = /^\/api\/v4\/section\/(capture|review|promote)$/.exec(pathname)?.[1];
+      if (req.method === 'POST' && evidenceAction && options.sectionPromotion) {
+        if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
+          sendJson(res, 415, { error: 'SECTION_JSON_REQUIRED' });
+          return true;
+        }
+        if (options.canExecuteSection && !options.canExecuteSection(req)) {
+          sendJson(res, 403, { error: 'SECTION_EXECUTION_DISABLED' });
+          return true;
+        }
+        const result = await options.sectionPromotion(evidenceAction, await readJsonBody(req, 16 * 1024));
+        sendJson(res, result.status, result.body);
+        return true;
+      }
+
       // 2. POST /api/v4/direction/propose (presets para rascunho)
       if (req.method === 'POST' && pathname === '/api/v4/direction/propose') {
         const body = await readJsonBody(req);
+        const review = reviewFor(body);
+        if (review) {
+          if (!review.contract) { sendReviewConflict(res, review); return true; }
+          sendJson(res, 200, { checkpoint: 'H02', contract: review.contract,
+            approval: { status: review.receipt ? 'approved' : 'pending' }, directions: [] });
+          return true;
+        }
         if (!body.clientScope || !body.referenceSlug) {
           sendJson(res, 400, { error: 'MISSING_CLIENT_SCOPE_OR_REFERENCE_SLUG' });
           return true;
@@ -182,6 +235,8 @@ function createV4WorkbenchApiHandler(options = {}) {
       // 4. POST /api/v4/section/variants (3 Variantes Composicionais Ortogonais + Fan-out opcional)
       if (req.method === 'POST' && pathname === '/api/v4/section/variants') {
         const body = await readJsonBody(req);
+        const review = reviewFor(body);
+        if (review?.error) { sendReviewConflict(res, review); return true; }
         if (body.executeNow) {
           if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
             sendJson(res, 415, { error: 'SECTION_JSON_REQUIRED' });
@@ -195,7 +250,7 @@ function createV4WorkbenchApiHandler(options = {}) {
             sendJson(res, 503, { error: 'SECTION_EXECUTOR_UNAVAILABLE' });
             return true;
           }
-          const claim = h02.claim(body);
+          const claim = h02.claim(body, review?.contract);
           if (!claim) {
             sendJson(res, 409, { error: 'H02_AUTHORIZATION_REQUIRED' });
             return true;
@@ -222,13 +277,13 @@ function createV4WorkbenchApiHandler(options = {}) {
           }
           return true;
         }
-        const artDirectionIR =
+        const artDirectionIR = review ? null : (
           body.artDirectionIR ||
           compileArtDirectionIR({
             clientScope: body.clientScope,
             referenceSlug: body.referenceSlug || 'default-ref',
             spectrums: body.spectrums || {}
-          });
+          }));
 
         const specs = buildOrthogonalVariantSpecs({
           clientScope: body.clientScope,
@@ -236,7 +291,8 @@ function createV4WorkbenchApiHandler(options = {}) {
           artDirectionIR,
           dnaIrL1: body.dnaIrL1 || null,
           clientFactsP0: body.clientFactsP0 || {},
-          harmonizedDonation: body.harmonizedDonation || null
+          harmonizedDonation: body.harmonizedDonation || null,
+          review
         });
 
         sendJson(res, 200, { sectionId: body.sectionId, specs, execution: null });

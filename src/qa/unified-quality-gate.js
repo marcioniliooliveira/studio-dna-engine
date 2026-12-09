@@ -10,11 +10,14 @@
  */
 
 const { chromium } = require('playwright');
+const { installPlaywrightOffloadHook } = require('../utils/playwright-offload');
+installPlaywrightOffloadHook({ chromium });
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const { AntiSlopGate } = require('./anti-slop-gate');
 const { runImpeccableGate, ZERO_TOLERANCE_RULES } = require('./impeccable-gate');
+const { auditAccessibilityPage } = require('./a11y-deterministic-gate');
 const { runFailFastQualityFunnel } = require('./fail-fast-qa-orchestrator');
 const { auditLayoutCollisions } = require('../constraints/geometry');
 
@@ -22,6 +25,7 @@ const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -47,7 +51,8 @@ class UnifiedQualityGate {
     refDir = null,
     originalBrandKeywords = [],
     headless = true,
-    timeoutMs = 15000
+    timeoutMs = 15000,
+    enforceAccessibility = false
   }) {
     const resolvedSiteDir = path.resolve(siteDir);
     const htmlPath = path.join(resolvedSiteDir, 'index.html');
@@ -262,10 +267,14 @@ class UnifiedQualityGate {
       }, imageReadiness);
 
       // 4. Avaliação de Dinâmicas de Scroll & Sticky Stage Isolation
+      await page.waitForFunction(() => [...document.querySelectorAll('[data-scroll-blocker]')].every(element =>
+        !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      ), undefined, { timeout: timeoutMs });
       const scrollAudit = await page.evaluate(async () => {
-        const totalH = document.body.scrollHeight;
+        const totalH = document.documentElement.scrollHeight - window.innerHeight;
         const checkpoints = [0, 0.25, 0.5, 0.75, 0.95];
         const overlaps = [];
+        const stageSelector = '[data-scroll-stage], .stage, [class$="-stage"], [class*="-stage "]';
 
         for (const fraction of checkpoints) {
           const targetY = totalH * fraction;
@@ -275,20 +284,38 @@ class UnifiedQualityGate {
           }
           await new Promise(r => setTimeout(r, 60));
 
-          const stages = Array.from(document.querySelectorAll('.stage, [class*="stage"]'));
-          if (stages.length > 1) {
-            const activeStages = stages.filter(s => {
-              const cs = getComputedStyle(s);
-              const op = parseFloat(cs.opacity);
-              return cs.display !== 'none' && !isNaN(op) && op > 0.8;
-            });
-            if (activeStages.length > 1) {
-              overlaps.push({
-                targetY: Math.round(targetY),
-                activeCount: activeStages.length,
-                stageIds: activeStages.map(s => s.closest('section')?.id || s.className)
-              });
+          const visibleStages = new Map();
+          for (const stage of document.querySelectorAll(stageSelector)) {
+            if (!stage.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) continue;
+            let opacity = 1;
+            for (let ancestor = stage; ancestor; ancestor = ancestor.parentElement) {
+              opacity *= Number(getComputedStyle(ancestor).opacity);
             }
+            if (opacity <= 0.8) continue;
+            const rect = stage.getBoundingClientRect();
+            const bounds = {
+              left: Math.max(0, rect.left),
+              right: Math.min(window.innerWidth, rect.right),
+              top: Math.max(0, rect.top),
+              bottom: Math.min(window.innerHeight, rect.bottom)
+            };
+            if (bounds.right > bounds.left && bounds.bottom > bounds.top) visibleStages.set(stage, bounds);
+          }
+
+          const roots = [...visibleStages].filter(([stage]) =>
+            ![...visibleStages.keys()].some(parent => parent !== stage && parent.contains(stage))
+          );
+          const intersectingStages = roots.filter(([stage, bounds]) => roots.some(([other, otherBounds]) =>
+            stage !== other && bounds.left < otherBounds.right && bounds.right > otherBounds.left &&
+            bounds.top < otherBounds.bottom && bounds.bottom > otherBounds.top
+          ));
+
+          if (intersectingStages.length > 1) {
+            overlaps.push({
+              targetY: Math.round(targetY),
+              activeCount: intersectingStages.length,
+              stageIds: intersectingStages.map(([stage]) => stage.id || stage.closest('section')?.id || stage.className)
+            });
           }
         }
 
@@ -313,8 +340,21 @@ class UnifiedQualityGate {
       await page.screenshot({ path: screenshotPath, fullPage: false });
 
       // 6. Tier 4 Quality Gate: Impeccable Anti-Pattern Detection
+      const brandSpecPath = path.join(parentDir, 'brand-spec.json');
+      const brandSpec = fs.existsSync(brandSpecPath)
+        ? JSON.parse(fs.readFileSync(brandSpecPath, 'utf8').replace(/^\uFEFF/, ''))
+        : null;
+      const displayFont = brandSpec?.typography?.editorialDisplay?.split(',')[0].trim();
+      const artisticWaivers = displayFont && brandSpec.clientSlug === clientSlug && Array.isArray(brandSpec.artisticWaivers)
+        ? brandSpec.artisticWaivers.filter(waiver => waiver?.ruleId === 'overused-font' && waiver.fontFamily === displayFont)
+        : [];
       const impeccableReport = await runImpeccableGate(page, {
-        zeroToleranceRules: ZERO_TOLERANCE_RULES
+        zeroToleranceRules: ZERO_TOLERANCE_RULES,
+        artisticWaivers
+      });
+
+      const accessibilityReport = await auditAccessibilityPage(page, {
+        viewport: { width: 1440, height: 900 }
       });
 
       // 7. Avaliação Final dos Gates
@@ -324,7 +364,8 @@ class UnifiedQualityGate {
                      domAudit.brokenImages.length === 0 &&
                      domAudit.readinessFailures.length === 0 &&
                      scrollAudit.passed &&
-                     impeccableReport.passed;
+                     impeccableReport.passed &&
+                     (!enforceAccessibility || accessibilityReport.passed);
 
       const spatialLayout = auditLayoutCollisions(domAudit.boxes);
 
@@ -385,6 +426,10 @@ class UnifiedQualityGate {
             collisions: spatialLayout.collisions,
             gapsCount: spatialLayout.gapsCount,
             gapsSample: spatialLayout.gapsSample
+          },
+          accessibility: {
+            diagnosticOnly: !enforceAccessibility,
+            ...accessibilityReport
           }
         },
         artifacts: {

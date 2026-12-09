@@ -16,6 +16,9 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { resolveCompilerInput } = require('./compiler-context');
+const { isDeepStrictEqual } = require('node:util');
+const { authorizeMechanismVariant } = require('../design/mechanism-art-direction');
 
 const {
   GENOME_AXES,
@@ -958,6 +961,8 @@ ${runtimeJson}
  */
 function composeFromDnaIr({
   dnaIr,
+  compilerContext = null,
+  mechanismReview = null,
   donorDnaIrs = null,
   referenceGenome = null,
   mutation = null,
@@ -965,12 +970,55 @@ function composeFromDnaIr({
   brandSpec = {},
   contentSlots = {}
 } = {}) {
-  let workingIr = dnaIr;
+  const input = resolveCompilerInput(dnaIr, compilerContext ?? mechanismReview?.compilerContext);
+  let workingIr = input.dnaIr;
   let importedAxes = [];
+  let directionPlan = null;
+  const changesRequested = operators.length || mutation || donorDnaIrs || referenceGenome || Object.keys(brandSpec).length || Object.keys(contentSlots).length;
+  if (input.compilerContext && changesRequested && !mechanismReview) throw new Error('ART_DIRECTION_HUMAN_APPROVAL_REQUIRED');
+  if (mechanismReview) {
+    directionPlan = authorizeMechanismVariant({ ...mechanismReview, compilerContext: input.compilerContext });
+    if (operators.length || mutation || donorDnaIrs || referenceGenome) throw new Error('DIRECTION_UNMAPPED_OPERATOR_OR_MUTATION');
+    const contentConsumers = new Map();
+    for (const [index, section] of input.dnaIr.sections.entries()) {
+      const key = section.id.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+      const groups = {
+        title: [`${key}_TITLE`, `${key}_HEADLINE`, ...(index === 0 ? ['HERO_TITLE'] : [])],
+        body: [`${key}_BODY`, `${key}_CLAIM`, `${key}_CAPTION`, ...(index === 0 ? ['HERO_CLAIM', 'HERO_SUBTITLE'] : [])],
+        cta: [`${key}_CTA`, ...(index === 0 ? ['HERO_CTA'] : [])]
+      };
+      for (const [field, aliases] of Object.entries(groups)) for (const alias of new Set(aliases)) {
+        if (!contentConsumers.has(alias)) contentConsumers.set(alias, []);
+        contentConsumers.get(alias).push(`${section.id}/${field}`);
+      }
+    }
+    const occupiedConsumers = new Set();
+    for (const role of directionPlan.content.roles) {
+      const consumers = contentConsumers.get(role.targetSlot) ?? [];
+      if (role.items.length && (role.kind !== 'text' || role.items.length !== 1 || !contentConsumers.has(role.targetSlot))) {
+        throw new Error(`DIRECTION_CONTENT_CONSUMER_UNSUPPORTED:${role.targetSlot}`);
+      }
+      if (role.items.length) {
+        if (consumers.length !== 1 || occupiedConsumers.has(consumers[0])) throw new Error(`DIRECTION_CONTENT_CONSUMER_COLLISION:${role.targetSlot}`);
+        occupiedConsumers.add(consumers[0]);
+      }
+    }
+    if (Object.keys(contentSlots).length && !isDeepStrictEqual(contentSlots.slots ?? contentSlots, directionPlan.content.legacySlots)) throw new Error('DIRECTION_CONTENT_OVERRIDE_NOT_REVIEWED');
+    if (Object.keys(brandSpec).length && !isDeepStrictEqual(brandSpec, directionPlan.brandSpec)) throw new Error('DIRECTION_BRAND_OVERRIDE_NOT_REVIEWED');
+    contentSlots = directionPlan.content.legacySlots;
+    brandSpec = directionPlan.brandSpec;
+    workingIr = cloneJson(input.dnaIr);
+    for (const [id, value] of Object.entries(directionPlan.parameterPatch)) {
+      const parameter = workingIr.parameters.find(item => item.id === id);
+      if (!parameter) throw new Error(`DIRECTION_COMPILER_PARAMETER_MISSING:${id}`);
+      if (['locked', 'invariant'].includes(parameter.mutability) && !isDeepStrictEqual(parameter.value, value)) throw new Error(`DIRECTION_IMMUTABLE_PARAMETER:${id}`);
+      parameter.value = cloneJson(value);
+    }
+  }
 
   if (donorDnaIrs || referenceGenome) {
     const crossed = applyGenomeCrossover({
-      primaryDnaIr: dnaIr,
+      primaryDnaIr: workingIr,
       donorDnaIrs: donorDnaIrs || {},
       referenceGenome
     });
@@ -1011,6 +1059,15 @@ function composeFromDnaIr({
   return {
     html,
     outputHash,
+    ...(input.compilerContext ? { compilerContext: input.compilerContext,
+      inputManifest: { schemaVersion: '1.0.0', source: input.compilerContext.l1Ref, artifactHash: outputHash,
+        ...(directionPlan ? { artDirection: { revision: directionPlan.revision, clientScope: directionPlan.clientScope,
+          receiptHash: directionPlan.receiptHash, proposalHash: directionPlan.proposalHash,
+          mechanisms: directionPlan.artDirectionContract.mechanisms,
+          contentMapping: directionPlan.content.roles } } : {}),
+        renderingStatus: 'not-evaluated', received: ['mechanismCapture', 'mechanismContracts']
+          .filter(key => input.dnaIr[key] !== undefined)
+          .map(key => ({ jsonPointer: `/${key}`, consumer: 'dna-composer.input', status: 'received' })) } } : {}),
     dnaIr: mutated.dnaIr,
     mutation: mutated.mutation,
     importedAxes,
@@ -1033,10 +1090,13 @@ function composeAndWriteFromDnaIr(options, outputPath) {
   const resolved = path.resolve(outputPath);
   fs.mkdirSync(path.dirname(resolved), { recursive: true });
   fs.writeFileSync(resolved, result.html, 'utf8');
+  const inputManifestPath = result.inputManifest ? `${resolved}.inputs.json` : null;
+  if (inputManifestPath) fs.writeFileSync(inputManifestPath, `${JSON.stringify(result.inputManifest, null, 2)}\n`, 'utf8');
 
   return {
     ...result,
-    outputPath: resolved
+    outputPath: resolved,
+    ...(inputManifestPath ? { inputManifestPath } : {})
   };
 }
 

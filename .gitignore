@@ -119,3 +119,6 @@ desktop.ini
 # ── Archived Scratch & Ephemeral V4 Runs ─────────────────────────────────────
 _archive/
 runs/
+.colab-offload/
+colab-artifacts/
+*.tar.gz

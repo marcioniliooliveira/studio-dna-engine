@@ -1,5 +1,7 @@
 # Plano de Transformação — Studio DNA PRO
 
+> Atualização de 09/12/2026: a sequência ativa está no [roadmap do workflow por mecanismos](plano-correcao-workflow.md). Este plano preserva os marcos históricos; seus resultados não comprovam a conformidade visual integral nem promovem o snapshot atual além de `experimental`.
+
 ## Objetivo
 
 Transformar o protótipo atual em uma fábrica de sites segura, reproduzível e orientada por ICM, na qual a IA planeja dentro de contexto controlado, scripts determinísticos constroem o artefato e gates independentes comprovam o resultado.

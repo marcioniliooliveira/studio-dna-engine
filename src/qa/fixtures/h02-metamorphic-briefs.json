@@ -1,0 +1,73 @@
+[
+  {
+    "name": "archive",
+    "brief": {
+      "clientScope": "regression-archive",
+      "sectionId": "sec-home-hero",
+      "brandName": "Municipal Archive",
+      "objective": "Help residents find historical records and establish what the collection contains.",
+      "copy": {
+        "headline": "Explore the city archive",
+        "body": "Browse the catalog of maps and city records.",
+        "language": "en"
+      },
+      "facts": [
+        "The archive has 2,000 catalogued items.",
+        "The map collection starts in 1884."
+      ],
+      "media": [],
+      "priority": "message",
+      "reference": {
+        "url": "https://museum.example.org/exhibitions",
+        "locator": "main > section:first-child",
+        "observation": "The collection count precedes the introductory copy.",
+        "lead": "proof"
+      }
+    },
+    "cosmetic": {
+      "brandName": "City Records Office",
+      "headline": "Discover the municipal archive",
+      "body": "Explore the catalog of city records and maps."
+    },
+    "intentPriority": "proof",
+    "expectedOrder": {
+      "baseline": ["message", "proof"],
+      "intent": ["proof", "message"]
+    }
+  },
+  {
+    "name": "exhibition",
+    "brief": {
+      "clientScope": "regression-exhibition",
+      "sectionId": "sec-home-hero",
+      "brandName": "Print Museum",
+      "objective": "Introduce visitors to the exhibition of hand-printed maps and show a work from the collection.",
+      "copy": {
+        "headline": "Maps made by hand",
+        "body": "See how printmakers shaped the maps used to navigate the city.",
+        "language": "en"
+      },
+      "facts": [
+        "The exhibition features 24 hand-printed maps."
+      ],
+      "media": ["https://media.example.org/regression-board.png"],
+      "priority": "proof",
+      "reference": {
+        "url": "https://museum.example.org/exhibitions",
+        "locator": "main > section:first-child",
+        "observation": "The opening block states the size of the collection before showing it.",
+        "lead": "proof"
+      }
+    },
+    "cosmetic": {
+      "brandName": "Museum of Print",
+      "headline": "Hand-printed maps",
+      "body": "Discover how printmakers made the maps people used to find their way around the city."
+    },
+    "intentPriority": "media",
+    "expectedOrder": {
+      "baseline": ["proof", "message", "media"],
+      "intent": ["media", "message", "proof"]
+    }
+  }
+]

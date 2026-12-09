@@ -49,6 +49,10 @@ Agents working in this repository optimize for evidence, client isolation and re
 2. **Anti-Mediana UI & Motion Stack (Mandatory):**
    - When `clientes/<slug>/DNA.md` or `brand-spec.json` exists: apply `dna-lock` (`.agents/skills/dna-lock/SKILL.md`) and declare P0/P1 invariants aloud before editing code.
    - For any UI/design/editorial work: load `impeccable` (including `reference/craft-floor.md` before UI edits) and `awwwards-motion-engine` (`.agents/skills/awwwards-motion-engine/SKILL.md`). Use `design-taste-frontend` (v2) only for greenfield work without `DNA.md`; use `forensic-invariant-workflow` for complex WebGL/motion refactors.
+   - **Platform, A11y & Visual Asset Support Skills (On-Demand):**
+     - `modern-web-guidance`: consult on-demand for modern CSS/HTML/DOM APIs (not for trivial edits or replacing validated `DNA-IR` GSAP/Lenis/Three.js kinematics). **Browser Support Policy:** *Baseline Widely Available* features require no fallback; *Baseline Newly Available* features are allowed only with graceful degradation or lightweight custom fallbacks (`<= 20` lines, zero external dependencies) and never breaking `copias/` reference contracts.
+     - `a11y-debugging`: use with `chrome-devtools-mcp` for live AXTree, keyboard `Tab` focus/trap, orphaned inputs, and viewport-calibrated tap target audits (keep native APCA as normative contrast engine).
+     - `image-prompt-craft`: use when crafting natural-language, APCA-aware visual briefs for `image-generator`.
    - **Banned median skills (never use):** `frontend-design`, `design-taste-frontend-v1`, `high-end-visual-design`, `minimalist-ui`, `web-design-guidelines`.
 
 3. **Canonical Scraper & Production Pipeline (Do NOT Freehand-Rewrite Scraped HTML):**

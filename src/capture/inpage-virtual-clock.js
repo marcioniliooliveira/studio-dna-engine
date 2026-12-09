@@ -83,6 +83,7 @@ function buildInpageVirtualClockScript(options = {}) {
       timers.delete(id);
     };
 
+    const nativeRequestAnimationFrame = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) => {
       const id = nextRafId++;
       rafQueue.set(id, cb);
@@ -98,6 +99,7 @@ function buildInpageVirtualClockScript(options = {}) {
       if (typeof document.getAnimations === 'function') {
         const anims = document.getAnimations({ subtree: true });
         for (const anim of anims) {
+          if (anim.timeline !== document.timeline) continue;
           try {
             if (anim.playState === 'running') anim.pause();
             if (anim.startTime === null) anim.startTime = 0;
@@ -160,6 +162,7 @@ function buildInpageVirtualClockScript(options = {}) {
       fps: ${fps},
       now: () => nowMs,
       stepFrame,
+      afterPaint: () => new Promise(resolve => nativeRequestAnimationFrame(() => nativeRequestAnimationFrame(resolve))),
       advance: (deltaMs) => {
         const frames = Math.max(1, Math.round(deltaMs / stepMs));
         for (let i = 0; i < frames; i++) stepFrame();

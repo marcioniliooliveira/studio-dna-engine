@@ -13,7 +13,9 @@ const { handleV2Review } = require('./routes/v2-review');
 const { handleV2Audit } = require('./routes/v2-audit');
 const { handleV3Persistence } = require('./routes/v3-persistence');
 const { createV4WorkbenchApiHandler } = require('./routes/v4-workbench-api');
+const { createElyseComparisonRoute } = require('./routes/elyse-comparison');
 const { createH02SectionExecutor } = require('../compiler/h02-section-executor');
+const { createH02PromotionService } = require('../qa/h02-section-promotion');
 const { HybridRepository, writeJsonAtomicSync } = require('../persistence/hybrid-repository');
 const { buildDashboardHtml } = require('./views/dnastudio-dashboard');
 const {
@@ -266,9 +268,13 @@ function startPreviewServer(options = {}) {
     token: opts.mutationToken
   };
   const host = opts.host || '127.0.0.1';
+  const handleElyseComparison = createElyseComparisonRoute(workspace, { baselineBuildId: opts.elyseBaselineBuildId });
   const handleV4Workbench = createV4WorkbenchApiHandler({
     workspaceRoot: rootDir,
-    variantExecutor: createH02SectionExecutor({ dataDir: workspace.dataDir }),
+    dataDir: workspace.dataDir,
+    vaultDir,
+    variantExecutor: createH02SectionExecutor({ dataDir: workspace.dataDir, mediaTransport: opts.h02MediaTransport }),
+    sectionPromotion: createH02PromotionService({ dataDir: workspace.dataDir }),
     canExecuteSection: (req) => ['127.0.0.1', '::1', 'localhost'].includes(host) ||
       isMutationAuthorized(req, mutationOptions)
   });
@@ -307,6 +313,8 @@ function startPreviewServer(options = {}) {
       return;
     }
 
+    if (await handleElyseComparison(req, res, pathname)) return;
+
     if (pathname.startsWith('/api/v4/')) {
       if (await handleV4Workbench(req, res)) return;
     }
@@ -320,6 +328,11 @@ function startPreviewServer(options = {}) {
     // ── Component Workbench Route ───────────────────────────────────────────
     if (pathname === '/workbench') {
       const client = (urlObj && urlObj.searchParams.get('client')) || 'marcionilio-oliveira';
+      if (client === 'elyse-pilot') {
+        res.writeHead(302, { Location: '/workbench/elyse' });
+        res.end();
+        return;
+      }
       const target = (urlObj && urlObj.searchParams.get('target')) || 'WorkStage';
       res.writeHead(302, {
         'Location': `/clientes/${encodeURIComponent(client)}/site/index.html?workbench=${encodeURIComponent(target)}&skipIntro=1`

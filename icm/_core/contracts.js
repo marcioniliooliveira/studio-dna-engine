@@ -7,6 +7,10 @@
  */
 
 const { z } = require('zod');
+const { MechanismContractsSchema, MechanismEvidenceSchema, MechanismSchema,
+  MechanismDerivationSchema } = require('./mechanism-contracts');
+const { MechanismCaptureSchema } = require('./mechanism-capture');
+const { MechanismArtDirectionSchema, HumanDirectionApprovalSchema } = require('./art-direction-contract');
 
 const STAGES = {
   STAGE_01_REFERENCE_SELECTION: '01-reference-selection',
@@ -366,6 +370,94 @@ const DnaIrInvariantSchema = z.looseObject({
   rule: z.string().optional()
 });
 
+const MotionTrackSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  targetSelector: z.string().min(1),
+  pseudoElement: z.string().optional(),
+  driver: z.enum(['time', 'scroll', 'view', 'unknown']),
+  timing: z.object({
+    durationMs: z.number().nonnegative().optional(),
+    delayMs: z.number().optional(),
+    endDelayMs: z.number().optional(),
+    iterations: z.union([z.number().nonnegative(), z.literal('infinite')]).optional(),
+    iterationStart: z.number().nonnegative().optional(),
+    direction: z.string().optional(),
+    fill: z.string().optional(),
+    easing: z.string().optional()
+  }),
+  keyframes: z.array(z.object({
+    offset: NormalizedUnitSchema.nullable(),
+    properties: z.record(z.string(), z.union([z.string(), z.number(), z.null()]))
+  }))
+});
+
+const ScrollTrackSchema = z.object({
+  targetSelector: z.string().min(1),
+  rangeSelector: z.string().min(1),
+  scrollContainerSelector: z.string().regex(/\S/).optional(),
+  startY: z.number().nonnegative(),
+  endY: z.number().nonnegative(),
+  sampling: z.object({
+    strategy: z.literal('adaptive'),
+    tolerancePx: z.number().nonnegative(),
+    probes: z.number().int().positive(),
+    maxResidualPx: z.number().nonnegative()
+  }).refine(sampling => sampling.maxResidualPx <= sampling.tolerancePx, 'Adaptive probes must meet the capture tolerance').optional(),
+  samples: z.array(z.object({
+    progress: NormalizedUnitSchema,
+    translateXPx: z.number()
+  })).min(2).refine(samples => samples[0].progress === 0 && samples.at(-1).progress === 1 &&
+    samples.every((sample, i) => i === 0 || sample.progress > samples[i - 1].progress),
+  'Scroll samples must increase from 0 to 1')
+}).refine(track => track.endY > track.startY, 'Scroll track range must be positive');
+
+const InteractionChangeSchema = z.object({
+  selector: z.string().min(1),
+  attributes: z.array(z.object({
+    name: z.string().regex(/^(aria-[a-z]+|data-state|hidden|open)$/),
+    before: z.string().nullable(),
+    after: z.string().nullable()
+  })),
+  classes: z.array(z.object({
+    name: z.string().regex(/^\S+$/),
+    before: z.boolean(),
+    after: z.boolean()
+  }))
+});
+
+const InteractionStateSchema = z.object({
+  type: z.enum(['click', 'scroll']),
+  selector: z.string().min(1),
+  top: z.number().optional(),
+  sequence: z.number().int().nonnegative().optional(),
+  fromTop: z.number().optional(),
+  gaps: z.array(z.string()).optional(),
+  changes: z.array(InteractionChangeSchema).optional(),
+  observations: z.array(z.discriminatedUnion('found', [
+    z.object({ selector: z.string().min(1), found: z.literal(false) }),
+    z.object({
+      selector: z.string().min(1),
+      found: z.literal(true),
+      visible: z.boolean(),
+      scrollTop: z.number(),
+      text: z.string(),
+      attributes: z.record(z.string(), z.string().nullable()).optional(),
+      classes: z.record(z.string(), z.boolean()).optional(),
+      translateXPx: z.number().nullable().optional()
+    })
+  ]))
+});
+
+const KineticScenarioSchema = z.object({
+  id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
+  scopeSelector: z.string().regex(/\S/),
+  viewport: z.object({ width: z.number().int().positive(), height: z.number().int().positive() }),
+  plannedSteps: z.number().int().positive(),
+  candidates: z.array(z.object({ selector: z.string().regex(/\S/), type: z.enum(['scroll', 'click']) })),
+  truncated: z.boolean()
+});
+
 const DnaIrSchema = z.looseObject({
   schemaVersion: z.string().regex(SEMVER_PATTERN, 'schemaVersion inválido, esperado semver (ex: "0.1.0")'),
   specimen: z.string().refine((val) => val.trim().length > 0, {
@@ -375,6 +467,12 @@ const DnaIrSchema = z.looseObject({
   sections: z.array(DnaIrSectionSchema),
   parameters: z.array(DnaIrParameterSchema),
   bindings: z.array(DnaIrBindingSchema),
+  motionTracks: z.array(MotionTrackSchema).optional(),
+  scrollTracks: z.array(ScrollTrackSchema).optional(),
+  interactionStates: z.array(InteractionStateSchema).optional(),
+  kineticScenario: KineticScenarioSchema.optional(),
+  mechanismContracts: MechanismContractsSchema.optional(),
+  mechanismCapture: MechanismCaptureSchema.optional(),
   constraints: z.array(ConstraintItemSchema),
   invariants: z.array(DnaIrInvariantSchema),
   provenance: z.record(z.string(), z.unknown()).optional()
@@ -475,6 +573,25 @@ function validateDnaIr(ir) {
   );
 }
 
+function validateMechanismContracts(input) {
+  return runSchemaValidation(MechanismContractsSchema, input, 'Mechanism contracts must be an object');
+}
+
+// Describes recorded evidence only. Runtime conformance and generation approval are separate gates.
+function getDnaIrMechanismCoverage(ir) {
+  const validation = validateDnaIr(ir);
+  if (!validation.valid) throw new TypeError(validation.error);
+  const bundle = ir.mechanismContracts;
+  if (!bundle) return { status: 'legacy', mechanisms: 0, evidence: 0, unresolvedMechanismIds: [], pendingDerivationIds: [] };
+  const unresolved = new Set(['inferred', 'unknown', 'unsupported']);
+  const unresolvedMechanismIds = bundle.mechanisms.filter(mechanism =>
+    unresolved.has(mechanism.qualification.status) || mechanism.parameters.some(parameter =>
+      unresolved.has(parameter.qualification.status))).map(mechanism => mechanism.id);
+  const status = !bundle.mechanisms.length ? 'unqualified' : unresolvedMechanismIds.length ? 'partial' : 'documented';
+  return { status, mechanisms: bundle.mechanisms.length, evidence: bundle.evidence.length,
+    unresolvedMechanismIds, pendingDerivationIds: bundle.derivations.filter(item => item.decision.status !== 'approved').map(item => item.id) };
+}
+
 /**
  * Validador formal do Mutation Specification Schema
  */
@@ -504,6 +621,13 @@ module.exports = {
   ReferenceGenomeDonorsSchema,
   ReferenceGenomeSchema,
   DnaIrSchema,
+  MechanismContractsSchema,
+  MechanismCaptureSchema,
+  MechanismArtDirectionSchema,
+  HumanDirectionApprovalSchema,
+  MechanismEvidenceSchema,
+  MechanismSchema,
+  MechanismDerivationSchema,
   CapabilityGraphSchema,
   MutationBudgetSchema,
   MutationSchema,
@@ -512,6 +636,8 @@ module.exports = {
   extractAuthorizedRefSlugs,
   validateCapabilityGraph,
   validateDnaIr,
+  validateMechanismContracts,
+  getDnaIrMechanismCoverage,
   validateMutation,
   validateConstraintGraph
 };

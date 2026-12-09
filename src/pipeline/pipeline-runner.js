@@ -3,9 +3,11 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { ExecutionLedger } = require('../orchestration/execution-ledger');
 const { resolveWorkspacePaths } = require('../config/workspace');
-const { compileAndWriteDnaIr } = require('../extractors/dna-ir-compiler');
+const { compileAndWriteDnaIr, assertCapturePreserved } = require('../extractors/dna-ir-compiler');
 const { compileAndWriteIngestionBrief } = require('../extractors/ingestion-brief');
 const { captureKineticTimeline: defaultCaptureKineticTimeline } = require('../extractors/kinetic-capture');
+const { hasVersionedEvidence, writeDnaIrL1, loadCompilerContext, verifyDnaIrReference } = require('./compiler-context');
+const { writeMechanismDirection } = require('../design/mechanism-art-direction');
 
 const VALID_MODES = new Set(['all', 'clone', 'dna', 'ui']);
 
@@ -222,6 +224,10 @@ function createPipelineRunner(dependencies) {
     let dnaIr = null;
     let dnaIrPath = null;
     let dnaIrHash = null;
+    let compilerContext = null;
+    let l1Ref = null;
+    let l1Path = null;
+    let mechanismDirection = null;
     let ingestionBriefPath = null;
     let ingestionBriefBytes = null;
 
@@ -278,7 +284,9 @@ function createPipelineRunner(dependencies) {
     const shouldCaptureKinetic =
       !kineticIr &&
       (mode === 'all' || mode === 'dna' || mode === 'ui') &&
-      (typeof dependencies.captureKineticTimeline === 'function' || options.enableTimeMachine === true);
+      (typeof dependencies.captureKineticTimeline === 'function' ||
+        options.enableTimeMachine === true || options.kineticActions !== undefined ||
+        options.kineticScrollTracks !== undefined || options.kineticScenario !== undefined);
 
     if (shouldCaptureKinetic) {
       const captureFn = typeof dependencies.captureKineticTimeline === 'function'
@@ -292,6 +300,10 @@ function createPipelineRunner(dependencies) {
           timeoutMs: options.kineticTimeoutMs,
           settleMs: options.kineticSettleMs,
           scrollSteps: options.kineticScrollSteps,
+          actions: options.kineticActions,
+          scrollTracks: options.kineticScrollTracks,
+          scenario: options.kineticScenario,
+          discovery: options.discovery ?? config.discovery,
           config
         })
       ));
@@ -312,39 +324,57 @@ function createPipelineRunner(dependencies) {
           : null;
         const targetDnaIrPath = path.join(masterFolder, 'dna-ir.json');
 
-        const compiled = compileDnaIrWriter(
-          {
-            specimen: siteName,
-            tokens: tokensPayload,
-            kineticIr,
-            motionContract,
-            uiUxData: isPlainObject(uiUxData) ? uiUxData : null,
-            provenance: {
-              sourceUrl: url,
-              framework: (siteInfo && siteInfo.framework) || null,
-              siteType: (siteInfo && siteInfo.siteType) || null
-            }
-          },
-          targetDnaIrPath
-        );
+        const compilationInput = {
+          specimen: siteName,
+          tokens: tokensPayload,
+          kineticIr,
+          motionContract,
+          uiUxData: isPlainObject(uiUxData) ? uiUxData : null,
+          mechanismContracts: options.mechanismContracts,
+          provenance: {
+            sourceUrl: url,
+            framework: (siteInfo && siteInfo.framework) || null,
+            siteType: (siteInfo && siteInfo.siteType) || null
+          }
+        };
+        let compiled = compileDnaIrWriter(compilationInput, targetDnaIrPath);
+        if (options.mechanismDirection !== undefined && !compiled.l1Ref) compiled = { ...compiled, ...writeDnaIrL1(compiled.dnaIr, masterFolder) };
+        assertCapturePreserved(compilationInput, compiled.dnaIr);
+        if (hasVersionedEvidence(compiled.dnaIr) && !compiled.l1Ref) throw new Error('Versioned L1 reference missing for mechanism evidence');
+        const context = compiled.l1Ref ? loadCompilerContext({ rootDir: masterFolder, l1Ref: compiled.l1Ref }) : null;
+        if (context) verifyDnaIrReference(compiled.dnaIr, context.l1Ref);
 
         if (vaultSpecimenDir) {
           fs.mkdirSync(vaultSpecimenDir, { recursive: true });
+          if (context) writeDnaIrL1(context.dnaIr, vaultSpecimenDir);
           fs.copyFileSync(compiled.outputPath, path.join(vaultSpecimenDir, 'dna-ir.json'));
         }
 
-        return compiled;
+        return { ...compiled, compilerContext: context };
       });
 
       dnaIr = dnaCompileResult.dnaIr;
       dnaIrPath = dnaCompileResult.outputPath;
       dnaIrHash = dnaCompileResult.hash;
+      compilerContext = dnaCompileResult.compilerContext;
+      l1Ref = dnaCompileResult.l1Ref ?? null;
+      l1Path = dnaCompileResult.l1Path ?? null;
+
+      if (options.mechanismDirection !== undefined) {
+        mechanismDirection = await runStage('draft-mechanism-direction', () => {
+          const draft = writeMechanismDirection({ ...options.mechanismDirection, compilerContext, rootDir: masterFolder });
+          if (vaultSpecimenDir) writeMechanismDirection({ ...options.mechanismDirection, compilerContext, rootDir: vaultSpecimenDir });
+          return draft;
+        });
+      }
 
       const briefCompileResult = await runStage('compile-ingestion-brief', () => {
         const targetBriefPath = path.join(masterFolder, 'INGESTION_BRIEF.md');
         const brief = compileBriefWriter(
           {
             dnaIr,
+            ...(l1Ref ? { l1Ref } : {}),
+            ...(mechanismDirection ? { artDirectionRef: mechanismDirection.ref } : {}),
             objective: options.ingestionObjective,
             priorities: options.ingestionPriorities,
             hardConstraints: options.ingestionHardConstraints,
@@ -374,6 +404,8 @@ function createPipelineRunner(dependencies) {
         dna,
         uiUxData,
         dnaIr,
+        compilerContext,
+        mechanismDirection,
         dnaIrPath,
         ingestionBriefPath,
         outputPath: path.join(masterFolder, 'MASTER_SPEC.md')
@@ -414,6 +446,10 @@ function createPipelineRunner(dependencies) {
       dnaIr,
       dnaIrPath,
       dnaIrHash,
+      compilerContext,
+      l1Ref,
+      l1Path,
+      mechanismDirection,
       ingestionBriefPath,
       ingestionBriefBytes
     };

@@ -679,24 +679,27 @@ function buildVariantStandaloneHtml({
     .vx-variant-pill {
       position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 40;
       display: inline-flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px);
-      padding: 7px 14px; border-radius: 999px; border: 1px solid ${line};
+      padding: 6px 14px; border-radius: 999px; border: 1px solid ${line};
       background: ${btnBg}; color: ${fg}; font-size: 12px; line-height: 1.25;
       box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.25); white-space: nowrap;
     }
-    .vx-variant-pill a { color: inherit; text-decoration: none; border-bottom: 1px solid ${line}; padding-bottom: 1px; }
-    .vx-variant-pill .vx-variant-hash { opacity: 0.6; font-variant-numeric: tabular-nums; font-size: 11px; }
+    .vx-variant-pill a {
+      color: inherit; text-decoration: none; border-bottom: 1px solid ${line};
+      min-height: 28px; display: inline-flex; align-items: center; padding: 2px 4px;
+    }
+    .vx-variant-pill .vx-variant-hash { opacity: 0.78; font-variant-numeric: tabular-nums; font-size: 11px; }
     @media (max-width: 760px) { .vx-variant-pill { top: auto; bottom: 86px; font-size: 11px; } .vx-variant-pill .vx-variant-hash { display: none; } }
   </style>
   <script>
     window.__HERO_SETTLED__ = true;
-    window.__EXIT_VORTEX_TO_START__ = function() { window.location.href = "../../../site/index.html"; };
+    window.__EXIT_VORTEX_TO_START__ = function() { window.location.href = "/index.html"; };
     window.__VORTEX_CONFIG__ = ${serializedCfg};
   </script>
 </head>
 <body data-variant="${cfg.variantId}" data-spec-hash="${bundle.specHash}">
   <h1 class="vx-sr" style="font-family: 'Instrument Serif', serif;">${cfg.variantTitle} — ${LOCKED_CLIENT_P0.brandName}</h1>
   <div class="vx-variant-pill" role="region" aria-label="Variante ativa">
-    <a href="../../../site/vortex-lab.html?variant=${bundle.preset.key}">← Comparador Lab</a>
+    <a href="/vortex-lab.html?variant=${bundle.preset.key}">← Comparador Lab</a>
     <strong>${cfg.variantTitle}</strong>
     <span class="vx-variant-hash">#${bundle.specHash.slice(0, 8)}</span>
   </div>

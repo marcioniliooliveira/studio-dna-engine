@@ -65,9 +65,23 @@ jobs:
       - name: Run automated test suite
         run: npm test
 
+  h02-promotion:
+    name: H02 Promotion Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run gate:h02-promotion
+
   docker-build:
     name: Docker Build & Smoke Test
-    needs: [lint, test]
+    needs: [lint, test, h02-promotion]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

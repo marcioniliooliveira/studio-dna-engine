@@ -13,6 +13,11 @@
 const fs = require('fs');
 const path = require('path');
 const { validateDnaIr } = require('../../icm/_core/contracts');
+const { sanitizeUntrustedText } = require('../utils/untrusted-data-guard');
+const { summarizeReferenceCoverage } = require('./reference-coverage');
+const { hasVersionedEvidence, describeDnaIrL1, verifyDnaIrReference, writeDnaIrL1,
+  summarizeCapture, loadCompilerContext } = require('../pipeline/compiler-context');
+const { verifyMechanismDirectionRef, loadMechanismDirection } = require('../design/mechanism-art-direction');
 
 const MAX_BRIEF_BYTES = 2048;
 const MIN_ALLOWED_BYTES = 512;
@@ -97,6 +102,7 @@ function deriveKeepTransformKill(dnaIr, overrides = {}) {
 
 function renderBriefMarkdown({
   specimen,
+  sourceNotice,
   objective,
   priorities,
   hardConstraints,
@@ -116,6 +122,7 @@ function renderBriefMarkdown({
   return [
     `# INGESTION BRIEF (L0) — ${specimen}`,
     '',
+    ...(sourceNotice ? [sourceNotice, ''] : []),
     '## OBJECTIVE',
     objective,
     '',
@@ -145,6 +152,8 @@ function renderBriefMarkdown({
  */
 function compileIngestionBrief({
   dnaIr,
+  l1Ref,
+  artDirectionRef,
   objective,
   priorities = DEFAULT_PRIORITIES,
   hardConstraints = DEFAULT_HARD_CONSTRAINTS,
@@ -163,18 +172,56 @@ function compileIngestionBrief({
     throw new Error(`[Ingestion Brief] dnaIr inválido (fail-closed): ${validation.error}`);
   }
 
-  const specimen = dnaIr.specimen.trim();
+  const resolvedL1 = hasVersionedEvidence(dnaIr) || l1Ref !== undefined
+    ? verifyDnaIrReference(dnaIr, l1Ref ?? describeDnaIrL1(dnaIr)) : null;
+  const capture = summarizeCapture(dnaIr);
+  let sourceNotice = resolvedL1 ? `L1: [DNA-IR v${resolvedL1.dnaIrSchemaVersion}](${resolvedL1.path})\n` +
+    `${resolvedL1.digest}\nCapture: ${capture.status}; ${capture.sources} sources, ${capture.snapshots} snapshots, ${capture.gaps} gaps. Rendering unverified.` : null;
+  if (artDirectionRef !== undefined) {
+    const direction = verifyMechanismDirectionRef(artDirectionRef, resolvedL1);
+    sourceNotice += `\nDirection: [pending human approval](${direction.path})`;
+  }
+  const safeSpecimen = sanitizeUntrustedText(dnaIr.specimen, { singleLine: true }) || 'specimen';
+  const specimen = sourceNotice ? truncateUtf8(safeSpecimen, artDirectionRef ? 32 : 80) : safeSpecimen;
+  if (sourceNotice && utf8ByteLength(`# INGESTION BRIEF (L0) — ${specimen}\n\n${sourceNotice}\n\n`) > maxBytes - 32) {
+    throw new Error('[Ingestion Brief] maxBytes cannot retain the required L1 reference and coverage notice');
+  }
   const resolvedObjective =
-    (typeof objective === 'string' && objective.trim()) ||
+    (typeof objective === 'string' && sanitizeUntrustedText(objective, { singleLine: true })) ||
     `Recompose "${specimen}" from orthogonal DNA-IR preserving motion craft while diverging structurally from the raw clone.`;
 
   const activeCaps = Object.entries(dnaIr.capabilities || {})
     .filter(([, cap]) => cap && cap.active)
-    .map(([name, cap]) => (cap.driver ? `${name}(${cap.driver})` : name))
+    .map(([name, cap]) => {
+      const safeName = sanitizeUntrustedText(name, { singleLine: true });
+      const safeDriver = cap.driver ? sanitizeUntrustedText(cap.driver, { singleLine: true }) : '';
+      return safeDriver ? `${safeName}(${safeDriver})` : safeName;
+    })
     .sort();
 
-  const sectionIds = (dnaIr.sections || []).map((s) => s.id);
+  const sectionIds = (dnaIr.sections || []).map((s) => sanitizeUntrustedText(s.id, { singleLine: true }));
   const adapters = Array.from(new Set((dnaIr.bindings || []).map((b) => b.adapter))).sort();
+  const rootScrollStatus = dnaIr.provenance?.rootScroll?.status;
+  const rootScrollNotice = ['partial', 'unavailable'].includes(rootScrollStatus)
+    ? `Root scroll coverage is ${rootScrollStatus}. Treat unobserved positions as unverified.`
+    : null;
+  const coverage = dnaIr.provenance?.referenceCoverage && summarizeReferenceCoverage(dnaIr.provenance.referenceCoverage);
+  const coverageNotice = coverage && `Coverage: ${coverage.relevant} relevant; ${coverage.inputs.absent} absent ` +
+    `and ${coverage.inputs.generic} generic in the variant brief. ${coverage.recovery.observed} runtime recovered; ` +
+    `${coverage.recovery.partial} partial. See referenceCoverage in DNA-IR.`;
+  const coverageFocus = coverage?.focus.length ? `Recovery focus: ${coverage.focus.join(', ')}.` : null;
+  const scenario = dnaIr.kineticScenario;
+  let scenarioNotice;
+  if (scenario) {
+    const reached = (dnaIr.interactionStates ?? []).filter(step => step.gaps?.length === 0 &&
+      Number.isInteger(step.sequence) && step.sequence < scenario.plannedSteps);
+    const capturedSteps = new Set(reached.map(step => step.sequence)).size;
+    const exercised = new Set(reached.map(step => `${step.type}:${step.selector}`));
+    const pending = scenario.candidates.filter(item => !exercised.has(`${item.type}:${item.selector}`)).length;
+    scenarioNotice = `Scenario ${scenario.id}: ${capturedSteps}/${scenario.plannedSteps} steps captured. ` +
+      `${pending}/${scenario.candidates.length} detected targets unexercised${scenario.truncated ? ' (scan capped)' : ''}. ` +
+      'See the replay report for runtime verification.';
+  }
 
   const ktk = deriveKeepTransformKill(dnaIr, { keep, transform, kill });
 
@@ -189,6 +236,10 @@ function compileIngestionBrief({
   let markdown = '';
   for (const cfg of compactAttempts) {
     const profileLines = [
+      ...(coverageNotice ? [coverageNotice] : []),
+      ...(coverageFocus ? [coverageFocus] : []),
+      ...(scenarioNotice ? [scenarioNotice] : []),
+      ...(rootScrollNotice ? [rootScrollNotice] : []),
       `Capabilities: ${summarizeList(activeCaps, cfg.capLimit)}`,
       `Sections (${sectionIds.length}): ${summarizeList(sectionIds, cfg.secLimit)}`,
       `Params/Bindings: ${(dnaIr.parameters || []).length} params, ${(dnaIr.bindings || []).length} bindings [${summarizeList(adapters, 5)}]`
@@ -196,6 +247,7 @@ function compileIngestionBrief({
 
     markdown = renderBriefMarkdown({
       specimen,
+      sourceNotice,
       objective: resolvedObjective,
       priorities: priorities.slice(0, cfg.prioLimit),
       hardConstraints: hardConstraints.slice(0, cfg.constraintLimit),
@@ -230,12 +282,17 @@ function compileAndWriteIngestionBrief(input, outputPath) {
   const markdown = compileIngestionBrief(input);
   const resolved = path.resolve(outputPath);
   fs.mkdirSync(path.dirname(resolved), { recursive: true });
+  const versioned = hasVersionedEvidence(input.dnaIr) || input.l1Ref !== undefined
+    ? writeDnaIrL1(input.dnaIr, path.dirname(resolved)) : null;
+  if (input.artDirectionRef) loadMechanismDirection({ rootDir: path.dirname(resolved), ref: input.artDirectionRef,
+    compilerContext: loadCompilerContext({ rootDir: path.dirname(resolved), l1Ref: versioned.l1Ref }) });
   fs.writeFileSync(resolved, markdown, 'utf8');
 
   return {
     markdown,
     outputPath: resolved,
-    byteLength: utf8ByteLength(markdown)
+    byteLength: utf8ByteLength(markdown),
+    ...(versioned ?? {})
   };
 }
 

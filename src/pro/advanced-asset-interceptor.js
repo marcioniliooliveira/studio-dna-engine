@@ -12,6 +12,7 @@ const ADVANCED_PRELOAD_SNIFFER_SCRIPT = `
   g.__ICM_REGISTRY__ = {
     shaders: [],
     canvases: [],
+    webglContexts: new Set(),
     createdBlobUrls: new Map()
   };
 
@@ -31,13 +32,15 @@ const ADVANCED_PRELOAD_SNIFFER_SCRIPT = `
     const origGetContext = proto.getContext;
     proto.getContext = function(contextType, contextAttributes) {
       let attrs = contextAttributes || {};
-      if (contextType === 'webgl' || contextType === 'webgl2' || contextType === 'experimental-webgl') {
+      const isWebgl = contextType === 'webgl' || contextType === 'webgl2' || contextType === 'experimental-webgl';
+      if (isWebgl) {
         attrs = Object.assign({}, attrs, {
           preserveDrawingBuffer: true,
           powerPreference: 'high-performance'
         });
       }
       const ctx = origGetContext.call(this, contextType, attrs);
+      if (ctx && isWebgl) g.__ICM_REGISTRY__.webglContexts.add(ctx);
       if (ctx && g.__ICM_REGISTRY__ && !g.__ICM_REGISTRY__.canvases.includes(this)) {
         g.__ICM_REGISTRY__.canvases.push(this);
         if (this.setAttribute) {

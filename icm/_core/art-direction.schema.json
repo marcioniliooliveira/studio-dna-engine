@@ -1,0 +1,824 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "kind": {
+      "type": "string",
+      "const": "mechanism-art-direction"
+    },
+    "status": {
+      "type": "string",
+      "const": "pending"
+    },
+    "clientScope": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "kind": {
+          "type": "string",
+          "const": "dna-ir"
+        },
+        "dnaIrSchemaVersion": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^l1\\/dna-ir\\.v[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?\\.[a-f0-9]{64}\\.json$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "byteLength": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "dnaIrSchemaVersion",
+        "path",
+        "digest",
+        "byteLength"
+      ],
+      "additionalProperties": false
+    },
+    "brief": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/__schema0"
+      }
+    },
+    "thesis": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "mechanisms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "mechanismId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "unresolved",
+              "preserve",
+              "adapt",
+              "replace",
+              "omit",
+              "repair"
+            ]
+          },
+          "targetRole": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedGain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "acceptance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "p0": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "parameterId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "origin": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "l1",
+                        "brief",
+                        "direction"
+                      ]
+                    },
+                    "pointer": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "pointer"
+                  ],
+                  "additionalProperties": false
+                },
+                "checkId": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "intent": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "compilerBinding": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "paramId": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "encoding": {
+                          "type": "string",
+                          "enum": [
+                            "json",
+                            "number",
+                            "css-value"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "paramId",
+                        "encoding"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "value": {
+                  "$ref": "#/definitions/__schema1"
+                }
+              },
+              "required": [
+                "id",
+                "parameterId",
+                "unit",
+                "origin",
+                "checkId",
+                "intent",
+                "compilerBinding",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "p1": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "parameterId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "origin": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "l1",
+                            "brief",
+                            "direction"
+                          ]
+                        },
+                        "pointer": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "pointer"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "checkId": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "intent": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "compilerBinding": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "paramId": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "encoding": {
+                              "type": "string",
+                              "enum": [
+                                "json",
+                                "number",
+                                "css-value"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "paramId",
+                            "encoding"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "expectedGain": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "risk": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "dependencies": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "parameterId",
+                    "unit",
+                    "origin",
+                    "checkId",
+                    "intent",
+                    "compilerBinding",
+                    "expectedGain",
+                    "risk",
+                    "dependencies",
+                    "min",
+                    "max"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "parameterId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "origin": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "l1",
+                            "brief",
+                            "direction"
+                          ]
+                        },
+                        "pointer": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "pointer"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "checkId": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "intent": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "compilerBinding": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "paramId": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "encoding": {
+                              "type": "string",
+                              "enum": [
+                                "json",
+                                "number",
+                                "css-value"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "paramId",
+                            "encoding"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "expectedGain": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "risk": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "dependencies": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "allowedValues": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/__schema2"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "parameterId",
+                    "unit",
+                    "origin",
+                    "checkId",
+                    "intent",
+                    "compilerBinding",
+                    "expectedGain",
+                    "risk",
+                    "dependencies",
+                    "allowedValues"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "mechanismId",
+          "disposition",
+          "targetRole",
+          "intent",
+          "expectedGain",
+          "risk",
+          "acceptance",
+          "p0",
+          "p1"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "contentMap": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "mechanismIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "sourceTargetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "targetSlot": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image",
+              "video",
+              "audio",
+              "data"
+            ]
+          },
+          "intent": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "cardinality": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "min",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          "reusePolicy": {
+            "type": "string",
+            "enum": [
+              "forbid",
+              "allow"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "image",
+                    "video",
+                    "audio",
+                    "data"
+                  ]
+                },
+                "clientScope": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "availability": {
+                  "type": "string",
+                  "enum": [
+                    "available",
+                    "missing",
+                    "unknown"
+                  ]
+                },
+                "value": {
+                  "$ref": "#/definitions/__schema3"
+                }
+              },
+              "required": [
+                "kind",
+                "clientScope",
+                "availability",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "mechanismIds",
+          "sourceTargetIds",
+          "targetSlot",
+          "kind",
+          "intent",
+          "cardinality",
+          "reusePolicy",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "captureId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "targetKey": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "captureId",
+          "targetKey",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "status",
+    "clientScope",
+    "source",
+    "brief",
+    "thesis",
+    "mechanisms",
+    "contentMap",
+    "exclusions",
+    "revision"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/__schema0"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/__schema0"
+          }
+        }
+      ]
+    },
+    "__schema1": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/__schema1"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/__schema1"
+          }
+        }
+      ]
+    },
+    "__schema2": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/__schema2"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/__schema2"
+          }
+        }
+      ]
+    },
+    "__schema3": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/__schema3"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/__schema3"
+          }
+        }
+      ]
+    }
+  },
+  "$id": "urn:studio-dna:mechanism-art-direction:1",
+  "title": "Mechanism art direction v1"
+}

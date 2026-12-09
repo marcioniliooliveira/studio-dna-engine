@@ -1,7 +1,8 @@
 # Project Status — Studio DNA Engine v3.0
 
-> Evidence snapshot: 2026-11-06  
-> Current maturity: `verified candidate` (Consolidated Production Trunk)
+> Current snapshot: 2026-12-09 — `experimental`.
+> Active roadmap: [Workflow por mecanismos, incrementos 1–8](plano-correcao-workflow.md).
+> Incrementos 1–4 têm evidência em fixtures locais; conformidade visual integral, autorização unificada e generalização permanecem pendentes. As certificações abaixo são registros históricos de escopos e revisões anteriores, não uma promoção deste snapshot.
 
 This document records the observed runtime state of the Studio DNA engine, verified by automated test suites and immutable artifacts. Claims follow the **Truth Protocol** (`AGENTS.md`): status claims are updated only when verified by executable evidence.
 
