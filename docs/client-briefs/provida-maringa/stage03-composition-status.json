@@ -1,0 +1,21 @@
+{
+  "schema": "provida.icm-stage-03-status.v1",
+  "stage": "03-slot-composition",
+  "client": "provida-maringa",
+  "status": "content-draft-ready-for-review",
+  "inputs": {
+    "clientDossier": "01-conteudo-website.md",
+    "brandSpec": "missing",
+    "referenceContentSlots": "not-in-vault; measured 13 homepage sections in medida-copy-origem.json"
+  },
+  "checks": {
+    "slotsMapped": 13,
+    "faqPairs": 6,
+    "clientCopyNoReferenceBrand": true,
+    "clientCopyNoEuros": true,
+    "referenceBudgetWithin15": 3,
+    "blankSourceBlocks": 5,
+    "documentedSemanticDeviations": 5
+  },
+  "output": "content-slots-provida.json"
+}

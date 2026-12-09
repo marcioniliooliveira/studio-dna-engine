@@ -1,0 +1,76 @@
+{
+  "source": "https://www.voldogfood.com/",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "capturedAt": "2026-12-09T15:12:18.253Z",
+  "method": "DOM innerText per .et_pb_section, whitespace collapsed",
+  "sections": [
+    {
+      "index": 1,
+      "characters": 53,
+      "words": 8
+    },
+    {
+      "index": 2,
+      "characters": 188,
+      "words": 30
+    },
+    {
+      "index": 3,
+      "characters": 0,
+      "words": 0
+    },
+    {
+      "index": 4,
+      "characters": 1695,
+      "words": 293
+    },
+    {
+      "index": 5,
+      "characters": 0,
+      "words": 0
+    },
+    {
+      "index": 6,
+      "characters": 648,
+      "words": 101
+    },
+    {
+      "index": 7,
+      "characters": 0,
+      "words": 0
+    },
+    {
+      "index": 8,
+      "characters": 505,
+      "words": 87
+    },
+    {
+      "index": 9,
+      "characters": 0,
+      "words": 0
+    },
+    {
+      "index": 10,
+      "characters": 3675,
+      "words": 639
+    },
+    {
+      "index": 11,
+      "characters": 0,
+      "words": 0
+    },
+    {
+      "index": 12,
+      "characters": 101,
+      "words": 19
+    },
+    {
+      "index": 13,
+      "characters": 799,
+      "words": 110
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "schema": "provida.content-slots.v1",
+  "client": "provida-maringa",
+  "pageType": "landing-servicos",
+  "marketplace": false,
+  "reference": "https://www.voldogfood.com/",
+  "sourceCopyMeasures": "medida-copy-origem.json; DOM innerText, viewport 1440×900",
+  "dossier": {
+    "file": "01-conteudo-website.md",
+    "sha256": "D0916CC2FCEB7E83FDC85E2B8651909E5E1EC0658B716C359105D3E2E0739FA3"
+  },
+  "constraints": {
+    "brandSpec": "ausente; não definir cores/fontes",
+    "clientMedia": "aguarda arquivos próprios autorizados",
+    "commerce": "sem busca, catálogo, preços, estoque, compra, carrinho ou checkout",
+    "reviews": "não publicar sem fonte/autorização",
+    "appointment": "CTA consulta equipe; não confirma vaga"
+  },
+  "sections": [
+    {
+      "n": 1,
+      "id": "hero",
+      "label": "Abertura",
+      "copy": [
+        "PróVida Pet Store",
+        "Banho e tosa em Maringá",
+        "Consulte horários"
+      ],
+      "media": "Foto/vídeo próprio autorizado de cão e gato; mídia Voldog proibida.",
+      "sourceChars": 53,
+      "range": {
+        "min": 45,
+        "max": 61
+      },
+      "copyChars": 59,
+      "budgetStatus": "dentro-de-15-por-cento",
+      "links": {
+        "primary": "https://wa.me/5544999461078"
+      }
+    },
+    {
+      "n": 2,
+      "id": "orientacao",
+      "label": "Orientação",
+      "copy": [
+        "Qual cuidado você procura?",
+        "Escolha o atendimento",
+        "Banho para cão",
+        "Banho para gato",
+        "Tosa",
+        "Hidratação",
+        "Spa",
+        "A equipe orienta sobre horários e detalhes.",
+        "Fale com a loja"
+      ],
+      "interaction": "Escolha do serviço prepara uma consulta pelo WhatsApp; não reserva horário nem informa preço.",
+      "sourceChars": 188,
+      "range": {
+        "min": 159,
+        "max": 217
+      },
+      "copyChars": 159,
+      "budgetStatus": "dentro-de-15-por-cento",
+      "whatsappMessageTemplate": "Olá! Gostaria de consultar {atendimento} para meu pet. Há horários disponíveis?"
+    },
+    {
+      "n": 3,
+      "id": "onda-entrada",
+      "label": "Onda de entrada",
+      "copy": [],
+      "media": "Transição gráfica própria. Paleta aguarda brand-spec.",
+      "sourceChars": 0,
+      "range": null,
+      "copyChars": 0,
+      "budgetStatus": "sem-copy-na-origem"
+    },
+    {
+      "n": 4,
+      "id": "servicos",
+      "label": "Serviços",
+      "copy": [
+        "Cuidados para cães e gatos",
+        "Banho para cães",
+        "A equipe considera a pelagem do seu cão na escolha dos produtos e da técnica de banho. Consulte um horário para o seu pet.",
+        "Tosa",
+        "A PróVida oferece tosa adaptada à raça. Conte à equipe como você costuma cuidar da pelagem e qual corte procura.",
+        "Banho para gatos",
+        "A loja oferece banho para gatos com produtos próprios para felinos. Fale com a equipe sobre a primeira visita do seu gato.",
+        "Hidratação",
+        "Consulte as opções de hidratação da pelagem e pergunte se é possível incluir o serviço na próxima visita.",
+        "Spa para pets",
+        "O spa reúne ofurô, música, aromas e cromoterapia. Consulte a equipe para conhecer as opções disponíveis para seu pet."
+      ],
+      "deviation": "A origem é uma grade de produtos com 293 palavras, preços, variantes e add-to-cart. A landing substitui por serviços sem inflar copy nem expor comércio.",
+      "sourceChars": 1695,
+      "range": {
+        "min": 1440,
+        "max": 1950
+      },
+      "copyChars": 672,
+      "budgetStatus": "desvio-semântico-justificado"
+    },
+    {
+      "n": 5,
+      "id": "onda-inversa-1",
+      "label": "Onda inversa",
+      "copy": [],
+      "media": "Transição gráfica própria; manter conteúdo compreensível em movimento reduzido.",
+      "sourceChars": 0,
+      "range": null,
+      "copyChars": 0,
+      "budgetStatus": "sem-copy-na-origem"
+    },
+    {
+      "n": 6,
+      "id": "estrutura-loja",
+      "label": "Estrutura da loja",
+      "copy": [
+        "Um espaço preparado para receber seu pet",
+        "Ambiente climatizado",
+        "Espaço dedicado a banho e tosa",
+        "Estacionamento próprio gratuito"
+      ],
+      "media": "Foto própria autorizada; reconfirmar atualidade dos três atributos.",
+      "deviation": "A origem contém alegações sobre benefícios nutricionais; usar somente fatos publicados sobre a unidade.",
+      "sourceChars": 648,
+      "range": {
+        "min": 550,
+        "max": 746
+      },
+      "copyChars": 124,
+      "budgetStatus": "desvio-semântico-justificado"
+    },
+    {
+      "n": 7,
+      "id": "onda-intermediaria",
+      "label": "Onda intermediária",
+      "copy": [],
+      "sourceChars": 0,
+      "range": null,
+      "copyChars": 0,
+      "budgetStatus": "sem-copy-na-origem"
+    },
+    {
+      "n": 8,
+      "id": "servicos-complementares",
+      "label": "Serviços complementares",
+      "copy": [
+        "Mais facilidades na Pet Store",
+        "Loja",
+        "Alimentos, brinquedos e acessórios para pets. Consulte a disponibilidade do item que procura.",
+        "Farmácia pet",
+        "Medicamentos e suplementos veterinários. Consulte a disponibilidade da apresentação.",
+        "Táxi pet",
+        "Consulte se o serviço atende seu bairro e confirme o valor antes de combinar."
+      ],
+      "deviation": "A origem é um carrossel de produtos com preços e compra. Esta faixa informa serviços e encaminha perguntas à equipe.",
+      "sourceChars": 505,
+      "range": {
+        "min": 429,
+        "max": 581
+      },
+      "copyChars": 313,
+      "budgetStatus": "desvio-semântico-justificado"
+    },
+    {
+      "n": 9,
+      "id": "onda-antes-faq",
+      "label": "Transição para dúvidas",
+      "copy": [],
+      "sourceChars": 0,
+      "range": null,
+      "copyChars": 0,
+      "budgetStatus": "sem-copy-na-origem"
+    },
+    {
+      "n": 10,
+      "id": "faq",
+      "label": "Perguntas frequentes",
+      "copy": [
+        "Dúvidas sobre banho e tosa",
+        "Vocês dão banho em gatos?",
+        "Sim. A PróVida Pet Store oferece banho para gatos. Para consultar a agenda, fale com a loja pelo (44) 99946-1078.",
+        "Onde levo meu pet para o banho?",
+        "O endereço informado para banho e tosa é Rua Chihiro Nakatani, 532, em Maringá. A loja informa que tem estacionamento próprio gratuito.",
+        "Qual é o horário no sábado?",
+        "O horário publicado para a Pet Store é das 9h às 13h aos sábados. Para saber se há vaga para banho nesse período, consulte a equipe.",
+        "Como consulto o preço de uma tosa?",
+        "Envie uma mensagem à Pet Store dizendo qual serviço procura e para qual pet. A equipe pode informar o valor e os horários disponíveis.",
+        "Como consulto o táxi pet?",
+        "Informe seu bairro e o dia pretendido pelo WhatsApp da loja. Peça a confirmação do trajeto e do valor antes de combinar o transporte.",
+        "Preciso de atendimento veterinário agora. Para onde vou?",
+        "A clínica PróVida atende 24 horas na Av. Doutor Alexandre Rasgulaeff, 4111A, em Maringá. O telefone da clínica é (44) 99970-4697."
+      ],
+      "deviation": "A origem combina 639 palavras, reviews e perguntas sobre BARF. Reviews da Voldog e alegações nutricionais foram removidos; ficam as seis FAQs do dossiê.",
+      "sourceChars": 3675,
+      "range": {
+        "min": 3123,
+        "max": 4227
+      },
+      "copyChars": 1012,
+      "budgetStatus": "desvio-semântico-justificado"
+    },
+    {
+      "n": 11,
+      "id": "onda-final",
+      "label": "Onda final",
+      "copy": [],
+      "sourceChars": 0,
+      "range": null,
+      "copyChars": 0,
+      "budgetStatus": "sem-copy-na-origem"
+    },
+    {
+      "n": 12,
+      "id": "cta-final",
+      "label": "Chamada final",
+      "copy": [
+        "A PróVida Pet Store está em Maringá.",
+        "Consulte horários para banho e tosa e fale com a equipe.",
+        "Fale com a loja"
+      ],
+      "links": {
+        "whatsapp": "https://wa.me/5544999461078"
+      },
+      "sourceChars": 101,
+      "range": {
+        "min": 85,
+        "max": 117
+      },
+      "copyChars": 109,
+      "budgetStatus": "dentro-de-15-por-cento"
+    },
+    {
+      "n": 13,
+      "id": "rodape",
+      "label": "Rodapé",
+      "copy": [
+        "PróVida Pet Store",
+        "Rua Chihiro Nakatani, 532, Maringá – PR",
+        "(44) 99946-1078",
+        "Segunda a sexta, 9h às 18h. Sábado, 9h às 13h. Consulte domingos e feriados.",
+        "Clínica PróVida",
+        "Av. Doutor Alexandre Rasgulaeff, 4111A, Maringá – PR",
+        "(44) 99970-4697",
+        "Atendimento 24 horas, todos os dias."
+      ],
+      "links": {
+        "whatsapp": "https://wa.me/5544999461078",
+        "maps": "https://maps.app.goo.gl/aZ3V9PBDaLETrNFU7",
+        "clinic": "https://wa.me/5544999704697"
+      },
+      "deviation": "Omitir marcas, logos, funding e copyright da Voldog. Confirmar CNPJ e responsável técnica com a gestão.",
+      "sourceChars": 799,
+      "range": {
+        "min": 679,
+        "max": 919
+      },
+      "copyChars": 272,
+      "budgetStatus": "desvio-semântico-justificado"
+    }
+  ],
+  "seo": {
+    "title": "Banho e tosa em Maringá | PróVida Pet Store",
+    "description": "Conheça o banho para cães e gatos, as opções de tosa e o spa da PróVida Pet Store em Maringá. Consulte horários e fale com a loja pelo WhatsApp."
+  }
+}
