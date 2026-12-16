@@ -1,10 +1,20 @@
 # Studio DNA Roadmap
 
-## Active implementation sequence — 2026-12-09
+## Active implementation sequence — 2026-12-16
 
-The current experimental snapshot follows the [mechanism workflow roadmap](../plano-correcao-workflow.md). Increments 1–4 have local fixture evidence: typed contracts, discovery, versioned L1/compiler context, and scoped human-reviewed direction/content. Next: (5) prove base-artifact fidelity; (6) unify generation/promotion authorization; (7) mechanism-aware variation operators; (8) heterogeneous-reference validation and ICM/skill alignment. The [global specification](workflow/ESPECIFICACAO_GLOBAL_WORKFLOW.md) defines the contracts and acceptance gates. Historical milestone evidence below does not certify the current snapshot.
+The [post-audit sequence](../plano-correcao-workflow.md#sequência-ativa-após-a-auditoria) governs new work. Pre-Wave 1A covers syntax exit codes, bounded MCP results and unambiguous static targets. See the [benchmark contract](../scripts/README.md) and [measured scenarios](workflow/evidence/pre-wave-1a-benchmark.json). Pre-Wave 1B addresses offline teardown and baseline failures before temporal probes on Elyse. Existing approvals, G4–G10 and human selection remain separate. No additional real reference or variant is in scope.
+
+## Mechanism increments through 2026-12-11
+
+The current experimental snapshot follows the [mechanism workflow roadmap](../plano-correcao-workflow.md). Increments 1–7 have local fixture evidence: typed contracts, discovery, versioned L1/compiler context, scoped human-reviewed direction/content, measured base-artifact fidelity for HTML/CSS 2D, shared G9 authorization, and mechanism variation with explicit hypotheses and G10. Increment 8 adds a versioned reference campaign, scoped transfer matrix and ICM/skill alignment, with measured source/capture/L1 retention on published Elyse and Khanh Nguyen. The [global specification](workflow/ESPECIFICACAO_GLOBAL_WORKFLOW.md) defines the contracts and acceptance gates. Historical milestone evidence below does not certify the current snapshot.
+
+The [revised RFC-002](workflow/RFC-002-REVISADO.md) integrates compatible proposals without replacing existing contracts. Increment 5 now has a scoped HTML/CSS 2D compiler path, G4–G8 browser observations, immutable artifacts and F01–F12 adversarial regressions. See [usage and limitations](workflow/INCREMENTO-5-USO.md). Increment 6 now routes CLI, MCP and workbench API through G9, revalidates human approval and dependencies, and blocks unmigrated renderers/promotion. See [G9 usage, migration and limits](workflow/INCREMENTO-6-USO.md). Local fixture results do not certify real client sites.
 
 This roadmap is ordered by dependency and proof. A milestone is promoted only when its exit evidence is fresh and reproducible.
+
+Increment 7 exposes approved style, kinetic-profile and sibling-order operators through CLI, MCP and workbench API. Its solver rejects unsupported or out-of-bounds choices and unresolved dependencies. G10 compares candidate measurements and sealed viewport frames with the verified base; perceptual review and final selection remain separate human decisions. See [usage and limits](workflow/INCREMENTO-7-USO.md) and [execution evidence](../mechanism-variation-plan.md). That iteration used fixtures only.
+
+Increment 8 observed 78/78 passing probes across six real desktop/mobile/reduced-motion scenarios, with exact capture-to-L1 retention and no new approvals or variants. [Usage](workflow/INCREMENTO-8-USO.md), [evidence and remaining gaps](../mechanism-generalization-plan.md). The next refinements must qualify callback/easing behavior, responsive conditions and continuous replay, extend supported consumers and perceptual evidence, and then obtain the corresponding human direction approval before variants. No OP-XY browser run was performed. Two bounded references do not certify universal fidelity.
 
 ## M0 — Reproducible Vault baseline
 

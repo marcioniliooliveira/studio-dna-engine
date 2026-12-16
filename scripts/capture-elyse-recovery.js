@@ -2,11 +2,19 @@
 
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { chromium } = require('playwright');
 const { KineticTimelineInterceptor } = require('../src/cdp/kinetic-timeline-interceptor');
 
 const SOURCE = 'https://elyse-residence-dev.webflow.io/';
 const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 680 }];
+function sourceIdentity(url, body) {
+  return { url, revision: `sha256:${createHash('sha256').update(body).digest('hex')}` };
+}
+function summarizeSourceRevisions(samples) {
+  const revisions = [...new Set(samples.map(sample => sample.source.revision))];
+  return revisions.length === 1 ? { status: 'consistent', revision: revisions[0] } : { status: 'mismatch', revisions };
+}
 
 async function inspect(page) {
   return page.evaluate(() => {
@@ -253,11 +261,13 @@ async function capture(browser, viewport) {
   const interceptor = new KineticTimelineInterceptor();
   await interceptor.attach(page);
   try {
-    await page.goto(SOURCE, { waitUntil: 'domcontentloaded', timeout: 22000 });
+    const response = await page.goto(SOURCE, { waitUntil: 'domcontentloaded', timeout: 22000 });
+    if (!response?.ok()) throw new Error(`ELYSE_HTTP_STATUS:${response?.status()}`);
+    const source = sourceIdentity(page.url(), await response.body());
     await page.waitForTimeout(1500);
     const initial = await inspect(page);
     const drivers = await readDriverRanges(page);
-    const observations = { viewport, initial, drivers, failures, probes: {}, gaps: {} };
+    const observations = { viewport, source, initial, drivers, failures, probes: {}, gaps: {} };
     for (const [name, probe] of Object.entries({
       scroll: () => sampleDrives(page, drivers, initial.rootMaxY), faq: () => sampleFaq(page),
       projectGallery: () => sampleProjectsGallery(page),
@@ -282,14 +292,18 @@ async function main(output) {
   try {
     const samples = [];
     for (const viewport of viewports) samples.push(await capture(browser, viewport));
-    const report = { sourceUrl: SOURCE, browser: browser.version(), mediaPolicy: 'image requests and non-read HTTP methods blocked', samples };
+    const sourceRevision = summarizeSourceRevisions(samples);
+    const report = { sourceUrl: SOURCE, sourceRevision, browser: browser.version(),
+      mediaPolicy: 'image requests and non-read HTTP methods blocked', samples };
     await fs.writeFile(path.join(output, 'browser-probes.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(samples.map(({ viewport, drivers, initial, probes, gaps, failures, timelineSignals }) => ({
       viewport, drivers: drivers.length, media: initial.heroVideo, sampled: Object.keys(probes), gaps, failures, timelineSignals
     })), null, 2));
+    if (sourceRevision.status !== 'consistent') throw new Error('ELYSE_SOURCE_REVISION_CHANGED_BETWEEN_VIEWPORTS');
   } finally {
     await browser.close();
   }
 }
 
 if (require.main === module) main(process.argv[2]).catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { sourceIdentity, summarizeSourceRevisions };

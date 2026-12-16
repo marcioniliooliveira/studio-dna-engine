@@ -91,14 +91,13 @@ test('Wave4: Highlight Box and Workbench Shell compile cleanly with zero externa
   }
 });
 
-test('Wave4: real latency benchmark runs cleanly and meets N0 < 200ms target', async () => {
-  const origLog = console.log;
-  console.log = () => {};
-  try {
-    const report = await runBenchmark();
-    assert.equal(report.metrics.n0Under200msBudget, true);
-    assert.ok(report.metrics.parallelSpeedupFactor >= 1.5);
-  } finally {
-    console.log = origLog;
-  }
+test('Wave4: real latency benchmark checks N0, exact selection and bounded MCP results', async () => {
+  const report = await runBenchmark({ samples: 2 });
+  assert.equal(report.metrics.n0Under200msBudget, true);
+  assert.equal(report.status, 'pass');
+  assert.ok(report.scenarios.some(s => s.expected === 'CONTEXT_BUDGET_EXCEEDED' && s.inputBytes > 150000));
+  assert.ok(report.scenarios.some(s => s.expected === 'SECTION_AMBIGUOUS'));
+  assert.ok(report.scenarios.some(s => s.expected === 'SECTION_NOT_FOUND'));
+  assert.ok(report.scenarios.some(s => s.expected === 'ok'));
+  assert.ok(report.scenarios.every(s => s.maxBytes < 6144 && s.p95Ms >= s.p50Ms && s.passed === s.samples));
 });

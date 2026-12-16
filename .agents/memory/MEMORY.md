@@ -3,22 +3,23 @@
 ## Project Conventions
 - [project] Always create a new dedicated branch for major code changes → project-conventions.md
 - [project] Playwright cloning conventions for high-fidelity layouts → project-conventions.md
-- [project] Always create dual versions (HTML static + Next.js) when copying websites → project-conventions.md
-- [project] WebGL & Awwwards Motion Interaction Protocol (Llama Engine & 4-Phase Arc) → project-conventions.md
+- [project] Choose qualified consumers by mechanism; unsupported renderers remain blocked rather than forcing dual output → project-conventions.md
+- [project] Motion and WebGL parameters come from source evidence and approved contracts, never global aesthetic recipes → project-conventions.md
 - [workflow] Forensic Invariant Workflow (FIW): Análise Forense, Locking de Invariáveis, Viabilização & TDD Gates → .agents/skills/forensic-invariant-workflow/SKILL.md
 
 ## Interpretable Context Methodology (ICM) & Client Isolation
 - [project] ICM significa Interpretable Context Methodology; não confundir com o pipeline de transmutação → strategic-alignment.md
 - [icm] **Scope Isolation:** Cada pasta em `clientes/` é um ambiente 100% isolado. NUNCA cruzar cores, tokens ou copy entre clientes.
 - [icm] **Esqueletos Read-Only:** A pasta `copias/` contém os clones brutos de alta fidelidade intocáveis. Nunca altere um arquivo em `copias/` diretamente.
-- [icm] **Transmutação Determinística:** Usar scripts de transmutação em `scripts/` orientados por `brand-spec.json` para evitar AI Slop ao adaptar esqueletos de 10MB.
-- [icm] **DNA Lock Per-Client:** As regras de P0/P1 devem ser lidas exclusivamente do `DNA.md` ou `brand-spec.json` da pasta do cliente ativo.
+- [icm] **Transmutação Determinística:** Usar consumidores qualificados, L1 versionado, direção atual e gates G4–G10; arquivos legados não autorizam variantes → ICM.md.
+- [icm] **DNA Lock Per-Client:** Ler somente o DNA.md/brand-spec e a direção versionada do cliente ativo. P0/P1 por mecanismo e aprovação vigente prevalecem sobre projeções legadas → .agents/skills/dna-lock/SKILL.md.
 
 ## UI Skills & Anti-Mediana Policy
 - [policy] **Banimento de skills UI datadas/limitadoras:** NUNCA usar `frontend-design`, `design-taste-frontend-v1`, `high-end-visual-design`, `minimalist-ui` ou `web-design-guidelines` (arquivadas em `C:\Users\wd\.gemini\skill-archive-2026-12-01` para evitar fuga para medianas e templates engessados).
 - [policy] **Stack UI ativa:** Para trabalho web/editorial, priorizar sempre `dna-lock` (quando houver `DNA.md`/`brand-spec.json`), `impeccable` e `awwwards-motion-engine` (e `design-taste-frontend` v2 apenas para greenfield sem `DNA.md`).
 
 ## Strategic Direction
+- [active Elyse] Escopo humano atual exclusivo: Elyse Residence (`piloto-elyse-luxe`), fonte publicada Elyse. Continuação, evidência, lacunas e sequência até G9 → docs/workflow/evidence/ELYSE-CONTINUATION.md. Não gerar variantes nesta preparação nem importar conteúdo/direção de outros clientes.
 - [project] Produto-alvo: infraestrutura reference-driven para sites premium, não um clonador genérico → strategic-alignment.md
 - [project] IA planeja em schemas; compiladores constroem; gates independentes comprovam o resultado → strategic-alignment.md
 - [project] Caminho comercial: uso interno → serviço produtizado → beta de agências → SaaS/API/marketplace → strategic-alignment.md

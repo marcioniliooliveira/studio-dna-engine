@@ -66,6 +66,7 @@ class PromotionStateMachine {
   }
 
   promoteToCandidate({ artifact, artifactSha256, metadata, actorId, actorRole } = {}) {
+  require('../quality/mechanism-readiness').denyLegacy('promoteToCandidate');
     if (this._state !== 'experimental') {
       throw new PromotionError(
         `Invalid transition: cannot promote to candidate from state "${this._state}"`,
@@ -103,6 +104,7 @@ class PromotionStateMachine {
   }
 
   promoteToVerified({ technicalReport, visualCritique, actorId, actorRole } = {}) {
+  require('../quality/mechanism-readiness').denyLegacy('promoteToVerified');
     if (this._state !== 'candidate') {
       throw new PromotionError(
         `Invalid transition: cannot promote to verified from state "${this._state}"`,
@@ -161,6 +163,7 @@ class PromotionStateMachine {
   }
 
   promoteToProduction({ humanApprovals, actorRole, actorId } = {}) {
+  require('../quality/mechanism-readiness').denyLegacy('promoteToProduction');
     if (this._state !== 'verified') {
       throw new PromotionError(
         `Invalid transition: cannot promote to production from state "${this._state}"`,

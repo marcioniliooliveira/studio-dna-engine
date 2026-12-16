@@ -24,6 +24,7 @@ const layouts = {
 };
 
 function compileEditorialVariant({ brief: input, spec, recovery, recoveryContent }) {
+  require('../quality/mechanism-readiness').denyLegacy('compileEditorialVariant');
   const brief = briefSchema.parse(input);
   const contract = validateContract(spec.artDirectionContract);
   const layout = layouts[spec.operator?.layoutDirective];

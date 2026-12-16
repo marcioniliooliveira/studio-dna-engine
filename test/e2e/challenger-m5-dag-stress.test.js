@@ -115,7 +115,9 @@ describe('M5 DAG Stress 1: CI/CD YAML Syntax & Structural Integrity', () => {
     const doc = parseYamlSubset(content);
 
     const jobKeys = Object.keys(doc.jobs);
-    assert.deepEqual(jobKeys, ['lint', 'test', 'docker-build'], 'Workflow must declare exactly lint, test, docker-build jobs');
+    assert.deepEqual(jobKeys, ['lint', 'test', 'h02-promotion', 'docker-build']);
+    assert.deepEqual(doc.jobs['docker-build'].needs.slice().sort(), ['h02-promotion', 'lint', 'test']);
+    assert.match(content.split('  h02-promotion:')[1].split('  docker-build:')[0], /run: npm run gate:h02-promotion/);
 
     // Validate timeouts on every job
     for (const jobName of jobKeys) {
@@ -188,14 +190,15 @@ describe('M5 DAG Stress 2: Topological Sorting & Dependency Gating', () => {
     return { order, hasCycle, inDegree };
   }
 
-  test('DAG-01: Verifies strictly linear and acyclic execution order: lint -> test -> docker-build', () => {
+  test('DAG-01: Verifies acyclic execution order: lint -> test -> docker-build', () => {
     const content = fs.readFileSync(WORKFLOW_PATH, 'utf-8');
     const doc = parseYamlSubset(content);
 
     const { order, hasCycle } = computeTopologicalSort(doc.jobs);
 
     assert.equal(hasCycle, false, 'Pipeline DAG must be strictly acyclic (no dependency cycles)');
-    assert.deepEqual(order, ['lint', 'test', 'docker-build'], 'Topological sort order must be lint -> test -> docker-build');
+    assert.equal(order.length, 4);
+    assert.ok(order.indexOf('h02-promotion') >= 0 && order.indexOf('h02-promotion') < order.indexOf('docker-build'));
 
     // Assert that 'test' cannot run before 'lint'
     assert.ok(order.indexOf('lint') < order.indexOf('test'), 'lint must strictly precede test');
@@ -294,7 +297,7 @@ describe('M5 DAG Stress 3: Failure Cascades & Downstream Halting', () => {
     assert.equal(result.status['docker-build'], 'skipped', 'docker-build job must be skipped when lint fails');
 
     const executedJobs = result.executionOrder.filter(j => j.executed).map(j => j.job);
-    assert.deepEqual(executedJobs, ['lint'], 'Only lint executes; test and docker-build are halted');
+    assert.deepEqual(executedJobs.sort(), ['h02-promotion', 'lint']);
   });
 
   test('CASCADE-02: Test failure halts Docker-Build from compiling container', () => {
@@ -308,7 +311,13 @@ describe('M5 DAG Stress 3: Failure Cascades & Downstream Halting', () => {
     assert.equal(result.status['docker-build'], 'skipped', 'docker-build job must be skipped when test fails');
 
     const executedJobs = result.executionOrder.filter(j => j.executed).map(j => j.job);
-    assert.deepEqual(executedJobs, ['lint', 'test'], 'docker-build must never compile container on test failure');
+    assert.deepEqual(executedJobs.sort(), ['h02-promotion', 'lint', 'test']);
+  });
+
+  test('H02 failure independently prevents packaging even with lint and test green', () => {
+    const doc = parseYamlSubset(fs.readFileSync(WORKFLOW_PATH, 'utf8'));
+    const { status } = simulatePipelineExecution(doc.jobs, { 'h02-promotion': 'failure' });
+    assert.deepEqual(status, { lint: 'success', test: 'success', 'h02-promotion': 'failure', 'docker-build': 'skipped' });
   });
 
   test('CASCADE-03: Matrix job failure propagation — any matrix failure fails the job composite', () => {
@@ -395,6 +404,13 @@ describe('M5 DAG Stress 5: Docker Smoke Test Commands & CLI Dispatch', () => {
 
     assert.equal(result.status, 0, 'CLI --help must exit with code 0');
     assert.ok(result.stdout.includes('SITE-CLONER & DNA PIPELINE') || result.stdout.includes('Uso:'), 'CLI --help output must contain usage banner');
+  });
+
+  test('CLI metadata does not load the pipeline or browser stack', () => {
+    const result = spawnSync(process.execPath, ['-e',
+      "require('./bin/cli'); if(require.cache[require.resolve('./index')]) process.exitCode=1"],
+      { cwd: PROJECT_ROOT, encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, 0, result.stderr);
   });
 
   test('SMOKE-02: node bin/cli.js --version executes and prints version matching package.json', () => {

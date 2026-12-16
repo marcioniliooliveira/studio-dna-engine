@@ -4,6 +4,10 @@
 
 Proposta de 8 de dezembro de 2026. Este documento especifica comportamento e critérios de implementação futuros.
 
+## Revisão de planejamento — 10/12/2026
+
+Esta especificação conserva a numeração G1–G10 e a separação entre referência, destino e derivação. O [RFC-002 revisado](RFC-002-REVISADO.md) incorpora as propostas de marca, infraestrutura, teste e composição ao [roadmap ativo](../../plano-correcao-workflow.md), preservando os contratos implementados. O [incremento 5](../../mechanism-fidelity-plan.md) possui caminho experimental de compilação HTML/CSS 2D e avaliação G4–G8; [uso e limites](INCREMENTO-5-USO.md). O [incremento 6](INCREMENTO-6-USO.md) implementa G9 comum para geração 2D e bloqueia os acessos sem consumidor contratado. O [incremento 7](INCREMENTO-7-USO.md) implementa operadores por mecanismo, hipóteses aprovadas e G10 com comparação objetiva e canal local de revisão perceptual humana. O [incremento 8](INCREMENTO-8-USO.md) mede transferência da observação/retenção na Elyse e Khanh Nguyen e alinha ICM/diretivas/skills; suas lacunas explícitas não equivalem a fidelidade integral ou ampliação de consumidores. Recibos reais de clientes não são modificados pelos fixtures ou pela campanha de referência.
+
 ## Resultado pretendido
 
 O workflow deve demonstrar como uma referência foi observada, representada e transformada antes de liberar novas variantes. A demonstração precisa alcançar os mecanismos que dão forma e significado à experiência, incluindo estrutura, tipografia, mídia, temporalidade e interação.

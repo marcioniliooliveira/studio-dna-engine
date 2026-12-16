@@ -6,6 +6,7 @@ const path = require('path');
  * Lê o esqueleto do Estágio 02 e o JSON de copy do Estágio 03, gerando o HTML final do Estágio 04 deterministicamente.
  */
 function injectContentSlots({ skeletonPath, contentSlotsPath, outputPath }) {
+  require('../quality/mechanism-readiness').denyLegacy('injectContentSlots');
   if (!fs.existsSync(skeletonPath)) {
     throw new Error(`Esqueleto não encontrado: ${skeletonPath}`);
   }

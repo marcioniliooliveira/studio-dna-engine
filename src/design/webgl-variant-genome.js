@@ -515,6 +515,7 @@ function validateVariantConfig(candidate) {
  * Compila `dna-ir`, mutação validada e `variant-config` assinado para uma variante (`v1..v5`).
  */
 function compileVariantGenomeBundle(variantKey, brandSpec = {}) {
+  require('../quality/mechanism-readiness').denyLegacy('compileVariantGenomeBundle');
   const preset = VARIANT_PRESETS[variantKey];
   if (!preset) {
     throw new Error(`Variante desconhecida "${variantKey}". Esperado: v1..v5`);
@@ -753,6 +754,7 @@ function materializeAllVariants({
   assetPrefixFromVariantSite = './',
   brandSpec = {}
 }) {
+  require('../quality/mechanism-readiness').denyLegacy('materializeAllVariants');
   if (!variantsRootDir) {
     throw new Error('variantsRootDir é obrigatório');
   }

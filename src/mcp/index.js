@@ -20,7 +20,7 @@ const {
  *
  * @returns {McpServer}
  */
-function createStudioDnaMcpServer() {
+function createStudioDnaMcpServer(options = {}) {
   const server = new McpServer({
     name: 'studio-dna-engine',
     version: '2.0.0'
@@ -28,6 +28,7 @@ function createStudioDnaMcpServer() {
 
   registerScrapingTools(server);
   registerClientTools(server);
+  require('./tools/mechanism-readiness-tools').registerMechanismReadinessTools(server, options);
   registerQaTools(server);
   registerVaultTools(server);
   registerContextPruningTools(server);

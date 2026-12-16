@@ -79,6 +79,7 @@ async function executeParallelVariants({
   executorFn,
   maxConcurrency = 3
 }) {
+  require('../quality/mechanism-readiness').denyLegacy('arbitrary-variant-executor');
   assertDisjointWritePaths(variantSpecs);
   if (typeof executorFn !== 'function') {
     throw new Error('PARALLEL_RUNNER_EXECUTOR_REQUIRED');

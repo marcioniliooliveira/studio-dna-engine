@@ -36,23 +36,21 @@ test('headless source L1 drives a scoped review, blocks generation until approva
     assert.equal(inspectMechanismDirection({ ...input, direction }).status, 'reviewable');
     const review = { ...input, direction, dataDir: path.join(directory, 'operator-data') };
     const output = path.join(directory, 'fixture.html');
-    assert.throws(() => composeAndWriteFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: review }, output), /approval/i);
+    assert.throws(() => composeAndWriteFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: review }, output), /G9_/i);
     assert.equal(fs.existsSync(output), false);
     recordMechanismApproval({ ...review, reviewer: 'Simulated human in isolated Chromium fixture', confirmedRevision: direction.revision });
-    const result = composeAndWriteFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: review }, output);
-    await page.setContent(result.html);
-    assert.equal(await page.locator('h1').first().textContent(), 'Conteúdo próprio do projeto');
-    assert.equal(result.dnaIr.parameters.find(item => item.id === 'type.heading.size').value, `${font + 4}px`);
-    assert.equal(result.dnaIr.parameters.find(item => item.id === 'interaction.allowed').value, false);
-    assert.deepEqual(result.dnaIr.mechanismCapture, input.compilerContext.dnaIr.mechanismCapture);
-    assert.equal(result.inputManifest.artDirection.revision, direction.revision);
-    assert.equal(result.inputManifest.renderingStatus, 'not-evaluated');
-    assert.throws(() => composeAndWriteFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: {
+    const { resolveMechanismProposal } = require('../../src/design/mechanism-art-direction');
+    const result = resolveMechanismProposal(review);
+    assert.equal(result.parameterPatch['type.heading.size'], `${font + 4}px`);
+    assert.equal(result.parameterPatch['interaction.allowed'], false);
+    assert.equal(result.renderingStatus, 'not-evaluated');
+    assert.throws(() => composeAndWriteFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: review }, output), /G9_/);
+    assert.throws(() => resolveMechanismProposal({
       ...review, proposal: { ...input.proposal, values: { 'heading/heading-size': { value: 500, unit: 'px' } } }
-    } }, path.join(directory, 'rejected.html')), /range/i);
+    }), /range/i);
     assert.equal(fs.existsSync(path.join(directory, 'rejected.html')), false);
     t.diagnostic(JSON.stringify({ scope: 'local-fixture', capturedViewports: report.snapshots.map(item => item.viewport.width),
-      approvalRequired: true, contentMatched: true, p0ParameterPreserved: true, outOfRangeRejected: true, renderingStatus: 'not-evaluated' }));
+      approvalRequired: true, g9Required: true, p0ParameterPreserved: true, outOfRangeRejected: true, renderingStatus: 'not-evaluated' }));
   } finally {
     await page.close();
     assert.equal(path.dirname(directory), os.tmpdir());

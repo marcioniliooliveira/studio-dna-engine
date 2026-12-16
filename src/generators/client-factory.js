@@ -15,6 +15,7 @@ function createClientProject({
   clientesDir,
   copiasDir
 }) {
+  require('../quality/mechanism-readiness').denyLegacy('createClientProject');
   const clientSlug = brandName.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
   const workspace = resolveWorkspacePaths({ workspaceDir, clientesDir, copiasDir });
   const clientDir = path.join(workspace.clientesDir, clientSlug);

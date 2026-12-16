@@ -88,6 +88,7 @@ function validateMechanismDirection(direction, compilerContext) {
     }
     if (!role.sourceTargetIds.length || role.sourceTargetIds.some(id => !targets.has(id))) throw new Error('DIRECTION_CONTENT_TARGET_MISSING');
   }
+  require('./mechanism-variation').validateVariationPolicy(checked, context);
   return { direction: checked, context };
 }
 
@@ -192,8 +193,10 @@ function recordMechanismApproval({ dataDir, direction, compilerContext, reviewer
     if (error.code !== 'EEXIST') throw error;
     const existing = readMechanismApproval({ dataDir, direction: checked, compilerContext });
     if (!existing) throw new Error('DIRECTION_APPROVAL_RECORD_INVALID');
+    require('../quality/g9-store').activateApproval({ dataDir, direction: checked, receipt: existing });
     return existing;
   }
+  require('../quality/g9-store').activateApproval({ dataDir, direction: checked, receipt });
   return receipt;
 }
 
@@ -204,7 +207,7 @@ function compileDirectionContent(direction) {
       .map(role => [role.targetSlot, role.items[0].value])) };
 }
 
-function authorizeMechanismVariant({ dataDir, direction, compilerContext, clientScope = direction?.clientScope, proposal, brief, contentMap }) {
+function resolveMechanismProposal({ dataDir, direction, compilerContext, clientScope = direction?.clientScope, proposal, brief, contentMap }) {
   const checked = validateMechanismDirection(direction, compilerContext); direction = checked.direction;
   if (clientScope !== direction.clientScope) throw new Error('DIRECTION_CLIENT_SCOPE_MISMATCH');
   if (brief !== undefined && !isDeepStrictEqual(brief, direction.brief)) throw new Error('DIRECTION_BRIEF_REVISION_MISMATCH');
@@ -240,6 +243,10 @@ function authorizeMechanismVariant({ dataDir, direction, compilerContext, client
     source: direction.source, receiptHash: receipt.receiptHash, proposalHash: hashCanonical(candidate),
     values: candidate.values, parameterPatch, content: compileDirectionContent(direction), artDirectionContract: structuredClone(direction),
     brandSpec: direction.brief.brandSpec ?? {}, renderingStatus: 'not-evaluated' };
+}
+
+function authorizeMechanismVariant(input) {
+  return require('../quality/mechanism-readiness').authorizeVariant(input).spec;
 }
 
 function buildMechanismVariantSpecs({ proposals, ...input }) {
@@ -306,6 +313,6 @@ function loadMechanismDirection({ rootDir, ref, compilerContext }) {
 }
 
 module.exports = { createMechanismDirection, validateMechanismDirection, inspectMechanismDirection,
-  readMechanismApproval, recordMechanismApproval, compileDirectionContent, authorizeMechanismVariant,
+  readMechanismApproval, recordMechanismApproval, compileDirectionContent, resolveMechanismProposal, authorizeMechanismVariant,
   buildMechanismVariantSpecs, renderMechanismDirectionReview, verifyMechanismDirectionRef,
   writeMechanismDirection, loadMechanismDirection };

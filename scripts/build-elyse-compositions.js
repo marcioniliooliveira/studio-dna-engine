@@ -18,6 +18,7 @@ function buildElyseCompositions(workspaceRoot = root, {
   mobileGutters = {}, clientesDir = path.join(workspaceRoot, 'clientes'),
   vaultDir = path.join(workspaceRoot, 'design-vault'), dataDir = path.join(workspaceRoot, 'data'), recoveryDna
 } = {}) {
+  require('../src/quality/mechanism-readiness').denyLegacy('buildElyseCompositions');
   const clientDir = path.join(clientesDir, clientScope);
   const contract = loadContract(path.join(vaultDir, ELYSE_SLUG, 'art-direction.json'));
   const receipt = readApproval({ dataDir, contract, clientScope });

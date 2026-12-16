@@ -9,10 +9,11 @@ const path = require('node:path');
 const test = require('node:test');
 const { startPreviewServer } = require('../../src/server/preview-server');
 const { createArtifactRegistry } = require('../../src/orchestration/artifact-registry');
-const compiler = require('../../src/compiler/h02-section-executor');
-const { forceMessageFirst } = require('../fixtures/h02-hierarchy-regression');
+const { archiveFixture } = require('../fixtures/h02-archive');
+const { createH02PromotionService } = require('../../src/qa/h02-section-promotion');
+const analysis = require('../../src/design/h02-section-gate');
 
-test('H02 promotion requires intact captures and an approved review for exactly the registered build', async (t) => {
+test('H02 archive audit requires intact captures and an approved review for exactly the registered build', async (t) => {
   const workspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'h02-promotion-'));
   const server = startPreviewServer({ workspaceDir, port: 0, silent: true });
   t.after(async () => {
@@ -35,6 +36,9 @@ test('H02 promotion requires intact captures and an approved review for exactly 
   const sectionId = 'sec-home-hero';
   const artifactRoot = path.join(workspaceDir, 'data', 'h02-artifacts', clientScope, workspaceId, 'artifacts');
   const exists = type => fs.existsSync(path.join(artifactRoot, type));
+  const evidence = createH02PromotionService({ dataDir: path.join(workspaceDir, 'data') });
+  const audit = data => evidence('audit', data);
+  const seed = archiveFixture(workspaceDir);
   async function build(headline, objective = 'Help readers find city documents.') {
     const input = {
       workspaceId, clientScope, sectionId, brandName: 'Municipal Archive', objective,
@@ -45,16 +49,7 @@ test('H02 promotion requires intact captures and an approved review for exactly 
         locator: 'main > section', observation: 'The collection is shown before the introduction.', lead: 'proof'
       }
     };
-    const proposal = await post('direction/evidence', input);
-    assert.equal(proposal.status, 200);
-    const selection = { input, revision: proposal.body.revision, directionId: 'reference-proof' };
-    const auth = await post('section/authorize', selection);
-    assert.equal(auth.status, 200);
-    const execution = await post('section/variants', {
-      clientScope, sectionId, executeNow: true, h02: { ...selection, authorizationId: auth.body.authorizationId }
-    });
-    assert.equal(execution.status, 200);
-    const { sha256, recordSha256 } = execution.body.execution.variants[0].value;
+    const { sha256, recordSha256 } = await seed(input, 'reference-proof');
     return { clientScope, workspaceId, buildSha256: sha256, buildRecordSha256: recordSha256 };
   }
 
@@ -66,7 +61,7 @@ test('H02 promotion requires intact captures and an approved review for exactly 
   assert.equal(a.buildSha256, sameHtml.buildSha256);
 
   async function blocked(payload, error) {
-    const response = await post('section/promote', payload);
+    const response = await audit(payload);
     assert.deepEqual(response, { status: 409, body: { error } });
     assert.equal(exists('h02-promotion'), false);
   }
@@ -126,8 +121,12 @@ test('H02 promotion requires intact captures and an approved review for exactly 
     await blocked({ ...badChain, reviewRecordSha256: badReview.body.reviewRecordSha256 }, 'H02_BUILD_HIERARCHY_REGRESSION');
   }
 
-  const compile = compiler.compileSection;
-  const mutant = t.mock.method(compiler, 'compileSection', (spec, media) => forceMessageFirst(compile, spec, media));
+  const analyze = analysis.analyzeH02Input;
+  const mutant = t.mock.method(analysis, 'analyzeH02Input', input => {
+    const result = analyze(input);
+    for (const direction of result.payload.directions) direction.order.sort();
+    return result;
+  });
   try {
     await blocked(promotionInput, 'H02_METAMORPHIC_REGRESSION');
     assert.ok(mutant.mock.callCount() > 0);
@@ -140,20 +139,15 @@ test('H02 promotion requires intact captures and an approved review for exactly 
   fs.writeFileSync(capturePath, '{}');
   await blocked(promotionInput, 'H02_EVIDENCE_INTEGRITY');
   fs.writeFileSync(capturePath, intact);
-  const verified = await post('section/promote', promotionInput);
+  const verified = await audit(promotionInput);
   assert.equal(verified.status, 200);
-  assert.equal(verified.body.status, 'verified');
+  assert.equal(verified.body.status, 'evidence-consistent');
   assert.equal(verified.body.buildSha256, a.buildSha256);
   assert.match(verified.body.hierarchyGateSha256, /^[a-f0-9]{64}$/);
-  const receipt = fs.readFileSync(path.join(artifactRoot, 'h02-promotion', `${verified.body.promotionRecordSha256}.json`), 'utf8');
-  assert.equal(createHash('sha256').update(receipt).digest('hex'), verified.body.promotionRecordSha256);
-  assert.deepEqual(JSON.parse(receipt).sources, {
-    buildRecordSha256: a.buildRecordSha256,
-    captureRecordSha256: chainA.captureRecordSha256,
-    reviewRecordSha256: approved.body.reviewRecordSha256,
-    hierarchyGateSha256: verified.body.hierarchyGateSha256
+  assert.deepEqual(await post('section/promote', promotionInput), {
+    status: 409, body: { error: 'G9_MECHANISM_MIGRATION_REQUIRED:/api/v4/section/promote' }
   });
-
+  assert.equal(exists('h02-promotion'), false);
   const { frames, buildSha256, buildRecordSha256 } = capturesA.body;
   const legacyCaptures = registry.putJson({
     ...identity,
@@ -164,7 +158,7 @@ test('H02 promotion requires intact captures and an approved review for exactly 
   const legacyChain = { ...a, captureRecordSha256: legacyCaptures.sha256 };
   const legacyReview = await post('section/review', { ...legacyChain, ...decision, decision: 'approved' });
   assert.equal(legacyReview.status, 200);
-  const legacyPromotion = await post('section/promote', {
+  const legacyPromotion = await audit({
     ...legacyChain, reviewRecordSha256: legacyReview.body.reviewRecordSha256
   });
   assert.equal(legacyPromotion.status, 200);

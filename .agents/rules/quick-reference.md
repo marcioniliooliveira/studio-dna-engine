@@ -14,6 +14,10 @@ description: Apply when you need a fast lookup of which agents, skills, or valid
 
 ## Key Scripts
 
+- **Current mechanism workflow**: `npm run gate:fidelity`, `gate:readiness`, `gate:variation`, `gate:generalization` (bounded local fixtures).
+- **Explicit reference campaign**: `npm run verify:references -- --plan <plan.json>`; see `docs/workflow/INCREMENTO-8-USO.md`. It measures source retention and never approves variants.
+- **Required repo/client checks**: use `AGENTS.md`; legacy helper names below are discovery hints, not substitutes for current gates.
+
 - **Verify**: `.agents/scripts/verify_all.py`, `.agents/scripts/checklist.py`
 - **Scanners**: `security_scan.py`
 - **Audits**: `ux_audit.py`, `mobile_audit.py`, `lighthouse_audit.py`, `seo_checker.py`

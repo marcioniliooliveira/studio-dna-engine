@@ -65,6 +65,7 @@ function buildOrthogonalVariantSpecs({
     if (dnaIrL1) verifyDnaIrReference(dnaIrL1, mechanismReview.compilerContext.l1Ref);
     return buildMechanismVariantSpecs({ ...mechanismReview, clientScope });
   }
+  require('../quality/mechanism-readiness').denyLegacy('orthogonal-presets');
   if ((dnaIrL1 && hasVersionedEvidence(dnaIrL1)) || artDirectionIR?.kind === 'mechanism-art-direction') {
     throw new Error('ART_DIRECTION_HUMAN_APPROVAL_REQUIRED_FOR_MECHANISM_L1');
   }

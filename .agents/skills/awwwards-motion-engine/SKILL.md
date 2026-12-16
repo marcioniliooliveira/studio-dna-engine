@@ -1,60 +1,26 @@
 ---
 name: awwwards-motion-engine
-description: Padrões matemáticos de física de movimento, curvas de easing cinematográficas, scroll inercial (Lenis), unmasking de SplitText e carrosséis 3D para criação de sites nível Awwwards.
+description: Capture, preserve and derive website motion through evidence and mechanism contracts. Use for scroll, text or asset reveals, transitions, stateful interactions, GSAP/Lenis and WebGL dynamics; retain reference-specific timing and human-approved variation boundaries.
 ---
 
-# Awwwards Motion Engine — Guia & Princípios de Física de Movimento
+# Motion engineering through contracts
 
-Este documento rege a criação, engenharia reversa e orquestração de animações de elite sem degradar a performance (60 FPS contínuos e LCP sub-segundo).
+Load the selected reference's L1 and active client's direction, not a global animation recipe. Consult ICM.md and the current stage. A named library, computed endpoint or visually plausible animation does not prove that a mechanism was recovered.
 
----
+## Identify each mechanism
 
-## 🎯 1. As 5 Curvas de Easing Cinematográficas Canônicas
+Record target and pseudo-element identity, root path, trigger and scroller, page/internal scroll ownership, axes and coordinate systems, initial/final/intermediate states, timing/easing, delay/stagger, duration, iteration, pin ranges, pauses/resumption and reversal. Preserve relative units and layout-dependent values. Represent unresolved callbacks or closures explicitly; never evaluate scraped function strings as replay code.
 
-NUNCA use `transition: all 0.3s ease` genérico. Use a matriz de curvas de desaceleração calculada:
+Text reveals also require split unit (line/word/glyph), font evidence, line metrics, wrapper/mask topology, overflow and reading order. Component/media reveals require clip geometry, crop/object-fit, asset identity and lifecycle. Do not replace a reveal with a generic fade or assume a fixed duration, translate distance or easing curve.
 
-```css
-:root {
-  /* 1. Snappy Cinematic (Ideal para Hovers, Menus e Badges) */
-  --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+## Derive within approved bounds
 
-  /* 2. Monumental Smooth (Ideal para Cortinas de Revelação e Hero Entries) */
-  --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+The source and current P0/P1 determine permissible variation. Linear scrub, elastic easing, width/height transitions, internal scroll and pinned layouts may be essential mechanisms. Do not ban them globally or normalize them to transform/opacity. Choose a qualified consumer; an unsupported driver or state blocks certification and becomes a gap.
 
-  /* 3. Dramatic Incline (Ideal para Saídas Rápidas e Deslocamento Inercial) */
-  --ease-dramatic: cubic-bezier(0.7, 0, 0.3, 1);
+Performance optimizations are measured proposals. Prefer compositor properties where they preserve the contract; scope will-change and clean up listeners/RAF/timelines. Passive listeners are appropriate only when the interaction does not require preventDefault. Preserve focus, keyboard, touch and explicitly measured reduced-motion behavior. Do not promise fixed FPS/LCP without a representative measurement.
 
-  /* 4. Elastic Magnetic (Micro-interações de Botão e Ícones) */
-  --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+## Prove behavior
 
-  /* 5. Linear Pure (Apenas para barras de progresso temporizadas) */
-  --ease-linear: linear;
-}
-```
+Write a failing regression first for capture/replay changes. Use light Chromium headless fixtures with forward/reverse travel, pauses, state changes and unrelated page scroll as relevant. Compare source, retained DNA-IR and replay numerically at declared checkpoints/tolerances; preserve intermediate keyframes and reject duplicate tracks. Sampling endpoints alone does not prove a trajectory.
 
----
-
-## 📜 2. Protocolo de Unmasking de SplitText (Sem Falha de SSR)
-
-Em sites que dividem linhas tipográficas com máscaras de corte:
-- O container pai deve possuir `.appear-line-mask { overflow: clip; }`.
-- O elemento de texto `.appear-line` deve iniciar em `transform: translateY(105%)` e `opacity: 0`.
-- Ao entrar no viewport (via `IntersectionObserver` ou `ScrollTrigger`), animar para `translateY(0)` e `opacity: 1` com duração de `0.9s` e `--ease-snappy`.
-
----
-
-## 🎡 3. Projeção Cilíndrica 3D Paramétrica
-
-Para criar carrosséis em anel 3D como o do Storey:
-- **Container Pai:** `perspective: 130vw; transform-style: preserve-3d;`
-- **Ângulo por Item:** $\theta = \frac{360^\circ}{N}$ (para 8 itens = $45^\circ$).
-- **Raio do Anel ($R$):** $R \approx 44\text{vw}$ para desktop.
-- **Transformação de Cada Card:** `transform: rotateY(i * 45deg) translateZ(44vw);`
-- **Rotação Scroll-Driven:** Vincular `scrollY * 0.1` à rotação do anel para criar profundidade dinâmica.
-
----
-
-## ⚡ 4. Regras Rígidas de Performance 60 FPS
-1. **Apenas 2 Propriedades Animáveis:** Anime estritamente `transform` e `opacity`. Nunca anime `width`, `height`, `margin`, `top` ou `left` durante o scroll.
-2. **GPU Promotion:** Aplique `will-change: transform, opacity;` apenas nos elementos com orquestração contínua.
-3. **Passive Listeners:** Todos os listeners de scroll e touch devem usar `{ passive: true }`.
+Use G4–G8 for base fidelity, G9 for current authorization, and G10 for operator hypotheses on immutable artifacts. Real-reference campaigns quantify transfer and gaps but confer no approval. Complex motion/WebGL refactors also use forensic-invariant-workflow. See docs/workflow/INCREMENTO-8-USO.md.

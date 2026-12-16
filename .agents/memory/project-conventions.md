@@ -1,57 +1,37 @@
 ---
 type: project
 created: 2026-05-25
-updated: 2026-06-25
+updated: 2026-12-11
 ---
 
 # Project Conventions
 
-## Git Workflow
-- Always create a new dedicated branch for major code changes.
-- Branch name format should follow: `feature/[task-slug]` or `fix/[bug-slug]`.
+## Authority and isolation
 
-## High-Fidelity Site Cloning (Playwright)
-- **Interactive Mode:** Always run cloning scripts with `headless: false` and a console prompt wait. This allows manual scrolling/interaction to trigger dynamic animations (like GSAP ScrollTrigger) and load lazy resources.
-- **Iframe Handling:** Perform iframe checks/switching *after* manual interaction to prevent timing issues with SPA-rendered wrappers.
-- **DOM Capture:** Capture `document.body.innerHTML` rather than parsing and separating leaf elements. This preserves original container wrappers, layout rules (Flexbox/Grid), and animation-driven inline styles.
-- **Output Paths:** Save the output to `clone.html` and sync with the `copias/clone.html` path when present.
+Follow the user's current scope, AGENTS.md, ICM.md and the active stage. Use a dedicated codex/ branch for material changes. Preserve copias/ as immutable evidence and read only the selected reference and active client. Runtime evidence overrides historical delivery claims. Repository status remains experimental.
 
-## Dual-Version Site Cloning Standard (MANDATORY)
-- **Always Create Both Versions:** Whenever copying/cloning a website, ALWAYS build two distinct versions:
-  1. **HTML/CSS Standalone Version:** Single-file static version (`.html` + Tailwind/CSS) for instant standalone preview and low-overhead delivery.
-  2. **Next.js Version:** Full componentized App Router application (`/app`, React components, TypeScript/JS, Framer Motion/Tailwind) for production-grade dynamic features, API routes, and maintainability.
+The versioned L1, mechanism contracts and current direction revision govern derivation. DNA.md and brand-spec.json remain compatible projections; a legacy token file does not authorize G9 or replace mechanism obligations. Do not reuse client colors, fonts, copy, camera constants or motion recipes as global defaults.
 
-## Next.js Static Clone & GSAP Recovery Protocol (Post-Processing Standard)
-When converting scraped Next.js dumps into functional standalone static HTML files:
+## Capture and validation
 
-1. **Remove React Client Hydration Scripts:**
-   - Next.js SSR dumps contain hydration scripts (`/_next/static/chunks/main-app-*.js`, `webpack-*.js`, `self.__next_f.push`).
-   - **Rule:** Strip all Next.js hydration `<script>` tags from the bottom of static `.html` files. React hydration failures unmount static DOM trees and turn the page gray/blank.
+Use the canonical scraper/interceptor/discovery and compiler context. Select browser mode from task scope; the lightweight gates and reference validation use Chromium headless. Headed interaction is optional when requested or required by an inaccessible source state, not a default prerequisite.
 
-2. **Restore OS Mouse Cursor Defaults:**
-   - Scraped CSS often contains `[role=button], a, body, button { cursor: none; }` designed for React custom cursor elements (`.lokai-cursor`).
-   - **Rule:** Always inject CSS overrides: `html, body, a, button { cursor: auto !important; }` and `.custom-cursor { display: none !important; }`.
+Declare reference URLs, viewport, touch/reduced-motion modes, actions, checkpoints and resource budgets before the run. Record blocked resources, inaccessible roots, missing targets, font uncertainty and incomplete trajectories as gaps. A sampled DOM or screenshot does not establish full behavioral fidelity.
 
-3. **Standalone GSAP & ScrollTrigger Initialization:**
-   - React components lock GSAP/ScrollTrigger logic inside `useEffect` hooks in chunk files (e.g. `page-*.js`).
-   - **Rule:** Extract the animation parameters (`ScrollTrigger.create`, `pin: true`, `x: -scrollDistance`, `stagger`) and load GSAP + ScrollTrigger via CDN (`gsap.min.js`, `ScrollTrigger.min.js`), initializing them under a vanilla `DOMContentLoaded` listener.
+Keep raw observations and versioned L1 linked from bounded L0 briefs. Verify capture-to-L1 retention. Never silently truncate telemetry or substitute inferred values for measured ones. Two references test transfer within declared scenarios; they do not certify a universal aesthetic rule.
 
-4. **Correct ScrollTrigger Pinning & Spacer Layouts:**
-   - Static dumps contain empty spacer divs (e.g. `.hscroll-spacer { height: 450vh }`) that sit below fixed headers.
-   - **Rule:** Pin the visible section (`.hscroll`) directly with `pin: true` and `end: () => "+=" + scrollDistance`, while setting static spacer height to `0` / `display: none` to eliminate blank scroll gaps.
+## Consumers and recovery
 
-5. **WebGL & Awwwards Motion Interaction Protocol (Llama Engine & 4-Phase Arc):**
-   - **Lenis Prevent Ban in Update Loops:** É terminantemente proibido re-armar `data-lenis-prevent="true"` dinamicamente a cada tick de animação/scroll. Seções imersivas 3D devem adotar arcos contínuos com transição elástica de saída.
-   - **Zero-State WebGL Animation Rule:** Nenhuma variável atualizada por `wheel`, `pointermove` ou `RAF` deve disparar re-render no React (`useState`). Utilizar `useRef` e leitura direta no loop nativo do Three.js (`useFrame`) a 60 FPS.
-   - **Llama Engine Declarative Philosophy:** O DOM faz o layout e captura cliques/acessibilidade (`pointer-events: auto`), mas pinta nada (`opacity: 0`). Toda a renderização visual — incluindo títulos tipográficos e fundos espaciais — pertence ao WebGL.
-   - **Pure Black Void Contrast (#000000):** Em palcos 3D minimalistas de alta fidelidade (estilo Jesper Landberg), o background e base do piso devem ser `#000000` puro com linhas de grid sutis (`0.08`), eliminando tons acinzentados ou marrons intermediários.
-   - **Cinematic Framing & FOV:** Evitar distorção de lente olho-de-peixe ($FOV > 70^\circ$). Utilizar lentes canônicas de perspectiva cinematográfica ($FOV \approx 53.4^\circ, Z \approx 41.18$) para garantir presença monumental dos cards ocupando ~75% da altura da viewport.
+Choose a supported consumer from the contract capability matrix. There is no mandatory HTML + Next.js dual output. Unsupported mechanisms block certification; a static rendering is not a functional replay.
 
-6. **Forensic Invariant Workflow (FIW) — Padrão Obrigatório para Refatorações Complexas:**
-   - Toda e qualquer alteração de cinemática, shaders, transições ou layouts de alta complexidade deve seguir estritamente o ciclo de 4 fases definido em `@[skills/forensic-invariant-workflow]`:
-     1. **Análise Forense & Destrinchamento:** Desmontagem matemática e física de código real (GLSL, equações, eventos).
-     2. **Locking de Invariáveis:** Trancamento absoluto dos contratos existentes (máquina de estados de telemetria, gates de teste, DOM, acessibilidade, headers).
-     3. **Matriz de Gap & Viabilização:** Mapeamento factual das discrepâncias e engenharia da ponte de transição sem quebras.
-     4. **Execução Faseada TDD:** Ciclo RED $\to$ GREEN $\to$ REFACTOR com comprovação estrita por execução de testes (Gates 1 a 6 e Challenger Multi-Viewport).
+Do not strip hydration, restore cursors, remove pin spacers or rebuild GSAP indiscriminately. These are scoped repair hypotheses: identify the failure, preserve source evidence, create a failing regression and re-evaluate the resulting immutable artifact. A preview-only repair is not success.
 
+Motion retains its actual driver, coordinate system, timing/easing, triggers, pauses, reversal, layout effects and state transitions. Width/height transitions are valid obligations when observed. WebGL framing, DOM/WebGL ownership and scroll ownership are reference-specific contracts, not universal camera or color constants. Prefer refs/native loops over React state for per-frame values where applicable, but measure performance instead of promising 60 FPS.
 
+## Engineering and delivery
+
+Complex motion or shader changes follow forensic-invariant-workflow: evidence, invariant locking, gap matrix, phased RED/GREEN verification. Use bounded targeted fixtures first. Real-reference campaigns are explicit; never add heavy references to the local gate implicitly.
+
+Base recovery runs G4–G8 before variation. G9 must revalidate the current L1, contracts, direction, approval and verified base at the entry point. Increment 7 operator plans require explicit hypotheses within P0/P1; G10 evaluates the same immutable artifact that preview/review uses. Human selection is separate from technical passing results. Reference observations create no approval.
+
+See docs/workflow/INCREMENTO-8-USO.md for reference campaigns and ICM routing. Existing client delivery also retains audit:unified and box-diff gates.

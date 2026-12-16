@@ -2,79 +2,14 @@
 trigger: always_on
 ---
 
-# Core Protocol - AG Kit
+# Core protocol
 
-> The highest-priority workspace rules. How the AI loads agents/skills and what it must do before any implementation.
+Follow the applicable instruction hierarchy and the user's authorized scope. Local rules and skills do not supersede AGENTS.md or the user's instructions. Read AGENTS.md, .agents/memory/MEMORY.md and project-conventions.md at session start. For reference/client pipelines, load ICM.md and only the active stage.
 
----
+Load an agent definition only when that role is activated. Read relevant SKILL.md files before applying them and announce first use. Load referenced material selectively; do not scan all clients, references or skills. Consult quick-reference and .agents/ARCHITECTURE.md only when needed for discovery.
 
-## CRITICAL: AGENT & SKILL PROTOCOL (START HERE)
+Before material edits, inspect dependencies with rg and the repository's actual imports/callers. Use CODEBASE.md if present as a secondary map; stale documentation cannot replace executable evidence. Plan read-only, create a failing regression before production behavior changes, preserve unrelated work and keep edits reviewable.
 
-> **MANDATORY:** You MUST read the appropriate agent file and its skills BEFORE performing any implementation. This is the highest priority rule.
+For mechanism workflows, route versioned L1/direction references through ContextRouter. Missing active client/reference scope is denied. Legacy files and IDs in a context projection do not authorize generation: G9 rechecks the live authority at every generation path. Keep base recovery, operator hypotheses, artifact evaluation and human decisions separate.
 
-### 1. Modular Skill Loading Protocol
-
-Agent activated → Check frontmatter "skills:" → Read SKILL.md (INDEX) → Read specific sections.
-
-- **Selective Reading:** DO NOT read ALL files in a skill folder. Read `SKILL.md` first, then only read sections matching the user's request.
-- **Rule Priority:** P0 (Workspace Rules in `.agents/rules/`) > P1 (Agent `.md`) > P2 (SKILL.md). All rules are binding.
-
-### 1.1 Skill Announcement (MANDATORY)
-
-**Every time you load and apply a skill, announce it BEFORE using it** — so the user can verify which knowledge is active.
-
-```markdown
-📚 **Using skill: `@[skill-name]`...**
-```
-
-- List multiple skills together: `📚 Using skills: @dna-lock + @impeccable...`
-- Announce on-demand skills too (e.g. a companion skill pulled from a hub, or `app-builder` for a new app), not just frontmatter ones.
-- ❌ Applying a skill without announcing it = **USER CANNOT VERIFY THE SKILL WAS USED**.
-
-### 2. Enforcement Protocol
-
-1. **When agent is activated:**
-    - ✅ Activate: Read Rules → Check Frontmatter → Load SKILL.md → Apply All.
-2. **Forbidden:** Never skip reading agent rules or skill instructions. "Read → Understand → Apply" is mandatory.
-
----
-
-## 📁 File Dependency Awareness
-
-**Before modifying ANY file:**
-
-1. Check `CODEBASE.md` → File Dependencies
-2. Identify dependent files
-3. Update ALL affected files together
-
----
-
-## 🗺️ System Map & Memory Read
-
-> 🔴 **MANDATORY:** At session start, you MUST read `.agents/memory/MEMORY.md` to load persistent project conventions, user preferences, and decisions.
-
-> 📚 **Catalog lookup (on-demand, NOT every session):** Need the full list of Agents / Skills / Scripts? The `quick-reference` rule has the essentials. For the complete catalog, read `.agents/ARCHITECTURE.md` only when you actually need it (e.g. orchestration, or discovering a skill you're unsure exists) — do NOT load it on every request.
-
-**Path Awareness (Note: the project directory name is `.agents` plural):**
-
-- Agents: `.agents/agent/` (Project)
-- Skills: `.agents/skills/` (Project)
-- Memory: `.agents/memory/` (Project)
-- Runtime Scripts: `.agents/skills/<skill>/scripts/`
-
----
-
-## 🧠 Read → Understand → Apply
-
-```
-❌ WRONG: Read agent file → Start coding
-✅ CORRECT: Read → Understand WHY → Apply PRINCIPLES → Code
-```
-
-**Before coding, answer:**
-
-1. What is the GOAL of this agent/skill?
-2. What PRINCIPLES must I apply?
-3. How does this DIFFER from generic output?
-
----
+Use current deterministic services and commands from docs/workflow/INCREMENTO-5-USO.md through INCREMENTO-8-USO.md. Never hand-rewrite scraped HTML, autoapprove a direction, or treat reference validation as full-site certification. Report observed/inferred/documented/unverified claims with fresh evidence.

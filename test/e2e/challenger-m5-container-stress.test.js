@@ -468,10 +468,7 @@ describe('M5 Stress 5: CI/CD Pipeline Gating & Workflow Integrity', () => {
     const testNeedsLint = /test:[\s\S]*?needs:\s*lint/.test(yaml);
     assert.ok(testNeedsLint, 'Job test must declare "needs: lint"');
 
-    // docker-build must require [lint, test]
-    const dockerNeedsLintAndTest = /docker-build:[\s\S]*?needs:\s*\[lint,\s*test\]/.test(yaml) ||
-                                  /docker-build:[\s\S]*?needs:\s*\n\s*-\s*lint\s*\n\s*-\s*test/.test(yaml);
-    assert.ok(dockerNeedsLintAndTest, 'Job docker-build must declare "needs: [lint, test]"');
+    assert.match(yaml, /docker-build:[\s\S]*?needs:\s*\[lint,\s*test,\s*h02-promotion\]/);
   });
 
   test('CI-02: Concurrency control and branch trigger coverage', () => {

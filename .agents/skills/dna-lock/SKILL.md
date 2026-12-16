@@ -1,150 +1,26 @@
 ---
 name: dna-lock
-description: DNA Lock enforcement for client projects. Reads the project's DNA.md or brand-spec.json before any code generation, declares client invariants aloud, and enforces conscious override protocol. Use whenever a DNA.md or brand-spec.json exists in the project.
-when_to_use: "Whenever creating or modifying any client project that has a DNA.md or brand-spec.json file. MANDATORY before writing any HTML, CSS, or component code."
-allowed-tools: Read, Write, Edit, Glob, Bash
+description: Preserve the active client's P0/P1 invariants, mechanism contracts and current human approval when creating or modifying a client site with DNA.md, brand-spec.json or a versioned mechanism direction. Use before client HTML, CSS, component or variant edits.
 ---
 
-# DNA Lock — Enforcement Protocol
+# DNA Lock
 
-> **Core Rule:** A local `DNA.md` or `brand-spec.json` file is the single source of truth for a client project.
-> It overrides all agent preferences, general design tendencies, and cross-project biases.
-> **NO CODE before project DNA is declared.**
+Read AGENTS.md, ICM.md and only the active client/stage inputs. Read its DNA.md or brand-spec.json when present, then resolve the versioned L1 and direction through the compiler context. Legacy files remain supported; they cannot grant variation authority or override a current signed mechanism direction.
 
----
+## Declare before editing
 
-## ACTIVATION CHECK (Run Every Time)
+State the active client, L1 digest, direction revision and approval status when available. Declare the actual P0 invariants and P1 ranges by mechanism: structure/topology, typography/text grouping, content relationships, media, state transitions and motion drivers. Include colors and CTA rules only if the client defines them. Mark missing or conflicting definitions as unresolved; do not invent defaults or declare a checklist passed without evidence.
 
-Before writing any code for a project, run this check:
+## Preserve derivation
 
-```
-1. Does a DNA.md or brand-spec.json exist in the project root (clientes/<projeto>/)?
-   YES → Read it entirely, extract the client-specific tokens/rules, and proceed to PROTOCOL
-   NO  → Check if the project is derived from a reference in copias/
-         Run: node scripts/dna-extractor.js --project <path> (or create brand-spec.json)
-```
+Use canonical compilers and qualified consumers. Retain evidence and derivation links from each destination mechanism to the source. Do not import another client's assets, copy or parameters. An absent invariant is not permission to simplify a reference mechanism. Keep gaps explicit and repair the contract before certification.
 
----
+For variants, require the current G9 authority check and an authorized operator plan with a falsifiable hypothesis. Enforce P0 and P1 on the generated immutable artifact, including state/breakpoint behavior. Use the same artifact for preview, G10 and human review.
 
-## MANDATORY PROTOCOL (3 Steps)
+## Revisions and approval
 
-### Step 1: DECLARE INVARIANTS (out loud, in your response)
+A P0 change, P1 expansion or change to referenced evidence requires a new direction revision and the applicable fresh human approval. Prepare the concrete review artifact first. Reuse an existing explicit approval only when its revision, scope and validity still match; do not ask the same permission again. Never write approval records on behalf of a person or infer approval from a passing gate. Reference extraction itself authorizes no variants.
 
-After reading the project's local `DNA.md` or `brand-spec.json`, you MUST declare before any code:
+## Verification
 
-```markdown
-🔒 **DNA Lock Ativo — [Client / Project Name]**
-
-**P0 Invariantes do Projeto (extraídos do manifesto local):**
-- Background Base: [Token local, ex: #120824 ou #02040A]
-- CTA Primário: [Token local, ex: #E8FF54 ou gradiente específico]
-- Tipografia: [Headings font] + [Body/Data font]
-- Regra de Conversão / Funil: [Ex: 3 Chunks de Miller / Zero Links Externos]
-
-**P1 Variáveis deste projeto:**
-- [Lista de cores secundárias e tokens específicos do brand-spec.json]
-
-**Checklist P0 confirmada: ✅**
-Iniciando implementação cirúrgica...
-```
-
-If you skip this declaration → **PROTOCOL VIOLATION. Stop and declare first.**
-
-### Step 2: WRITE CODE UNDER CONSTRAINTS
-
-While implementing:
-
-- Every CSS color must map to the declared project P0 or P1 token.
-- Never import or inject tokens from OTHER clients (e.g., do not inject FlashTech tokens into HealthMed/PulseMed).
-- CTAs must strictly use the project's declared CTA token.
-- Background sections must match the declared project base token.
-
-### Step 3: SELF-AUDIT BEFORE DELIVERY
-
-Before outputting final code, do a mental scan against the project's local spec:
-
-```
-✅ Base background matches project spec?
-✅ CTA color and typography match project spec?
-✅ No external/cross-client tokens or styles leaked?
-✅ Structure matches reference skeleton without AI Slop?
-```
-
-If ANY check fails → fix before outputting.
-
----
-
-## OVERRIDE PROTOCOL (Conscious Mutation)
-
-When a valid reason exists to change a P0 token:
-
-**You MUST NOT silently change P0 tokens.**
-
-Instead:
-1. Stop before the change
-2. Output: `⚠️ OVERRIDE DNA P0 [tokenName]: [explicit business reason]`
-3. Wait for explicit user confirmation
-4. Only after confirmation → apply change AND update DNA.md accordingly
-
-**Example valid override:**
-```
-⚠️ OVERRIDE DNA P0 [obsidian-background]:
-O produto é branco/clean — fundo preto reduz percepção de valor.
-Proposta: substituir #02040A por #F8F8F5 (creme premium).
-Aguardando confirmação para prosseguir e atualizar DNA.md.
-```
-
-**Invalid override (NEVER do this):**
-```
-❌ Silently using #1a1a2e instead of #02040A
-❌ "Adjusting" the CTA color to "a similar cyan"
-❌ Adding a secondary CTA "for better UX" without declaration
-```
-
----
-
-## CORRECTIVE SURGERY PROTOCOL
-
-When a correction is requested, **operate surgically, not globally.**
-
-Wrong: "I'll redo the page with the correct colors."
-Right:
-```
-🔧 Correção cirúrgica:
-- Problema identificado: CTA usando #00ccff (P0 violado)
-- Token correto: #00F0FF + gradiente completo
-- Escopo da correção: apenas seletores .btn-cta e .guarantee-cta
-- Tudo mais: intocado
-```
-
-This prevents the **Slop → Correction → Broken Copy** cycle.
-
----
-
-## DNA.md MAINTENANCE
-
-After any approved change (including overrides):
-
-```bash
-# Validate current HTML against DNA
-node scripts/dna-extractor.js --audit <project>/site/index.html
-
-# Expected output: ✅ 0 violações de P0 tokens
-```
-
-If violations remain → iterate surgically until audit passes.
-
----
-
-## RELATED COMMANDS
-
-```bash
-# Generate DNA.md for a new project
-node scripts/dna-extractor.js --project <path> --dossie <1-4>
-
-# Validate without regenerating
-node scripts/dna-extractor.js --validate --project <path>
-
-# Audit specific HTML file
-node scripts/dna-extractor.js --audit <path/to/index.html>
-```
+Use executable mechanism gates, plus the required client unified and box-diff audits. A mental color scan or historical DNA.md claim is insufficient. Report observed evidence, unresolved obligations and pending human decisions separately. See docs/workflow/INCREMENTO-6-USO.md, INCREMENTO-7-USO.md and INCREMENTO-8-USO.md.

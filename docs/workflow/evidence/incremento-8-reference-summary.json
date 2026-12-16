@@ -1,0 +1,543 @@
+{
+  "schemaVersion": "1.0.0",
+  "observedDate": "2026-12-11",
+  "reportPath": "qa-reports/reference-generalization/run-O4Omfg/reference-report.json",
+  "reportDigest": "sha256:79c8009c553ca240460675ea06474d5f67973e029dc031268707451195d1b372",
+  "status": "pass",
+  "browser": {
+    "headless": true,
+    "name": "Chromium",
+    "version": "149.0.7827.55"
+  },
+  "meaning": "Source probes and exact capture/L1 retention only; this is not G9, G10 or whole-site fidelity.",
+  "authorization": {
+    "approvalsCreated": 0,
+    "status": "blocked",
+    "variantsGenerated": 0
+  },
+  "runs": [
+    {
+      "reference": "elyse-residence-dev-webflow-io",
+      "scenario": "desktop",
+      "source": {
+        "observedAt": "2026-12-11T04:49:17.635Z",
+        "revision": "sha256:c1fc4f3c895cfb890ee9485899191ed85ede5922c4cc0508c5db64a5c3111c46",
+        "title": "Elyse Residence",
+        "url": "https://elyse-residence-dev.webflow.io/"
+      },
+      "status": "pass",
+      "samples": {
+        "required": 11,
+        "measured": 11,
+        "passed": 11
+      },
+      "maxSourceCaptureTranslationErrorPx": 0.009999999999990905,
+      "retention": {
+        "losses": [],
+        "sourceDigest": "sha256:ff10e15caeda6a8f65c2951e5ebdcca97278f3f7a682e4b4658c592a03b4253d",
+        "status": "pass",
+        "storedDigest": "sha256:ff10e15caeda6a8f65c2951e5ebdcca97278f3f7a682e4b4658c592a03b4253d"
+      },
+      "direction": {
+        "status": "pending",
+        "reviewable": false,
+        "revision": "sha256:86a9e349ad8f34d0454b212552f453af341883f6940e5eae8161b400aaee5833"
+      },
+      "capabilities": {
+        "capture": "partial",
+        "compiler": "requires-qualified-mechanism-contracts",
+        "continuousReplay": "unverified",
+        "dynamics": "discrete-checkpoints-and-interceptor",
+        "perceptualReview": "pending-human",
+        "resolvedFontFace": "unverified",
+        "topology": "sampled-dom",
+        "typography": "computed-metrics"
+      },
+      "sourceGapRecords": 940,
+      "gapsByCode": {
+        "stylesheet-inaccessible": 5,
+        "responsive-preference-unobserved": 20,
+        "target-unresolved": 5,
+        "value-unserializable": 296,
+        "callback-output-unmeasured": 470,
+        "function-ease-unmeasured": 65,
+        "animation-target-replay-unverified": 74,
+        "responsive-scenarios-unobserved": 1,
+        "candidate-mechanisms-unqualified": 1,
+        "temporal-trajectory-unmeasured": 1,
+        "budget-or-read-only-requests-blocked": 1,
+        "reduced-motion-requires-own-scenario": 1
+      },
+      "changes": [
+        {
+          "from": "forward",
+          "probeId": "gallery-motion",
+          "status": "pass",
+          "to": "open"
+        },
+        {
+          "from": "forward",
+          "probeId": "gallery-state",
+          "status": "pass",
+          "to": "open"
+        }
+      ],
+      "durationMs": 71445
+    },
+    {
+      "reference": "elyse-residence-dev-webflow-io",
+      "scenario": "mobile",
+      "source": {
+        "observedAt": "2026-12-11T04:50:29.090Z",
+        "revision": "sha256:c1fc4f3c895cfb890ee9485899191ed85ede5922c4cc0508c5db64a5c3111c46",
+        "title": "Elyse Residence",
+        "url": "https://elyse-residence-dev.webflow.io/"
+      },
+      "status": "pass",
+      "samples": {
+        "required": 11,
+        "measured": 11,
+        "passed": 11
+      },
+      "maxSourceCaptureTranslationErrorPx": 0.004000000000019099,
+      "retention": {
+        "losses": [],
+        "sourceDigest": "sha256:f08a8b599a4c2717fa897baeec8e62e27cb56ff7ed740d1b72f36c1218f6c90f",
+        "status": "pass",
+        "storedDigest": "sha256:f08a8b599a4c2717fa897baeec8e62e27cb56ff7ed740d1b72f36c1218f6c90f"
+      },
+      "direction": {
+        "status": "pending",
+        "reviewable": false,
+        "revision": "sha256:214d27d94f028cb3493d2cb0189a4aabbe7fcc4e9ae0b5fda157e58d55b44c7c"
+      },
+      "capabilities": {
+        "capture": "partial",
+        "compiler": "requires-qualified-mechanism-contracts",
+        "continuousReplay": "unverified",
+        "dynamics": "discrete-checkpoints-and-interceptor",
+        "perceptualReview": "pending-human",
+        "resolvedFontFace": "unverified",
+        "topology": "sampled-dom",
+        "typography": "computed-metrics"
+      },
+      "sourceGapRecords": 928,
+      "gapsByCode": {
+        "stylesheet-inaccessible": 5,
+        "responsive-preference-unobserved": 20,
+        "target-unresolved": 5,
+        "value-unserializable": 300,
+        "callback-output-unmeasured": 462,
+        "function-ease-unmeasured": 65,
+        "animation-target-replay-unverified": 66,
+        "responsive-scenarios-unobserved": 1,
+        "candidate-mechanisms-unqualified": 1,
+        "temporal-trajectory-unmeasured": 1,
+        "budget-or-read-only-requests-blocked": 1,
+        "reduced-motion-requires-own-scenario": 1
+      },
+      "changes": [
+        {
+          "from": "forward",
+          "probeId": "gallery-motion",
+          "status": "pass",
+          "to": "open"
+        },
+        {
+          "from": "forward",
+          "probeId": "gallery-state",
+          "status": "pass",
+          "to": "open"
+        }
+      ],
+      "durationMs": 67194
+    },
+    {
+      "reference": "elyse-residence-dev-webflow-io",
+      "scenario": "reduced",
+      "source": {
+        "observedAt": "2026-12-11T04:51:36.199Z",
+        "revision": "sha256:c1fc4f3c895cfb890ee9485899191ed85ede5922c4cc0508c5db64a5c3111c46",
+        "title": "Elyse Residence",
+        "url": "https://elyse-residence-dev.webflow.io/"
+      },
+      "status": "pass",
+      "samples": {
+        "required": 11,
+        "measured": 11,
+        "passed": 11
+      },
+      "maxSourceCaptureTranslationErrorPx": 0,
+      "retention": {
+        "losses": [],
+        "sourceDigest": "sha256:d033c9c6b8afd12d69fcfdf90596533d610e06b0aa0247d13ce22de34cb4ac50",
+        "status": "pass",
+        "storedDigest": "sha256:d033c9c6b8afd12d69fcfdf90596533d610e06b0aa0247d13ce22de34cb4ac50"
+      },
+      "direction": {
+        "status": "pending",
+        "reviewable": false,
+        "revision": "sha256:9fa162598b9a5673490e92f80cd9f7dc61512f7970ccc1f1c1ee2d7eef843deb"
+      },
+      "capabilities": {
+        "capture": "partial",
+        "compiler": "requires-qualified-mechanism-contracts",
+        "continuousReplay": "unverified",
+        "dynamics": "discrete-checkpoints-and-interceptor",
+        "perceptualReview": "pending-human",
+        "resolvedFontFace": "unverified",
+        "topology": "sampled-dom",
+        "typography": "computed-metrics"
+      },
+      "sourceGapRecords": 929,
+      "gapsByCode": {
+        "stylesheet-inaccessible": 5,
+        "responsive-preference-unobserved": 20,
+        "target-unresolved": 5,
+        "value-unserializable": 300,
+        "callback-output-unmeasured": 463,
+        "function-ease-unmeasured": 65,
+        "animation-target-replay-unverified": 67,
+        "responsive-scenarios-unobserved": 1,
+        "candidate-mechanisms-unqualified": 1,
+        "temporal-trajectory-unmeasured": 1,
+        "budget-or-read-only-requests-blocked": 1
+      },
+      "changes": [
+        {
+          "from": "forward",
+          "probeId": "gallery-motion",
+          "status": "pass",
+          "to": "open"
+        },
+        {
+          "from": "forward",
+          "probeId": "gallery-state",
+          "status": "pass",
+          "to": "open"
+        }
+      ],
+      "durationMs": 58487
+    },
+    {
+      "reference": "khanhnguyen-design",
+      "scenario": "desktop",
+      "source": {
+        "observedAt": "2026-12-11T04:52:34.639Z",
+        "revision": "sha256:d512331a4fe49f4651fdf18ee220529169a5aa9c8bf319fa8f2dbdc963437a96",
+        "title": "Khanh Nguyen ─ Independent Designer",
+        "url": "https://khanhnguyen.design/"
+      },
+      "status": "pass",
+      "samples": {
+        "required": 15,
+        "measured": 15,
+        "passed": 15
+      },
+      "maxSourceCaptureTranslationErrorPx": 0,
+      "retention": {
+        "losses": [],
+        "sourceDigest": "sha256:d96104bcd1270d7e539464cc08292a070fa5cf113eb32b30d8b2061f50bde37d",
+        "status": "pass",
+        "storedDigest": "sha256:d96104bcd1270d7e539464cc08292a070fa5cf113eb32b30d8b2061f50bde37d"
+      },
+      "direction": {
+        "status": "pending",
+        "reviewable": false,
+        "revision": "sha256:12fb799efc2f41adbf6cf550514f77ea1a53f840573bfa709bc4fd0b86627654"
+      },
+      "capabilities": {
+        "capture": "partial",
+        "compiler": "requires-qualified-mechanism-contracts",
+        "continuousReplay": "unverified",
+        "dynamics": "discrete-checkpoints-and-interceptor",
+        "perceptualReview": "pending-human",
+        "resolvedFontFace": "unverified",
+        "topology": "sampled-dom",
+        "typography": "computed-metrics"
+      },
+      "sourceGapRecords": 95,
+      "gapsByCode": {
+        "conditional-rule-unmeasured": 15,
+        "responsive-preference-unobserved": 25,
+        "responsive-boundary-unresolved": 50,
+        "responsive-scenarios-unobserved": 1,
+        "candidate-mechanisms-unqualified": 1,
+        "temporal-trajectory-unmeasured": 1,
+        "budget-or-read-only-requests-blocked": 1,
+        "reduced-motion-requires-own-scenario": 1
+      },
+      "changes": [
+        {
+          "from": "initial",
+          "probeId": "rail-motion",
+          "status": "pass",
+          "to": "forward"
+        },
+        {
+          "from": "initial",
+          "probeId": "menu-state",
+          "status": "pass",
+          "to": "open"
+        }
+      ],
+      "durationMs": 40811
+    },
+    {
+      "reference": "khanhnguyen-design",
+      "scenario": "mobile",
+      "source": {
+        "observedAt": "2026-12-11T04:53:15.471Z",
+        "revision": "sha256:d512331a4fe49f4651fdf18ee220529169a5aa9c8bf319fa8f2dbdc963437a96",
+        "title": "Khanh Nguyen ─ Independent Designer",
+        "url": "https://khanhnguyen.design/"
+      },
+      "status": "pass",
+      "samples": {
+        "required": 15,
+        "measured": 15,
+        "passed": 15
+      },
+      "maxSourceCaptureTranslationErrorPx": 0,
+      "retention": {
+        "losses": [],
+        "sourceDigest": "sha256:e680930a93599fcf0f27fd9a50e2124aae14435a2445fb9045abfddb99294e77",
+        "status": "pass",
+        "storedDigest": "sha256:e680930a93599fcf0f27fd9a50e2124aae14435a2445fb9045abfddb99294e77"
+      },
+      "direction": {
+        "status": "pending",
+        "reviewable": false,
+        "revision": "sha256:cbf7e3955a097d39ca93cf3878a4a1c1faec63329f727f8f89c06a283980ed0a"
+      },
+      "capabilities": {
+        "capture": "partial",
+        "compiler": "requires-qualified-mechanism-contracts",
+        "continuousReplay": "unverified",
+        "dynamics": "discrete-checkpoints-and-interceptor",
+        "perceptualReview": "pending-human",
+        "resolvedFontFace": "unverified",
+        "topology": "sampled-dom",
+        "typography": "computed-metrics"
+      },
+      "sourceGapRecords": 95,
+      "gapsByCode": {
+        "conditional-rule-unmeasured": 15,
+        "responsive-preference-unobserved": 25,
+        "responsive-boundary-unresolved": 50,
+        "responsive-scenarios-unobserved": 1,
+        "candidate-mechanisms-unqualified": 1,
+        "temporal-trajectory-unmeasured": 1,
+        "budget-or-read-only-requests-blocked": 1,
+        "reduced-motion-requires-own-scenario": 1
+      },
+      "changes": [
+        {
+          "from": "initial",
+          "probeId": "menu-state",
+          "status": "pass",
+          "to": "open"
+        }
+      ],
+      "durationMs": 44540
+    },
+    {
+      "reference": "khanhnguyen-design",
+      "scenario": "reduced",
+      "source": {
+        "observedAt": "2026-12-11T04:53:59.969Z",
+        "revision": "sha256:d512331a4fe49f4651fdf18ee220529169a5aa9c8bf319fa8f2dbdc963437a96",
+        "title": "Khanh Nguyen ─ Independent Designer",
+        "url": "https://khanhnguyen.design/"
+      },
+      "status": "pass",
+      "samples": {
+        "required": 15,
+        "measured": 15,
+        "passed": 15
+      },
+      "maxSourceCaptureTranslationErrorPx": 0,
+      "retention": {
+        "losses": [],
+        "sourceDigest": "sha256:ce7364320c80a98e1810c37a5ed05e7bdd65a9800b88b70b9b563c04c077c8bb",
+        "status": "pass",
+        "storedDigest": "sha256:ce7364320c80a98e1810c37a5ed05e7bdd65a9800b88b70b9b563c04c077c8bb"
+      },
+      "direction": {
+        "status": "pending",
+        "reviewable": false,
+        "revision": "sha256:5d79bb1185c4f74a0823e26166e8ede91b56291fb8db27cf773582cc399b579f"
+      },
+      "capabilities": {
+        "capture": "partial",
+        "compiler": "requires-qualified-mechanism-contracts",
+        "continuousReplay": "unverified",
+        "dynamics": "discrete-checkpoints-and-interceptor",
+        "perceptualReview": "pending-human",
+        "resolvedFontFace": "unverified",
+        "topology": "sampled-dom",
+        "typography": "computed-metrics"
+      },
+      "sourceGapRecords": 94,
+      "gapsByCode": {
+        "conditional-rule-unmeasured": 15,
+        "responsive-preference-unobserved": 25,
+        "responsive-boundary-unresolved": 50,
+        "responsive-scenarios-unobserved": 1,
+        "candidate-mechanisms-unqualified": 1,
+        "temporal-trajectory-unmeasured": 1,
+        "budget-or-read-only-requests-blocked": 1
+      },
+      "changes": [
+        {
+          "from": "initial",
+          "probeId": "menu-state",
+          "status": "pass",
+          "to": "open"
+        }
+      ],
+      "durationMs": 40593
+    }
+  ],
+  "matrix": {
+    "facets": [
+      {
+        "facet": "structure",
+        "references": [
+          {
+            "family": "webflow-residential",
+            "measured": 6,
+            "passed": 6,
+            "required": 6,
+            "slug": "elyse-residence-dev-webflow-io",
+            "status": "observed-in-sampled-domain"
+          },
+          {
+            "family": "horizontal-portfolio",
+            "measured": 6,
+            "passed": 6,
+            "required": 6,
+            "slug": "khanhnguyen-design",
+            "status": "observed-in-sampled-domain"
+          }
+        ]
+      },
+      {
+        "facet": "typography",
+        "references": [
+          {
+            "family": "webflow-residential",
+            "measured": 6,
+            "passed": 6,
+            "required": 6,
+            "slug": "elyse-residence-dev-webflow-io",
+            "status": "observed-in-sampled-domain"
+          },
+          {
+            "family": "horizontal-portfolio",
+            "measured": 6,
+            "passed": 6,
+            "required": 6,
+            "slug": "khanhnguyen-design",
+            "status": "observed-in-sampled-domain"
+          }
+        ]
+      },
+      {
+        "facet": "motion",
+        "references": [
+          {
+            "family": "webflow-residential",
+            "measured": 9,
+            "passed": 9,
+            "required": 9,
+            "slug": "elyse-residence-dev-webflow-io",
+            "status": "observed-in-sampled-domain"
+          },
+          {
+            "family": "horizontal-portfolio",
+            "measured": 18,
+            "passed": 18,
+            "required": 18,
+            "slug": "khanhnguyen-design",
+            "status": "observed-in-sampled-domain"
+          }
+        ]
+      },
+      {
+        "facet": "interaction",
+        "references": [
+          {
+            "family": "webflow-residential",
+            "measured": 9,
+            "passed": 9,
+            "required": 9,
+            "slug": "elyse-residence-dev-webflow-io",
+            "status": "observed-in-sampled-domain"
+          },
+          {
+            "family": "horizontal-portfolio",
+            "measured": 15,
+            "passed": 15,
+            "required": 15,
+            "slug": "khanhnguyen-design",
+            "status": "observed-in-sampled-domain"
+          }
+        ]
+      },
+      {
+        "facet": "media",
+        "references": [
+          {
+            "family": "webflow-residential",
+            "measured": 3,
+            "passed": 3,
+            "required": 3,
+            "slug": "elyse-residence-dev-webflow-io",
+            "status": "observed-in-sampled-domain"
+          },
+          {
+            "family": "horizontal-portfolio",
+            "measured": 0,
+            "passed": 0,
+            "required": 0,
+            "slug": "khanhnguyen-design",
+            "status": "not-evaluated"
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "rule": "structure-capture-retention",
+        "scope": "Only declared selectors, scenarios and steps; no artistic default or universal rule is promoted.",
+        "status": "observed-in-two-or-more-families"
+      },
+      {
+        "rule": "typography-capture-retention",
+        "scope": "Only declared selectors, scenarios and steps; no artistic default or universal rule is promoted.",
+        "status": "observed-in-two-or-more-families"
+      },
+      {
+        "rule": "motion-capture-retention",
+        "scope": "Only declared selectors, scenarios and steps; no artistic default or universal rule is promoted.",
+        "status": "observed-in-two-or-more-families"
+      },
+      {
+        "rule": "interaction-capture-retention",
+        "scope": "Only declared selectors, scenarios and steps; no artistic default or universal rule is promoted.",
+        "status": "observed-in-two-or-more-families"
+      },
+      {
+        "rule": "media-capture-retention",
+        "scope": "Only declared selectors, scenarios and steps; no artistic default or universal rule is promoted.",
+        "status": "unverified"
+      }
+    ]
+  },
+  "limitations": [
+    "Declared finite samples; no proof of continuous trajectories or complete state reachability.",
+    "Blocked requests and discovery gaps remain explicit. Source semantics are not automatically destination contracts.",
+    "No new artistic approval, base certification, G9 receipt or variant selection is issued by this report."
+  ]
+}

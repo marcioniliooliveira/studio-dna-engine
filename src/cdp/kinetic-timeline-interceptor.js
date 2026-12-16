@@ -74,7 +74,7 @@ function readAnimationSnapshot(animation, describeTarget) {
       direction: timing.direction,
       fill: timing.fill,
       easing: timing.easing || 'linear',
-      pseudoElement,
+      ...(pseudoElement ? { pseudoElement } : {}),
       keyframes: (effect?.getKeyframes() || []).map(({ offset, computedOffset, ...properties }) => ({
         offset: typeof offset === 'number' ? offset : computedOffset ?? null, properties
       }))

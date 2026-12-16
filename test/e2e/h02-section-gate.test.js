@@ -50,57 +50,53 @@ async function withApi(run) {
   }
 }
 
-test('H02 grounds distinct section hierarchies in briefing and reference', () => withApi(async (post) => {
-  const first = await post('direction/evidence', input());
+const { analyzeH02Input, createH02SectionGate } = require('../../src/design/h02-section-gate');
+
+test('read-only H02 analysis binds reference and briefing without issuing a grant', () => {
+  const first = analyzeH02Input(input());
   assert.equal(first.status, 200);
-  assert.deepEqual(first.body.directions.map((d) => d.lead), ['message', 'proof']);
-  assert.equal(first.body.directions[1].evidence.locator, input().reference.locator);
-  const cosmetic = await post('direction/evidence', input({ brandName: 'Arquivo da Cidade' }));
-  assert.deepEqual(cosmetic.body.directions.map((d) => d.order), first.body.directions.map((d) => d.order));
-  const different = await post('direction/evidence', input({ priority: 'proof' }));
-  assert.deepEqual(different.body.directions.map((d) => d.lead), ['proof']);
-}));
+  assert.deepEqual(first.payload.directions.map(d => d.lead), ['message', 'proof']);
+  assert.equal(first.payload.directions[1].evidence.locator, input().reference.locator);
+  const cosmetic = analyzeH02Input(input({ brandName: 'Arquivo da Cidade' }));
+  assert.deepEqual(cosmetic.payload.directions.map(d => d.order), first.payload.directions.map(d => d.order));
+  assert.notEqual(cosmetic.payload.revision, first.payload.revision);
+  assert.deepEqual(analyzeH02Input(input({ priority: 'proof' })).payload.directions.map(d => d.lead), ['proof']);
+  assert.equal(first.payload.authorizationId, undefined);
+});
 
-test('H02 refuses missing or synthetic reference, read-only brief and media without assets', () => withApi(async (post) => {
-  assert.equal((await post('direction/evidence', input({ reference: null }))).status, 422);
-  assert.equal((await post('direction/evidence', input({ reference: { ...input().reference, url: 'https://example.com' } }))).status, 422);
-  assert.equal((await post('direction/evidence', input({ objective: 'Analyze only, do not modify anything.' }))).status, 422);
-  assert.equal((await post('direction/evidence', input({ priority: 'media' }))).status, 422);
-}));
+test('H02 refuses missing or synthetic reference, read-only brief and media without assets', () => {
+  for (const [patch, error] of [
+    [{ reference: null }, 'H02_INVALID_INPUT'],
+    [{ reference: { ...input().reference, url: 'https://example.com' } }, 'H02_REFERENCE_REQUIRED'],
+    [{ objective: 'Analyze only, do not modify anything.' }, 'H02_READ_ONLY'],
+    [{ priority: 'media' }, 'H02_MEDIA_REQUIRED']
+  ]) assert.deepEqual(analyzeH02Input(input(patch)), { status: 422, payload: { error } });
+});
 
-test('generation requires one matching current H02 authorization and uses its evidence', () => withApi(async (post, executed) => {
+test('H02 analysis cannot authorize, execute or lock a build on the workbench', () => withApi(async (post, executed) => {
   const brief = input();
-  const proposal = (await post('direction/evidence', brief)).body;
-  const selection = { input: brief, revision: proposal.revision, directionId: 'brief-message' };
-  const target = { executeNow: true, clientScope: brief.clientScope, sectionId: brief.sectionId };
-  assert.equal((await post('section/variants', target)).status, 409);
-  assert.equal((await post('section/authorize', { ...selection, directionId: 'unknown' })).status, 409);
-  assert.equal((await post('section/authorize', { ...selection, input: { ...brief, sectionId: 'other' } })).status, 409);
-  const { body, status } = await post('section/authorize', selection);
-  assert.equal(status, 200);
-  const authorized = { ...target, h02: { ...selection, authorizationId: body.authorizationId } };
-  assert.equal((await post('section/variants', { ...authorized, sectionId: 'other' })).status, 409);
-  assert.equal((await post('section/variants', {
-    ...authorized, h02: { ...authorized.h02, input: { ...brief, objective: 'Nova finalidade editorial.' } }
-  })).status, 409);
-  assert.equal((await post('section/variants', authorized)).status, 200);
-  assert.equal(executed.length, 1);
-  assert.deepEqual(executed[0].direction.order, ['message', 'proof']);
-  assert.deepEqual(executed[0].clientFactsP0, brief.facts);
-  assert.equal((await post('section/variants', authorized)).status, 409);
-  const newest = { ...brief, objective: 'Nova finalidade editorial.' };
-  assert.equal((await post('direction/evidence', newest)).status, 200);
-  assert.equal((await post('section/authorize', selection)).status, 409);
+  const selection = { input: brief, revision: analyzeH02Input(brief).payload.revision, directionId: 'brief-message' };
+  const target = { clientScope: brief.clientScope, sectionId: brief.sectionId, executeNow: true };
+  for (const [route, payload, error] of [
+    ['direction/evidence', brief, 'G9_MECHANISM_MIGRATION_REQUIRED:h02-direction-presets'],
+    ['section/authorize', selection, 'G9_MECHANISM_MIGRATION_REQUIRED:/api/v4/section/authorize'],
+    ['section/lock', target, 'G9_MECHANISM_MIGRATION_REQUIRED:/api/v4/section/lock'],
+    ['section/variants', target, 'G9_INVALID_REQUEST'],
+    ['section/variants', { ...target, h02: { ...selection, authorizationId: brief.workspaceId } }, 'G9_INVALID_REQUEST']
+  ]) assert.deepEqual(await post(route, payload), { status: 409, body: { error } });
+  assert.deepEqual(executed, []);
 }));
 
-test('revokes the current revision and does not revoke its successor', () => withApi(async (post) => {
-  const brief = input();
-  const first = (await post('direction/evidence', brief)).body;
-  assert.equal((await post('direction/revoke', { workspaceId: brief.workspaceId, revision: first.revision })).status, 200);
-  assert.equal((await post('section/authorize', { input: brief, revision: first.revision, directionId: 'brief-message' })).status, 409);
-
-  const revised = input({ objective: 'Ajudar pesquisadores a localizar manuscritos.' });
-  const second = (await post('direction/evidence', revised)).body;
-  assert.equal((await post('direction/revoke', { workspaceId: brief.workspaceId, revision: first.revision })).status, 200);
-  assert.equal((await post('section/authorize', { input: revised, revision: second.revision, directionId: 'brief-message' })).status, 200);
+test('neither current nor revoked H02 revisions replace G9', () => withApi(async post => {
+  const gate = createH02SectionGate();
+  for (const brief of [input(), input({ objective: 'Ajudar pesquisadores a localizar manuscritos.' })]) {
+    const { revision } = analyzeH02Input(brief).payload;
+    const request = { input: brief, revision, directionId: 'brief-message' };
+    assert.throws(() => gate.propose(brief), /G9_MECHANISM_MIGRATION_REQUIRED:h02-direction-presets/);
+    assert.throws(() => gate.authorize(request), /G9_MECHANISM_MIGRATION_REQUIRED:authorize/);
+    assert.throws(() => gate.claim({ h02: request }), /G9_MECHANISM_MIGRATION_REQUIRED:claim/);
+    const revoke = await post('direction/revoke', { workspaceId: brief.workspaceId, revision });
+    assert.equal(revoke.status, 200);
+    assert.equal((await post('section/authorize', request)).status, 409);
+  }
 }));

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('node:child_process');
 
 function walk(dir) {
   let results = [];
@@ -9,7 +9,7 @@ function walk(dir) {
     const res = path.resolve(dir, f.name);
     if (f.isDirectory() && f.name !== 'node_modules' && f.name !== '.git') {
       results = results.concat(walk(res));
-    } else if (f.isFile() && f.name.endsWith('.js')) {
+    } else if (f.isFile() && /\.[cm]?js$/.test(f.name)) {
       results.push(res);
     }
   }
@@ -24,7 +24,7 @@ let errors = [];
 
 for (const file of files) {
   try {
-    execSync(`node --check "${file}"`, { stdio: 'pipe' });
+    execFileSync(process.execPath, ['--check', file], { stdio: 'pipe', windowsHide: true });
     ok++;
   } catch (err) {
     errors.push({ file, error: err.message });
@@ -37,3 +37,4 @@ console.log(JSON.stringify({
   failed: errors.length,
   errors
 }, null, 2));
+if (!files.length || errors.length) process.exitCode = 1;

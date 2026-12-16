@@ -2,9 +2,7 @@
  * src/mcp/tools/context-pruning-tools.js
  *
  * Context Pruning MCP Tool.
- * Extracts only the DOM subtree of the target section, linked slots,
- * and CSS variables effectively consumed in that scope, reducing context
- * size from ~45KB to < 6KB while strictly preserving P0 tokens.
+ * Static subtree selection. The MCP result budget includes JSON escaping and metadata.
  */
 
 'use strict';
@@ -13,15 +11,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const cheerio = require('cheerio');
 const { z } = require('zod');
-const { extractTopologyVector } = require('../../vault/topology-vector-index');
-const { SqliteHybridVault } = require('../../vault/sqlite-hybrid-vault');
-const { getSafeClientDir, validateSlugSecurity } = require('../schemas');
+const { getSafeClientDir } = require('../schemas');
+const MAX_RESULT_BYTES = 6143;
 
 const PruneContextSchema = {
-  clientSlug: z.string().optional().describe('Slug do cliente em clientes/ (opcional se fornecido html direto)'),
-  targetSectionSelector: z.string().default('section:first-of-type').describe('Seletor da seção alvo (ex: #hero, section.hero-stage)'),
-  taskIntent: z.string().default('UI Refinement').describe('Intenção da tarefa para priorização de tokens')
+  clientSlug: z.string().describe('Slug do cliente em clientes/'),
+  targetSectionSelector: z.string().describe('Seletor CSS explícito de um único elemento no HTML estático'),
+  taskIntent: z.string().default('UI Refinement').describe('Intenção da tarefa')
 };
+
+function fail(code) {
+  throw Object.assign(new Error(code), { code });
+}
 
 /**
  * Prunes HTML and CSS context down to the minimal slice required for a task.
@@ -30,7 +31,7 @@ function pruneContextForTask(options = {}) {
   const {
     html,
     clientSlug,
-    targetSectionSelector = '#hero',
+    targetSectionSelector,
     taskIntent = 'UI Refinement',
     brandSpec: inputBrandSpec
   } = options;
@@ -40,8 +41,7 @@ function pruneContextForTask(options = {}) {
 
   // If clientSlug is provided, read client assets from disk if rawHtml not provided
   if (!rawHtml && clientSlug) {
-    const safeSlug = validateSlugSecurity(clientSlug);
-    const clientDir = getSafeClientDir(safeSlug);
+    const clientDir = getSafeClientDir(clientSlug);
     const indexPath = path.join(clientDir, 'site', 'index.html');
     const skeletonPath = path.join(clientDir, 'skeleton.html');
 
@@ -55,43 +55,43 @@ function pruneContextForTask(options = {}) {
     if (!inputBrandSpec && fs.existsSync(brandSpecPath)) {
       try {
         brandSpec = JSON.parse(fs.readFileSync(brandSpecPath, 'utf8'));
-      } catch (_) {}
+      } catch { fail('BRAND_SPEC_INVALID'); }
+      if (!brandSpec || typeof brandSpec !== 'object' || Array.isArray(brandSpec)) fail('BRAND_SPEC_INVALID');
     }
   }
 
   if (!rawHtml || typeof rawHtml !== 'string') {
-    throw new Error('pruneContextForTask requires either html string or valid clientSlug with index.html');
+    fail('CONTEXT_SOURCE_UNAVAILABLE');
   }
 
   const sizeOriginalBytes = Buffer.byteLength(rawHtml, 'utf8');
   const $ = cheerio.load(rawHtml);
 
   // 1. Locate target section
-  let target = $(targetSectionSelector);
-  if (!target.length) {
-    target = $(`#${targetSectionSelector.replace(/^[#.]/, '')}`);
-  }
-  if (!target.length) {
-    target = $(`section${targetSectionSelector.startsWith('.') ? targetSectionSelector : '.' + targetSectionSelector}`);
-  }
-  if (!target.length) {
-    target = $('section').first();
-  }
-
-  const targetHtml = target.length ? $.html(target) : '';
+  if (typeof targetSectionSelector !== 'string' || !targetSectionSelector.trim() ||
+      targetSectionSelector.trimStart().startsWith('<')) fail('SECTION_SELECTOR_INVALID');
+  let target;
+  try { target = $.root().find(targetSectionSelector); }
+  catch { fail('SECTION_SELECTOR_INVALID'); }
+  if (!target.length) fail('SECTION_NOT_FOUND');
+  if (target.length !== 1) fail('SECTION_AMBIGUOUS');
+  const targetHtml = $.html(target);
 
   // 2. Extract slots linked to target
   const slots = [];
-  if (target.length) {
-    target.find('[data-kinetic-slot], [data-slot], [data-slot-bind]').addBack('[data-kinetic-slot], [data-slot]').each((_, el) => {
-      const slotId = $(el).attr('data-kinetic-slot') || $(el).attr('data-slot') || $(el).attr('data-slot-bind');
-      if (slotId) {
-        slots.push({
-          slotId,
-          tagName: el.tagName.toLowerCase(),
-          textSnippet: $(el).text().trim().slice(0, 80)
-        });
-      }
+  // Traverse in document order without re-sorting a selector union on wide subtrees.
+  const pending = [target[0]];
+  while (pending.length) {
+    const el = pending.pop();
+    if (el.children) {
+      for (let i = el.children.length - 1; i >= 0; i--) pending.push(el.children[i]);
+    }
+    if (!el.attribs) continue;
+    const slotId = el.attribs['data-kinetic-slot'] || el.attribs['data-slot'] || el.attribs['data-slot-bind'];
+    if (slotId) slots.push({
+      slotId,
+      tagName: el.tagName.toLowerCase(),
+      textSnippet: $(el).text().trim().slice(0, 80)
     });
   }
 
@@ -145,24 +145,7 @@ function pruneContextForTask(options = {}) {
     }
   }
 
-  // 6. Query Top-2 Templates from Vault for context
-  let topTemplates = [];
-  try {
-    const topoVec = extractTopologyVector(targetHtml);
-    const vault = new SqliteHybridVault();
-    vault.initialize();
-    topTemplates = vault.hybridSearch({
-      queryTopo: topoVec,
-      queryTerms: [taskIntent],
-      limit: 2,
-      relevancyFloor: 0.1
-    });
-    vault.close();
-  } catch (_) {
-    topTemplates = [];
-  }
-
-  // 7. Assemble pruned document
+  // 6. Assemble pruned document
   let prunedCssVars = '';
   for (const [k, v] of Object.entries(consumedVariables)) {
     prunedCssVars += `  ${k}: ${v};\n`;
@@ -188,7 +171,7 @@ ${targetHtml}`;
     slots,
     consumedVariables,
     p0Tokens: Array.from(new Set(p0Tokens)),
-    topTemplates,
+    topTemplates: [], // Compatibility only. Vault retrieval is a separate request.
     sizeOriginalBytes,
     sizePrunedBytes,
     reductionPercent
@@ -201,9 +184,12 @@ ${targetHtml}`;
 function registerContextPruningTools(server) {
   server.tool(
     'prune_context_for_task',
-    'Extrai cirurgicamente apenas a subárvore DOM, slots e variáveis CSS da seção alvo, reduzindo o contexto em até 90% (<6KB).',
+    'Retorna um alvo estático único com slots e variáveis CSS, em menos de 6 KiB. Para excesso de contexto, selecione um descendente.',
     PruneContextSchema,
-    async ({ clientSlug, targetSectionSelector = '#hero', taskIntent = 'UI Refinement' }) => {
+    async ({ clientSlug, targetSectionSelector, taskIntent }) => {
+      const error = (code, detail = {}) => ({
+        isError: true, content: [{ type: 'text', text: JSON.stringify({ code, ...detail }) }]
+      });
       try {
         const result = pruneContextForTask({
           clientSlug,
@@ -211,17 +197,15 @@ function registerContextPruningTools(server) {
           taskIntent
         });
 
-        return {
-          content: [{
-            type: 'text',
-            text: JSON.stringify(result, null, 2)
-          }]
-        };
+        const reply = { content: [{ type: 'text', text: JSON.stringify(result) }] };
+        const requiredBytes = Buffer.byteLength(JSON.stringify(reply));
+        if (requiredBytes > MAX_RESULT_BYTES) return error('CONTEXT_BUDGET_EXCEEDED', {
+          requiredBytes, maxBytes: MAX_RESULT_BYTES, slotCount: result.slots.length,
+          p0Count: result.p0Tokens.length, next: 'Use a narrower selector or a shorter task intent.'
+        });
+        return reply;
       } catch (err) {
-        return {
-          isError: true,
-          content: [{ type: 'text', text: err.message }]
-        };
+        return error(/^(SECTION_|CONTEXT_|BRAND_SPEC_)/.test(err.code) ? err.code : 'CONTEXT_READ_FAILED');
       }
     }
   );

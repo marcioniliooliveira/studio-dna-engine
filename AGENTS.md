@@ -42,7 +42,7 @@ Agents working in this repository optimize for evidence, client isolation and re
 ## IDE-Agnostic Operational Bootstrap (Codex, Antigravity, Cursor, Claude Code)
 
 1. **Mandatory Session Boot (before coding or UI work):**
-   - Read `.agents/memory/MEMORY.md` (active anti-mediana policy, client directory, invariants) and `.agents/memory/project-conventions.md` (Playwright cloning, Next.js static hydration strip, OS cursor restore, standalone GSAP/ScrollTrigger, Llama Engine WebGL, FIW 4-phase protocol).
+   - Read `.agents/memory/MEMORY.md` (active anti-mediana policy, client directory, invariants) and `.agents/memory/project-conventions.md` (scoped capture, supported consumers, evidence-based recovery, versioned direction and FIW).
    - For client/reference pipelines, read `ICM.md` and only the active stage file under `icm/stages/01..05/STAGE.md`.
    - Note on `.ignore`: `copias/` and `clientes/` are excluded from grep/indexing by design (ICM). Never assume they are empty; inspect via `studio-dna-engine` MCP tools (`inspect_reference`, `query_design_vault`) or explicit paths.
 
@@ -62,6 +62,8 @@ Agents working in this repository optimize for evidence, client isolation and re
      - Scaffold isolated client: `npm run client -- --brand "<Name>" --ref "<refSlug>"`
      - Deterministic transmutation: `npm run transmute`
      - Vault specimen certification (IDE-agnostic blind critic via `--ide-export` / `--ide-verdict`): `npm run vault:promote -- <slug> --dry-run`
+   - Current mechanism workflow: versioned L1/direction → base G4–G8 → current G9 → approved operator plan → G10 → human review/selection. See `docs/workflow/INCREMENTO-5-USO.md` through `INCREMENTO-8-USO.md`. Legacy scaffold/transmutation commands are not authority shortcuts.
+   - `npm run gate:generalization` uses local fixtures only. `npm run verify:references -- --plan <plan.json>` requires explicitly scoped real references. Reference validation measures source probes and L1 retention; it does not certify full replay, issue G9 or grant human approval.
 
 4. **Fail-Closed Verification Gates (Required Before Any Success Claim):**
    - Client sites: `npm run audit:unified -- <clientSlug>` (runs Console, Network, Structural, ScrollDynamics, Anti-Slop, and Impeccable Tier-4 craft-floor; exits non-zero on failure) + `npm run audit -- clientes/<clientSlug>` (`scripts/box-diff-linter.js`).

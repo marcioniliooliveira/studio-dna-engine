@@ -13,7 +13,16 @@ function readGsapSnapshot(gsap) {
     return state.ids.get(object);
   };
   const gap = (code, path, detail = {}) => result.gaps.push({ code, path, ...detail });
+  const isAnimation = value => value && typeof value === 'object' && typeof value.duration === 'function' &&
+    (typeof value.getChildren === 'function' || typeof value.targets === 'function') && value.vars;
+  function animationReference(value) {
+    return { kind: 'animation-reference', id: identity(value), type: typeof value.getChildren === 'function' ? 'timeline' : 'tween' };
+  }
   function describeTarget(target) {
+    if (isAnimation(target)) {
+      gap('animation-target-replay-unverified', 'targets', { animationId: identity(target) });
+      return animationReference(target);
+    }
     if (target?.nodeType === 1) {
       const root = target.getRootNode();
       let selector;
@@ -44,6 +53,7 @@ function readGsapSnapshot(gsap) {
     }
     if (!value || typeof value !== 'object') { gap('value-unserializable', path); return { kind: 'unserializable', type: typeof value }; }
     if (value.nodeType === 1) return describeTarget(value);
+    if (isAnimation(value)) return animationReference(value);
     if (active.has(value)) { gap('value-cycle-unresolved', path); return { kind: 'circular' }; }
     if (depth >= 6) { gap('value-depth-budget-exhausted', path); return { kind: 'unmeasured', reason: 'depth-budget' }; }
     active.add(value);
@@ -96,7 +106,11 @@ function readGsapSnapshot(gsap) {
       for (const [name, value] of Object.entries(trigger.vars ?? {})) {
         if (/^on[A-Z]/.test(name) && typeof value === 'function') gap('callback-output-unmeasured', `ScrollTrigger.vars.${name}`);
       }
-      result.scrollTriggers.push({ id: identity(trigger), triggerSelector: trigger.trigger ? describeTarget(trigger.trigger).selector : undefined,
+      const triggerTarget = trigger.trigger ? describeTarget(trigger.trigger) : null;
+      if (triggerTarget && triggerTarget.kind !== 'dom') gap('trigger-target-unresolved', 'ScrollTrigger.trigger', { target: triggerTarget });
+      result.scrollTriggers.push({ id: identity(trigger), triggerSelector: triggerTarget?.selector ?? null,
+        triggerScope: triggerTarget ? (triggerTarget.kind === 'dom' ? 'element' : 'unresolved') : 'document',
+        triggerTarget,
         scrollerSelector: trigger.scroller?.nodeType === 1 ? describeTarget(trigger.scroller).selector : 'html',
         axis: trigger.vars?.horizontal ? 'x' : 'y', startBound: String(trigger.start ?? 'top top'),
         endBound: String(trigger.end ?? 'bottom bottom'), scrub: trigger.vars?.scrub ?? false,

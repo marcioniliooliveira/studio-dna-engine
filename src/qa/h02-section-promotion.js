@@ -148,7 +148,7 @@ function createH02PromotionService({ dataDir }) {
       });
       return { ...value, reviewRecordSha256 };
     },
-    async promote(input) {
+    async audit(input) {
       const { value: build, sources } = readBuild(input);
       const captures = readCaptures(input);
       const stored = read(input, 'h02-review', input.reviewRecordSha256, 'H02_REVIEW_REQUIRED');
@@ -171,20 +171,15 @@ function createH02PromotionService({ dataDir }) {
         blocked('H02_METAMORPHIC_REGRESSION');
       }
 
-      const { captureRecordSha256, reviewRecordSha256, buildRecordSha256 } = input;
-      const value = schemas.promotionValue.parse({
-        ...buildLinks(input), sectionId: build.sectionId, status: 'verified',
-        captureRecordSha256, reviewRecordSha256, hierarchyGateSha256
-      });
-      const promotionRecordSha256 = store(input, 'h02-promotion', value, {
-        buildRecordSha256, captureRecordSha256, reviewRecordSha256, hierarchyGateSha256
-      });
-      return { ...value, promotionRecordSha256 };
+      // Recheck archived evidence without issuing any publication receipt.
+      return { ...buildLinks(input), hierarchyGateSha256, status: 'evidence-consistent' };
     }
   };
 
   return async function handlePromotion(action, raw) {
-    const schema = action === 'capture' ? schemas.build : schemas[action];
+    if (action === 'promote') return { status: 409, body: { error: 'G9_MECHANISM_MIGRATION_REQUIRED:h02-promote' } };
+    const schema = { capture: schemas.build, review: schemas.review, audit: schemas.promote }[action];
+    if (!Object.hasOwn(actions, action)) return { status: 422, body: { error: 'H02_INVALID_ACTION' } };
     const parsed = schema.safeParse(raw);
     if (!parsed.success) return { status: 422, body: { error: 'H02_INVALID_EVIDENCE_REQUEST' } };
     try {

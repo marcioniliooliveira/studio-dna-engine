@@ -136,21 +136,19 @@ test('L0 retains the exact L1 pointer, digest and partial coverage warning under
     l1Ref: { ...result.l1Ref, digest: `sha256:${'0'.repeat(64)}` } }), /digest|reference|L1/i);
 }));
 
-test('the actual composer receives the verified capture and records receipt without claiming rendering fidelity', () => withDirectory(directory => {
+test('compiler input retains verified capture while G9 blocks unapproved generation', () => withDirectory(directory => {
   const { loadCompilerContext } = require('../src/pipeline/compiler-context');
   const compiled = compileAndWriteDnaIr(inputs(), path.join(directory, 'dna-ir.json'));
   const compilerContext = loadCompilerContext({ rootDir: directory, l1Ref: compiled.l1Ref });
-  const result = composeAndWriteFromDnaIr({ compilerContext }, path.join(directory, 'site.html'));
+  const { resolveCompilerInput } = require('../src/pipeline/compiler-context');
+  const result = resolveCompilerInput(undefined, compilerContext);
   assert.deepEqual(result.compilerContext.mechanismCapture, compiled.dnaIr.mechanismCapture);
   assert.deepEqual(result.dnaIr.mechanismCapture, compiled.dnaIr.mechanismCapture);
-  assert.equal(result.inputManifest.source.digest, compiled.l1Ref.digest);
-  assert.equal(result.inputManifest.artifactHash, result.outputHash);
-  assert.equal(result.inputManifest.renderingStatus, 'not-evaluated');
-  assert.ok(result.inputManifest.received.some(item => item.jsonPointer === '/mechanismCapture'));
-  assert.deepEqual(JSON.parse(fs.readFileSync(result.inputManifestPath, 'utf8')), result.inputManifest);
+  assert.throws(() => composeAndWriteFromDnaIr({ compilerContext }, path.join(directory, 'site.html')), /G9_COMPILER_ACCESS_REQUIRED/);
+  assert.equal(fs.existsSync(path.join(directory, 'site.html')), false);
   const changed = structuredClone(compiled.dnaIr);
   changed.mechanismCapture.captures[0].report.snapshots.pop();
-  assert.throws(() => composeFromDnaIr({ dnaIr: changed, compilerContext }), /digest|context|source/i);
+  assert.throws(() => resolveCompilerInput(changed, compilerContext), /digest|context|source/i);
 }));
 
 test('legacy compilation keeps its document, file layout and composer input usable', () => withDirectory(directory => {
@@ -159,7 +157,8 @@ test('legacy compilation keeps its document, file layout and composer input usab
   const compiled = compileAndWriteDnaIr({ specimen: 'legacy' }, path.join(directory, 'dna-ir.json'));
   compileAndWriteIngestionBrief({ dnaIr: compiled.dnaIr }, path.join(directory, 'INGESTION_BRIEF.md'));
   assert.deepEqual(fs.readdirSync(directory).sort(), ['INGESTION_BRIEF.md', 'dna-ir.json']);
-  assert.equal(composeFromDnaIr({ dnaIr: legacy }).dnaIr.specimen, 'legacy');
+  assert.equal(require('../src/pipeline/compiler-context').resolveCompilerInput(legacy).dnaIr.specimen, 'legacy');
+  assert.throws(() => composeFromDnaIr({ dnaIr: legacy }), /G9_COMPILER_ACCESS_REQUIRED/);
   assert.equal(JSON.stringify(legacy), before);
   assert.equal(computeDnaIrHash(legacy), hash);
 }));

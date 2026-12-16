@@ -25,7 +25,12 @@ async function main([command, ...args]) {
     if (command === 'status') {
       const readiness = inspectMechanismDirection(input);
       const receipt = readMechanismApproval(input);
-      console.log(JSON.stringify({ revision: direction.revision, status: receipt ? 'approved' : 'pending', readiness }, null, 2));
+      let status = 'pending';
+      if (receipt) {
+        try { require('../src/quality/g9-store').currentApproval({ ...input, receipt }); status = 'approved'; }
+        catch { status = 'not-current'; }
+      }
+      console.log(JSON.stringify({ revision: direction.revision, status, readiness }, null, 2));
       return;
     }
     if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error('DIRECTION_HUMAN_INTERACTIVE_TERMINAL_REQUIRED');

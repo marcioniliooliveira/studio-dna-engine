@@ -17,7 +17,7 @@ async function collectMechanismSnapshot(options) {
     viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
     environment: { reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       hover: matchMedia('(hover: hover)').matches, touch: navigator.maxTouchPoints > 0 },
-    nodes: [], typography: [], textGroups: [], candidates: [], conditions: [],
+    nodes: [], typography: [], textGroups: [], candidates: [], surfaces: [], conditions: [],
     stylesheets: { keyframes: [], customProperties: [], fontFaces: [] },
     fonts: [...(document.fonts ?? [])].map(font => ({ family: font.family, weight: font.weight,
       style: font.style, stretch: font.stretch, status: font.status })), gaps };
@@ -25,6 +25,15 @@ async function collectMechanismSnapshot(options) {
   const processedSheets = new Set();
   let ruleCount = 0, rectCount = 0;
   const box = rect => ({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+  const alphaOf = color => {
+    if (color === 'transparent') return 0;
+    const body = /^rgba?\((.*)\)$/i.exec(color)?.[1];
+    if (!body) return null;
+    const slash = /\/\s*([\d.]+)(%)?\s*$/.exec(body);
+    if (slash) return Number(slash[1]) / (slash[2] ? 100 : 1);
+    const parts = body.split(',');
+    return parts.length === 4 ? Number(parts[3]) : 1;
+  };
   function selectorFor(element) {
     const root = element.getRootNode();
     if (element.id && root.querySelectorAll(`#${CSS.escape(element.id)}`).length === 1) return `#${CSS.escape(element.id)}`;
@@ -109,6 +118,11 @@ async function collectMechanismSnapshot(options) {
       styles: { opacity: style.opacity, transform: style.transform, translate: style.translate, rotate: style.rotate,
         scale: style.scale, clipPath: style.clipPath, maskImage: style.maskImage, filter: style.filter,
         visibility: style.visibility, width: style.width, height: style.height },
+      surface: { backgroundColor: style.backgroundColor, backgroundImage: style.backgroundImage,
+        backdropFilter: style.backdropFilter || style.getPropertyValue('backdrop-filter') || 'none',
+        webkitBackdropFilter: style.getPropertyValue('-webkit-backdrop-filter') || 'none',
+        borderColor: style.borderColor, borderWidth: style.borderWidth, borderRadius: style.borderRadius,
+        boxShadow: style.boxShadow, mixBlendMode: style.mixBlendMode, isolation: style.isolation },
       motion: { animationName: style.animationName, animationDuration: style.animationDuration,
         animationDelay: style.animationDelay, animationTimingFunction: style.animationTimingFunction,
         transitionProperty: style.transitionProperty, transitionDuration: style.transitionDuration,
@@ -127,9 +141,23 @@ async function collectMechanismSnapshot(options) {
       if (['none', 'normal'].includes(pseudo.content)) return [];
       return [{ pseudoElement, content: pseudo.content, display: pseudo.display, opacity: pseudo.opacity,
         transform: pseudo.transform, width: pseudo.width, height: pseudo.height, clipPath: pseudo.clipPath,
+        surface: { backgroundColor: pseudo.backgroundColor, backgroundImage: pseudo.backgroundImage,
+          backdropFilter: pseudo.backdropFilter || pseudo.getPropertyValue('backdrop-filter') || 'none',
+          webkitBackdropFilter: pseudo.getPropertyValue('-webkit-backdrop-filter') || 'none',
+          borderColor: pseudo.borderColor, borderWidth: pseudo.borderWidth, borderRadius: pseudo.borderRadius,
+          boxShadow: pseudo.boxShadow, mixBlendMode: pseudo.mixBlendMode, isolation: pseudo.isolation },
         animationName: pseudo.animationName, transitionProperty: pseudo.transitionProperty }];
     });
     snapshot.nodes.push(record);
+    const surfaceSignals = [];
+    if (record.surface.backdropFilter !== 'none' || record.surface.webkitBackdropFilter !== 'none') surfaceSignals.push('backdrop-filter');
+    if (alphaOf(record.surface.backgroundColor) !== null && alphaOf(record.surface.backgroundColor) < 0.999) surfaceSignals.push('translucent-background');
+    if (record.surface.backgroundImage !== 'none') surfaceSignals.push('background-image');
+    if (record.surface.borderRadius.split(/\s+/).some(value => Number.parseFloat(value) > 0)) surfaceSignals.push('rounded-boundary');
+    if (record.surface.boxShadow !== 'none') surfaceSignals.push('box-shadow');
+    if (record.surface.mixBlendMode !== 'normal') surfaceSignals.push('blend-mode');
+    if (surfaceSignals.length) snapshot.surfaces.push({ targetKey: key, selector: record.selector, rootPath,
+      signals: surfaceSignals, qualification: 'observed' });
     const signals = [];
     if (Number(style.opacity) < 1) signals.push('opacity');
     if (style.transform !== 'none' || style.translate !== 'none') signals.push('transform');
@@ -234,7 +262,7 @@ class MechanismCapture {
       const prior = before.get(node.key);
       before.delete(node.key);
       if (!prior) { changes.push({ targetKey: node.key, property: 'presence', from: false, to: true }); continue; }
-      for (const group of ['styles', 'motion', 'layout', 'customProperties', 'state', 'scroll', 'box']) {
+      for (const group of ['styles', 'surface', 'motion', 'layout', 'customProperties', 'state', 'scroll', 'box']) {
         for (const name of new Set([...Object.keys(prior[group]), ...Object.keys(node[group])])) {
           const from = prior[group][name] ?? null, to = node[group][name] ?? null;
           if (from !== to) changes.push({ targetKey: node.key, property: `${group}.${name}`, from, to });
@@ -301,7 +329,8 @@ class MechanismCapture {
     }
     return { schemaVersion: '1.0.0', status: gaps.length ? 'partial' : 'observed',
       capabilities: { dom: 'open-shadow-and-accessible-frames', typography: 'computed-styles-and-range-rects',
-        dynamics: 'checkpoint-differences', closedShadow: 'unsupported', canvasPixels: 'unsupported',
+        dynamics: 'checkpoint-differences', surface: 'computed-background-backdrop-border-blend-shadow',
+        closedShadow: 'unsupported', canvasPixels: 'unsupported',
         resolvedFontFace: 'unverified', textRecomposition: 'unverified' },
       snapshots: this.snapshots, inventory: [...this.inventory.values()], changes: this.changes, gaps };
   }

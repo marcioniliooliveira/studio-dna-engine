@@ -2,7 +2,6 @@
 
 const readline = require('readline');
 const path = require('path');
-const { runPipeline, startPreviewServer } = require('../index');
 const { resolveWorkspacePaths, ensureWorkspaceStructure } = require('../src/config/workspace');
 const packageJson = require('../package.json');
 
@@ -117,7 +116,7 @@ async function promptInteractive() {
 
     if (initialChoice === '2') {
       rl.close();
-      startPreviewServer();
+      require('../index').startPreviewServer();
       return;
     }
 
@@ -146,7 +145,7 @@ async function promptInteractive() {
 
     rl.close();
 
-    await runPipeline({ url, mode, headless });
+    await require('../index').runPipeline({ url, mode, headless });
   } catch (err) {
     rl.close();
     console.error('\x1b[31m❌ Erro durante execução interativa:\x1b[0m', err.message);
@@ -199,7 +198,7 @@ async function main() {
   if (parsed.preview) {
     printBanner();
     logWorkspaceBanner(workspacePaths);
-    startPreviewServer({
+    require('../index').startPreviewServer({
       port: parsed.port,
       workspaceDir: workspacePaths.workspaceRoot
     });
@@ -212,7 +211,7 @@ async function main() {
     printBanner();
     logWorkspaceBanner(workspacePaths);
 
-    await runPipeline({
+    await require('../index').runPipeline({
       url: parsed.rawUrl,
       mode: parsed.mode,
       workspaceDir: workspacePaths.workspaceRoot,

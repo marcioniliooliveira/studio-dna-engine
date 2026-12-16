@@ -31,7 +31,7 @@ test('mechanism-aware entry points cannot fall back to unreviewed generic varian
   assert.throws(() => buildOrthogonalVariantSpecs({ clientScope: input.clientScope, sectionId: 'hero',
     dnaIrL1: input.compilerContext.dnaIr, artDirectionIR: {} }), /approval|mechanism/i);
   assert.throws(() => composeFromDnaIr({ compilerContext: input.compilerContext,
-    operators: [{ id: 'invert-asymmetry' }] }), /approval/i);
+    operators: [{ id: 'invert-asymmetry' }] }), /approval|G9_/i);
 }));
 
 test('a global direction keeps P0/P1, units, origin, checks and actual content bound to the immutable L1', () => fixture(root => {
@@ -74,18 +74,18 @@ test('units, checks, mechanism IDs and rule origins must resolve against the rev
 test('variants reject missing approval and caller-supplied approved flags', () => fixture(root => {
   const input = prepare(root);
   for (const extra of [{}, { approved: true }, { receipt: { status: 'approved', revision: input.direction.revision } }]) {
-    assert.throws(() => api().authorizeMechanismVariant({ ...input, ...extra }), /approval/i);
+    assert.throws(() => api().resolveMechanismProposal({ ...input, ...extra }), /approval|G9_/i);
   }
   assert.throws(() => buildOrthogonalVariantSpecs({ clientScope: input.clientScope, sectionId: 'hero',
-    mechanismReview: { ...input, proposals: [input.proposal] } }), /approval/i);
-  assert.throws(() => composeFromDnaIr({ compilerContext: input.compilerContext, operators: [{ id: 'invert-asymmetry' }] }), /approval/i);
+    mechanismReview: { ...input, proposals: [input.proposal] } }), /approval|G9_/i);
+  assert.throws(() => composeFromDnaIr({ compilerContext: input.compilerContext, operators: [{ id: 'invert-asymmetry' }] }), /approval|G9_/i);
 }));
 
 test('stored human approval binds scope, source, briefing, content and the entire decision revision', () => fixture(root => {
   const input = prepare(root);
   assert.throws(() => api().recordMechanismApproval({ ...input, reviewer: 'fixture', confirmedRevision: 'wrong' }), /confirmation/i);
   approve(input);
-  const approved = api().authorizeMechanismVariant(input);
+  const approved = api().resolveMechanismProposal(input);
   assert.equal(approved.revision, input.direction.revision);
   for (const change of [
     value => { value.clientScope = 'another-project'; },
@@ -95,10 +95,10 @@ test('stored human approval binds scope, source, briefing, content and the entir
   ]) {
     const changed = { ...input, brief: structuredClone(input.brief), contentMap: structuredClone(input.contentMap), direction: structuredClone(input.direction) };
     change(changed);
-    assert.throws(() => api().authorizeMechanismVariant(changed), /scope|revision|content|brief|hash|approval/i);
+    assert.throws(() => api().resolveMechanismProposal(changed), /scope|revision|content|brief|hash|approval/i);
   }
   const newer = directionFixture(root, { font: 34 });
-  assert.throws(() => api().authorizeMechanismVariant({ ...input, compilerContext: newer.compilerContext }), /source|L1|digest/i);
+  assert.throws(() => api().resolveMechanismProposal({ ...input, compilerContext: newer.compilerContext }), /source|L1|digest/i);
 }));
 
 test('P1 values are explicit and bounded, P0 stays fixed and arbitrary proposal keys are rejected', () => fixture(root => {
@@ -108,13 +108,14 @@ test('P1 values are explicit and bounded, P0 stays fixed and arbitrary proposal 
     { ...input.proposal.values, 'heading/semantic-state': { value: true, unit: 'boolean' } },
     { ...input.proposal.values, 'heading/semantic-state': { value: null, unit: 'boolean' } },
     { ...input.proposal.values, unknown: { value: 1, unit: 'px' } }]) {
-    assert.throws(() => api().authorizeMechanismVariant({ ...input, proposal: { ...input.proposal, values } }), /P0|P1|range|unit|unknown|missing/i);
+    assert.throws(() => api().resolveMechanismProposal({ ...input, proposal: { ...input.proposal, values } }), /P0|P1|range|unit|unknown|missing/i);
   }
-  const specs = buildOrthogonalVariantSpecs({ clientScope: input.clientScope, sectionId: 'hero',
-    mechanismReview: { ...input, proposals: [input.proposal] } });
-  assert.equal(specs.length, 1);
-  assert.equal(specs[0].directionRevision, input.direction.revision);
-  assert.equal(specs[0].source.digest, input.compilerContext.l1Ref.digest);
+  const resolved = api().resolveMechanismProposal(input);
+  assert.equal(resolved.directionRevision, input.direction.revision);
+  assert.equal(resolved.source.digest, input.compilerContext.l1Ref.digest);
+  assert.throws(() => buildOrthogonalVariantSpecs({ clientScope: input.clientScope, sectionId: 'hero',
+    mechanismReview: { ...input, proposals: [input.proposal] } }), /G9_READINESS_REQUIRED/);
+
 }));
 
 test('discrete P1 choices stay explicit and do not turn into numeric midpoint presets', () => fixture(root => {
@@ -125,8 +126,8 @@ test('discrete P1 choices stay explicit and do not turn into numeric midpoint pr
   const direction = api().createMechanismDirection(input);
   const review = { ...input, direction, dataDir: path.join(root, 'operator-data') };
   approve(review);
-  assert.equal(api().authorizeMechanismVariant(review).parameterPatch['type.heading.size'], '36px');
-  assert.throws(() => api().authorizeMechanismVariant({ ...review,
+  assert.equal(api().resolveMechanismProposal(review).parameterPatch['type.heading.size'], '36px');
+  assert.throws(() => api().resolveMechanismProposal({ ...review,
     proposal: { ...input.proposal, values: { 'heading/heading-size': { value: 35, unit: 'px' } } } }), /P1|choice/i);
 }));
 
@@ -201,7 +202,7 @@ test('the composer blocks a content mapping with no implemented consumer instead
   const direction = api().createMechanismDirection(input);
   const review = { ...input, direction, dataDir: path.join(root, 'operator-data') };
   approve(review);
-  assert.throws(() => composeFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: review }), /consumer|unsupported/i);
+  assert.throws(() => composeFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: review }), /G9_COMPILER_ACCESS_REQUIRED/i);
 }));
 
 test('the composer blocks reviewed content aliases that would silently shadow another role', () => fixture(root => {
@@ -211,7 +212,7 @@ test('the composer blocks reviewed content aliases that would silently shadow an
   const direction = api().createMechanismDirection(input);
   const review = { ...input, direction, dataDir: path.join(root, 'operator-data') };
   approve(review);
-  assert.throws(() => composeFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: review }), /content.*collision/i);
+  assert.throws(() => composeFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: review }), /G9_COMPILER_ACCESS_REQUIRED/i);
 }));
 
 test('versioned pending direction survives persistence and its L0 link retains both source and decision revision', () => fixture(root => {
@@ -271,14 +272,12 @@ test('content mapping rejects missing items, cross-scope assets, duplicated medi
   assert.ok(api().inspectMechanismDirection({ ...input, direction }).pending.some(item => item.code === 'CONTENT_ASSET_REUSE'));
 }));
 
-test('the composer receives approved content and values and keeps rendering conformance unevaluated', () => fixture(root => {
+test('approved content resolves without granting compiler access before G9', () => fixture(root => {
   const input = prepare(root); approve(input);
-  const result = composeFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: input });
-  assert.match(result.html, /Conteúdo próprio do projeto/);
-  assert.equal(result.dnaIr.parameters.find(parameter => parameter.id === 'type.heading.size').value, '36px');
-  assert.equal(result.dnaIr.parameters.find(parameter => parameter.id === 'interaction.allowed').value, false);
-  assert.equal(result.inputManifest.artDirection.revision, input.direction.revision);
-  assert.equal(result.inputManifest.renderingStatus, 'not-evaluated');
-  assert.throws(() => composeFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: input,
-    contentSlots: { HERO_TITLE: 'Unreviewed override' } }), /content|override/i);
+  const result = api().resolveMechanismProposal(input);
+  assert.equal(result.parameterPatch['type.heading.size'], '36px');
+  assert.equal(result.parameterPatch['interaction.allowed'], false);
+  assert.equal(result.renderingStatus, 'not-evaluated');
+  assert.throws(() => composeFromDnaIr({ compilerContext: input.compilerContext, mechanismReview: input }), /G9_COMPILER_ACCESS_REQUIRED/);
+  assert.throws(() => api().authorizeMechanismVariant(input), /G9_READINESS_REQUIRED/);
 }));

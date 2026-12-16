@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { resolveCompilerInput } = require('./compiler-context');
 const { isDeepStrictEqual } = require('node:util');
-const { authorizeMechanismVariant } = require('../design/mechanism-art-direction');
+const { resolveMechanismProposal } = require('../design/mechanism-art-direction');
 
 const {
   GENOME_AXES,
@@ -164,6 +164,7 @@ function ensureApcaSafeColor(foregroundHex, backgroundHex, minAbsLc = 70) {
  * parâmetros mutáveis dos eixos doadores sem violar invariantes da referência primária.
  */
 function applyGenomeCrossover({ primaryDnaIr, donorDnaIrs = {}, referenceGenome = null } = {}) {
+  require('../quality/mechanism-readiness').denyLegacy('genome-crossover');
   const primaryCheck = validateDnaIr(primaryDnaIr);
   if (!primaryCheck.valid) {
     throw new Error(`[DNA Composer] primaryDnaIr inválido (fail-closed): ${primaryCheck.error}`);
@@ -325,6 +326,7 @@ function applyMutationOperators({
   operators = [],
   brandSpec = {}
 } = {}) {
+  require('../quality/mechanism-readiness').denyLegacy('mutation-operators');
   const irCheck = validateDnaIr(dnaIr);
   if (!irCheck.valid) {
     throw new Error(`[DNA Composer] dnaIr inválido (fail-closed): ${irCheck.error}`);
@@ -970,6 +972,7 @@ function composeFromDnaIr({
   brandSpec = {},
   contentSlots = {}
 } = {}) {
+  require('../quality/mechanism-readiness').assertCompilerAccess(mechanismReview && { ...mechanismReview, compilerContext: compilerContext ?? mechanismReview.compilerContext });
   const input = resolveCompilerInput(dnaIr, compilerContext ?? mechanismReview?.compilerContext);
   let workingIr = input.dnaIr;
   let importedAxes = [];
@@ -977,8 +980,12 @@ function composeFromDnaIr({
   const changesRequested = operators.length || mutation || donorDnaIrs || referenceGenome || Object.keys(brandSpec).length || Object.keys(contentSlots).length;
   if (input.compilerContext && changesRequested && !mechanismReview) throw new Error('ART_DIRECTION_HUMAN_APPROVAL_REQUIRED');
   if (mechanismReview) {
-    directionPlan = authorizeMechanismVariant({ ...mechanismReview, compilerContext: input.compilerContext });
+    directionPlan = resolveMechanismProposal({ ...mechanismReview, compilerContext: input.compilerContext });
     if (operators.length || mutation || donorDnaIrs || referenceGenome) throw new Error('DIRECTION_UNMAPPED_OPERATOR_OR_MUTATION');
+    if (mechanismReview.direction.brief.baseProgram) {
+      if (Object.keys(contentSlots).length || Object.keys(brandSpec).length) throw new Error('BASE_UNREVIEWED_CONTENT_OR_BRAND_OVERRIDE');
+      return require('./mechanism-base-compiler').compileMechanismBase({ input, review: mechanismReview, authorization: directionPlan });
+    }
     const contentConsumers = new Map();
     for (const [index, section] of input.dnaIr.sections.entries()) {
       const key = section.id.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
@@ -1088,6 +1095,7 @@ function composeAndWriteFromDnaIr(options, outputPath) {
   }
   const result = composeFromDnaIr(options);
   const resolved = path.resolve(outputPath);
+  if (result.baseFiles) return require('../quality/mechanism-artifact').writeMechanismArtifact(result, resolved);
   fs.mkdirSync(path.dirname(resolved), { recursive: true });
   fs.writeFileSync(resolved, result.html, 'utf8');
   const inputManifestPath = result.inputManifest ? `${resolved}.inputs.json` : null;

@@ -133,9 +133,8 @@ const STAGE_CONTRACTS = {
     name: 'Compilação Determinística de Artefato',
     requiredInputs: ['skeletonHtmlPath', 'contentSlotsPath', 'brandSpecPath', 'outputPath'],
     optionalInputs: ['options', 'referenceGenome'],
-    forbiddenPatterns: [
-      /^clientes\/(?!active-client\/).+/
-    ],
+    // Client identity is checked dynamically by ContextRouter, including missing scope.
+    forbiddenPatterns: [/node_modules/, /\.git/, /\.env/],
     outputFiles: ['index.html'],
     validateOutput(outputHtml) {
       if (typeof outputHtml !== 'string' || outputHtml.length < 100) {

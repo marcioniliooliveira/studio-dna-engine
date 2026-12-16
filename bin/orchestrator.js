@@ -234,6 +234,7 @@ function createOrchestrator({
   }
 
   async function finalizeCandidate(runRef, blueprint, actor) {
+    require('../src/quality/mechanism-readiness').denyLegacy('dag-candidate-promotion');
     let artifact = actor.getSnapshot().context.candidateArtifact;
     let evidence = null;
     try {

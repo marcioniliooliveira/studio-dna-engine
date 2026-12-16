@@ -23,6 +23,7 @@ const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
+const { assertBlockedCompiler } = require('../fixtures/compiler-boundary');
 
 const {
   VIEWPORTS,
@@ -326,7 +327,7 @@ describe('Tier 4: Real-World Application Scenarios', () => {
   // ==========================================================================
   // Scenario 5: Edge CDN Deployment with CSS @scope Zero-Bleed (F12, F13, F15, F16)
   // ==========================================================================
-  test('Scenario 5: Standalone Edge CDN package compiles with scoped CSS and renders without bleed', async () => {
+  test('Scenario 5: scoped CSS and runtime render on mobile while standalone export stays blocked', async () => {
     const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
 
     const spec = createCanonicalSpec({
@@ -340,23 +341,22 @@ describe('Tier 4: Real-World Application Scenarios', () => {
     });
 
     const compiler = new EdgeStaticCompiler();
-    const result = compiler.compile(spec, { writeToDisk: false });
-
-    assert.equal(result.success, true);
-    assert.ok(result.files['index.html'].includes('<!DOCTYPE html>'));
-    assert.ok(result.files['styles.css'].includes('@scope (.kinetic-stage) to ([data-kinetic-slot])'));
-    assert.ok(result.runtimeSizeBytes < 15 * 1024, 'Micro-runtime is strictly < 15KB');
-
-    // Serve on preview server and test in mobile viewport
+    assertBlockedCompiler(EdgeStaticCompiler, spec);
+    const css = MODULES.edgeStaticCompiler.generateScopedCss(spec);
+    assert.ok(css.includes('@scope (.kinetic-stage) to ([data-kinetic-slot])'));
+    const copy = spec.stages.flatMap(stage => stage.slots).find(slot => slot.slotId === 'HERO_TITLE').content;
+    const html = '<!doctype html><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/styles.css">' +
+      '<section class="kinetic-stage"><h1 data-kinetic-slot="HERO_TITLE">' + copy + '</h1></section><script src="/runtime.js"></script>';
     await withTestContext({
-      routes: {
-        '/': result.files['index.html'],
-        '/styles.css': result.files['styles.css'],
-        '/runtime/kinetic-micro.js': result.files['runtime/kinetic-micro.js']
-      },
+      routes: { '/': html, '/styles.css': css, '/runtime.js': MODULES.edgeStaticCompiler.generateMicroRuntimeSource() },
       viewport: 'mobile'
     }, async ({ page, url }) => {
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
       await page.goto(url('/'));
+      assert.deepEqual(errors, []);
+      assert.equal(await page.evaluate(() => window.__kineticRuntime.activeStagesCount), 1);
       const text = await page.textContent('[data-kinetic-slot="HERO_TITLE"]');
       assert.ok(text.includes('Sculpted Acoustics in Motion'));
 
@@ -371,34 +371,18 @@ describe('Tier 4: Real-World Application Scenarios', () => {
   // ==========================================================================
   // Scenario 6: Next.js 15 App Router RSC Export & Hydration Isolation (F12, F14, F15)
   // ==========================================================================
-  test('Scenario 6: Next.js 15 App Router export enforces strict Server/Client component separation', () => {
+  test('Scenario 6: Next.js 15 App Router fragment enforces strict Server/Client component separation', () => {
     const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
 
     const spec = createCanonicalSpec();
-    const compiler = new NextJsRscCompiler();
-    const result = compiler.compile(spec, { writeToDisk: false });
-
-    assert.equal(result.success, true);
-
-    // 1. Root Layout
-    const layout = result.files['app/layout.tsx'];
+    assertBlockedCompiler(NextJsRscCompiler, spec);
+    const rsc = MODULES.nextjsRscCompiler;
+    const layout = rsc.generateLayoutTsx(spec);
     assert.ok(layout.includes('export const metadata: Metadata'));
     assert.ok(layout.includes('export const viewport: Viewport'));
-
-    // 2. Server Components (Must NOT have 'use client')
-    const page = result.files['app/page.tsx'];
-    const section = result.files['components/server/KineticSection.tsx'];
-    assert.ok(!page.includes("'use client'") && !page.includes('"use client"'), 'app/page.tsx is RSC');
-    assert.ok(!section.includes("'use client'") && !section.includes('"use client"'), 'KineticSection is RSC');
-
-    // 3. Client Islands (MUST start with 'use client')
-    const sceneIsland = result.files['components/client/KineticSceneIsland.tsx'];
-    const anchorIsland = result.files['components/client/OpticalAnchorIsland.tsx'];
-    const scrollIsland = result.files['components/client/ScrollControllerIsland.tsx'];
-
-    assert.ok(sceneIsland.trim().startsWith("'use client'"), 'Scene island has use client');
-    assert.ok(anchorIsland.trim().startsWith("'use client'"), 'Anchor island has use client');
-    assert.ok(scrollIsland.trim().startsWith("'use client'"), 'Scroll island has use client');
+    assert.doesNotMatch(rsc.generateKineticSectionTsx(), /['"]use client['"]/);
+    for (const render of [rsc.generateKineticSceneIslandTsx, rsc.generateOpticalAnchorIslandTsx,
+      rsc.generateScrollControllerIslandTsx]) assert.match(render().trim(), /^'use client'/);
   });
 
   // ==========================================================================
@@ -461,31 +445,14 @@ describe('Tier 4: Real-World Application Scenarios', () => {
   // ==========================================================================
   // Scenario 9: Dual-Stack Parity Gate (Edge CDN vs Next.js 15) (F13, F14, F15, F16)
   // ==========================================================================
-  test('Scenario 9: Unified composition spec achieves exact semantic parity across Edge CDN and Next.js 15 RSC', () => {
+  test('Scenario 9: identical spec cannot bypass G9 through a different target', () => {
     const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
     const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
 
     const spec = createCanonicalSpec();
 
-    const edgeCompiler = new EdgeStaticCompiler();
-    const edgeResult = edgeCompiler.compile(spec, { writeToDisk: false });
-
-    const nextCompiler = new NextJsRscCompiler();
-    const nextResult = nextCompiler.compile(spec, { writeToDisk: false });
-
-    assert.equal(edgeResult.success, true);
-    assert.equal(nextResult.success, true);
-
-    // Parity Check: Brand names, titles, and slot content match
-    assert.ok(edgeResult.files['index.html'].includes('Aura Kinetic'));
-    assert.ok(nextResult.files['app/layout.tsx'].includes('Aura Kinetic'));
-
-    assert.ok(edgeResult.files['index.html'].includes('Sculpted Acoustics in Motion'));
-    assert.ok(nextResult.files['app/page.tsx'].includes('Sculpted Acoustics in Motion'));
-
-    // Parity Check: Scoped CSS applies donut scope across both
-    assert.ok(edgeResult.files['styles.css'].includes('@scope (.kinetic-stage) to ([data-kinetic-slot])'));
-    assert.ok(nextResult.files['app/globals.css'].includes('@scope (.kinetic-stage) to ([data-kinetic-slot])'));
+    assertBlockedCompiler(EdgeStaticCompiler, spec);
+    assertBlockedCompiler(NextJsRscCompiler, spec);
   });
 
   // ==========================================================================

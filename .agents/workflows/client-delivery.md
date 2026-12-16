@@ -1,38 +1,11 @@
-# /client-delivery — Fluxo Canônico de Produção de Sites de Clientes
+# /client-delivery — Fluxo canônico por mecanismos
 
-Este workflow rege a criação desacoplada de sites para clientes finais. A ICM (Interpretable Context Methodology) controla quais instruções e referências cada estágio pode ler; a transformação do site é executada pelo pipeline determinístico de transmutação.
+ICM controla o contexto e o isolamento; os compiladores executam a transformação. Leia ICM.md e apenas o estágio ativo. O repositório permanece experimental.
 
----
+1. **Referência:** selecione explicitamente a referência no Vault; confirme URL/revisão, cenários, orçamento e capacidades. Capture pelo pipeline canônico e mantenha evidência bruta, DNA-IR/L1 versionado e L0 com ponteiros. Copias são imutáveis. Ausências viram lacunas, não valores inventados.
+2. **Direção:** defina contratos por mecanismo e P0/P1 ligados ao L1, conteúdo/ativos, hipóteses e escopo do cliente. Produza a revisão concreta para aprovação humana. DNA.md/brand-spec legado continua legível, mas não equivale à aprovação da direção atual.
+3. **Composição:** mapeie slots por função, tipografia, quebras, densidade, mídia e relações. Tolerâncias vêm do contrato; não adote uma regra universal de comprimento de texto. Preserve estrutura e dinâmica ou registre consumidor não suportado.
+4. **Base e variantes:** recupere a base e execute G4–G8 no artefato imutável. Só depois, G9 revalida base, fontes, contratos e aprovação vigente. Operadores do incremento 7 exigem hipóteses e limites P0/P1; geração não decide a variante vencedora.
+5. **Bancada e entrega:** G10 compara o mesmo artefato por cenário, com revisão humana separada. Execute também audit:unified e box-diff para clientes. Ajustes geram nova compilação/evidência; rollback recupera o artefato anterior sem reaproveitar autorização inválida.
 
-## 🎯 Protocolo de Execução em 4 Fases
-
-### Fase 1: Seleção de Esqueleto no Vault
-- Identifique a referência do acervo (`copias/` ou `design-vault/`) que melhor se adapta ao posicionamento do cliente.
-- Exemplo: `storeyarchitecture-co-uk` (para marcas que exigem autoridade, elegância e sobriedade).
-
-### Fase 2: Geração da Pasta do Cliente
-- Execute o gerador de projetos:
-  ```bash
-  node src/generators/client-factory.js --brand "Nome do Cliente" --ref "storeyarchitecture-co-uk"
-  ```
-- Isso cria a pasta isolada em `clientes/<nome-do-cliente>/`.
-
-### Fase 3: Redação & Injeção de Slots
-- Preencha o briefing em `clientes/<nome-do-cliente>/brand-spec.json`.
-- A IA gera o arquivo `content-slots.json` com a nova copy (respeitando a regra de $\pm 15\%$ de comprimento).
-- O `slot-injector.js` mescla mecanicamente o conteúdo em menos de 100ms.
-
-### Fase 4: Quality Gate & Validação
-- Execute o linter Playwright:
-  ```bash
-  node scripts/box-diff-linter.js clientes/<nome-do-cliente>
-  ```
-- Verifique se:
-  - `JS Errors === 0`
-  - `Broken Images === 0`
-  - `Preview ativo em http://127.0.0.1:4000/clientes/<nome-do-cliente>/site/index.html`
-
----
-
-## 📦 Entregável
-A pasta `clientes/<nome-do-cliente>/` só pode ser considerada pronta para deploy depois que os gates obrigatórios registrarem evidência de aprovação no artefato de produção.
+Use docs/workflow/INCREMENTO-5-USO.md, INCREMENTO-6-USO.md e INCREMENTO-7-USO.md para as entradas executáveis. INCREMENTO-8-USO.md documenta validação entre referências: ela mede captura/retenção e lacunas, não cria G9, aprovação ou variantes. Os comandos legados de scaffold/injeção não são atalhos para esses gates.

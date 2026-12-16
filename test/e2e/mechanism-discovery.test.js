@@ -22,6 +22,10 @@ const markup = `<!doctype html><meta charset="utf-8"><style>
   #rail { width: 600px; height: 20px; }
   #sticky { position: sticky; top: 0; }
   #asset { width: 80px; height: 40px; clip-path: inset(100% 0 0); }
+  #surface { width: 180px; height: 90px; background: rgb(255 255 255 / 24%); backdrop-filter: blur(8px) saturate(120%);
+    -webkit-backdrop-filter: blur(8px); border: 1px solid rgb(255 255 255 / 42%); border-radius: 14px;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 18%); mix-blend-mode: normal; }
+  #surface::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 20%)); }
   #spacer { height: 1700px; }
   @layer responsive { @media (max-width: 640px) {
     #layout { grid-template-columns: 1fr; } h1 { font-size: 20px; }
@@ -31,6 +35,7 @@ const markup = `<!doctype html><meta charset="utf-8"><style>
 </style><div id="layout"><div id="region"><h1 id="heading"><span class="mask"><span class="word">First</span></span> <span class="mask"><span class="word">second</span></span></h1>
 <div id="sticky">Sticky</div><div id="scroller"><div id="rail">Track</div></div>
 <img id="asset" alt="Local image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'/%3E">
+<div id="surface">Surface</div>
 <button id="change" aria-expanded="false">Change</button></div><div>Aside</div></div><div id="spacer"></div>
 <script>
   document.querySelector('#change').onclick = function () {
@@ -95,6 +100,14 @@ test('native DOM discovery finds non-section structure, text segmentation, masks
     assert.equal(node('#layout').layout.display, 'grid');
     assert.equal(node('#sticky').layout.position, 'sticky');
     assert.equal(node('#scroller').scroll.maxX, 480);
+    assert.match(node('#surface').surface.backdropFilter, /blur\(8px\)/);
+    assert.match(node('#surface').surface.backgroundColor, /rgba?\(/);
+    assert.match(node('#surface').surface.borderRadius, /14px/);
+    assert.match(node('#surface').surface.boxShadow, /\(/);
+    assert.match(node('#surface').pseudoElements[0].surface.backgroundImage, /linear-gradient/);
+    const surfaceEvidence = snapshot.surfaces.find(item => item.targetKey === node('#surface').key);
+    assert.ok(surfaceEvidence.signals.includes('backdrop-filter'));
+    assert.ok(surfaceEvidence.signals.includes('translucent-background'));
     assert.equal(node('#region').parentKey, node('#layout').key);
     const title = snapshot.typography.find(item => item.selector === '#heading');
     assert.equal(title.fontSize, '32px');
@@ -109,6 +122,10 @@ test('native DOM discovery finds non-section structure, text segmentation, masks
     assert.ok(snapshot.gaps.some(item => item.code === 'responsive-scenarios-unobserved'));
     assert.ok(capture.report().gaps.some(item => item.code === 'candidate-mechanisms-unqualified' &&
       item.targetKeys.some(key => key.includes('#asset'))));
+    await page.locator('#surface').evaluate(element => { element.style.backdropFilter = 'blur(12px)'; });
+    await capture.sample(page, 'surface-state');
+    assert.ok(capture.report().changes.flatMap(item => item.changes)
+      .some(item => item.targetKey === node('#surface').key && item.property === 'surface.backdropFilter' && item.to.includes('12px')));
   } finally { await page.close(); }
 });
 

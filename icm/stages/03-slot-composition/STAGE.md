@@ -1,28 +1,11 @@
-# Estágio 03: Composição de Conteúdo & Anti-Slop (`03-slot-composition`)
+# Estágio 03 — conteúdo por mecanismo
 
-> **Responsável:** Copywriter / Redator Semântico  
-> **Tipo:** Geração Semântica Parametrizada
+Entradas: direção/L1 do escopo ativo e conteúdo autorizado desse cliente. Não reutilizar copy, cores, assets ou decisões de outro cliente.
 
----
+Mapear papéis, alvos, cardinalidade, identidade/disponibilidade de assets e política de reutilização. Relacionar texto real a largura, quebra de linhas, recortes, segmentação, duração e estados. Mudanças que afetem P0/P1 ou dependências exigem revisão explícita.
 
-## 📥 1. Contrato de Entrada (Inputs)
-- `clientes/<client-slug>/brand-spec.json`
-- `design-vault/<selected-ref-slug>/content-slots.json`
+Saída: mapa de conteúdo da direção, com slots legados quando aplicáveis. Resíduos de marca, placeholders, itens indisponíveis, duplicação proibida e consumidores ausentes bloqueiam.
 
-## 🚫 2. Contexto Proibido (Forbidden Context)
-- NUNCA ler referências brutas fora do escopo selecionado.
-- NUNCA copiar textos de outros clientes.
+A heurística histórica ±15% de caracteres pode ser usada quando o contrato a pedir; ela não comprova preservação de layout ou cadência. A prova é obtida no artefato pelos checks de estrutura/tipografia/dinâmica.
 
-## ⚙️ 3. Processo
-1. Para cada slot em `content-slots.json`, redigir o texto correspondente alinhado ao nicho do cliente.
-2. Respeitar o **orçamento de comprimento ($\pm 15\%$)** em relação ao texto original da referência.
-3. Garantir 0 resíduos da marca clonada original (nomes, cidades, slogans, domínios).
-
-## 🔍 4. Checkpoint & Auditoria
-- Validação determinística anti-slop: busca por "Lorem ipsum", "Placeholder", marcas antigas e strings vazias.
-
-## 📤 5. Contrato de Saída (Outputs)
-- `clientes/<client-slug>/content-slots.json`
-
-## ✅ 6. Definition of Done (DoD)
-- 100% dos slots mapeados preenchidos sem resíduos e com budget de comprimento atendido.
+[Direção e conteúdo](../../../mechanism-direction-plan.md) · [Conformidade da base](../../../docs/workflow/INCREMENTO-5-USO.md).

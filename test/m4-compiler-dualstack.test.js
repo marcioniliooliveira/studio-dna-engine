@@ -3,10 +3,7 @@
  * 
  * Requirement R4 Verification Suite:
  * - KineticGrammarSchema: Zod composition schema, 5 kinetic primitives, slots, donut scope isolation
- * - AntiSlopTransformer: Deterministic Cheerio AST transformer, zero AI slop, zero brand leaks, +-15% budget
- * - EdgeStaticCompiler: Standalone Edge CDN package, W3C overflow-x: clip !important, <15KB micro-runtime
- * - NextJsRscCompiler: Next.js 15 App Router, 0-bundle RSC KineticSection, isolated 'use client' islands
- * - Dual-Stack Integration & Equivalence: Upstream contract integration across both deployment stacks
+ * - Runtime, CSS and RSC fragments plus fail-closed checks for retired full-page compilers
  */
 
 'use strict';
@@ -489,24 +486,12 @@ describe('Suite 2: Deterministic AST Anti-Slop Transformer', () => {
   });
 });
 
-// ============================================================================
-// 3. Edge CDN Static Compiler Tests
-// ============================================================================
+const { assertBlockedCompiler } = require('./fixtures/compiler-boundary');
+const edge = require('../src/compiler/edge-static-compiler');
+const next = require('../src/compiler/nextjs-rsc-compiler');
 
-describe('Suite 3: Edge CDN Static Compiler', () => {
-  test('compiles composition spec to standalone Edge CDN assets', () => {
-    const compiler = new EdgeStaticCompiler();
-    const spec = createValidCompositionSpec();
-
-    const result = compiler.compile(spec);
-    assert.equal(result.success, true);
-    assert.ok(result.files['index.html']);
-    assert.ok(result.files['styles.css']);
-    assert.ok(result.files['runtime/kinetic-micro.js']);
-    assert.ok(result.files['assets/manifest.json']);
-  });
-
-  test('strictly enforces micro-runtime size budget (<15KB)', () => {
+describe('M4 fragment contracts and G9 boundaries', () => {
+  test('micro-runtime remains under 15 KiB and parses offline', () => {
     const runtimeSrc = generateMicroRuntimeSource();
     const sizeBytes = Buffer.byteLength(runtimeSrc, 'utf8');
 
@@ -515,97 +500,21 @@ describe('Suite 3: Edge CDN Static Compiler', () => {
       `Micro-runtime size ${sizeBytes} bytes must be strictly < ${MAX_MICRO_RUNTIME_BYTES} bytes (15KB)`
     );
 
-    // Also assert compiler returns size strictly < 15KB
-    const compiler = new EdgeStaticCompiler();
-    const res = compiler.compile(createValidCompositionSpec());
-    assert.ok(res.runtimeSizeBytes < 15360);
+    new (require('node:vm').Script)(runtimeSrc);
+    assert.doesNotMatch(runtimeSrc, /fonts\.googleapis\.com|external-tracker-cdn/);
   });
 
-  test('enforces W3C mobile safeguard: overflow-x: clip !important in HTML & CSS', () => {
-    const compiler = new EdgeStaticCompiler();
-    const res = compiler.compile(createValidCompositionSpec());
-
-    const html = res.files['index.html'];
-    const css = res.files['styles.css'];
-
-    assert.ok(html.includes('overflow-x: clip !important'));
+  test('scoped CSS preserves mobile safeguards and fallback', () => {
+    const css = edge.generateScopedCss(createValidCompositionSpec());
     assert.ok(css.includes('overflow-x: clip !important'));
     assert.ok(css.includes('max-width: 100vw'));
-  });
-
-  test('verifies CSS contains @scope (.kinetic-stage) to ([data-kinetic-slot]) and fallback', () => {
-    const compiler = new EdgeStaticCompiler();
-    const res = compiler.compile(createValidCompositionSpec());
-    const css = res.files['styles.css'];
-
     assert.ok(css.includes('@scope (.kinetic-stage) to ([data-kinetic-slot])'));
     assert.ok(css.includes('@supports not (scope: default)'));
     assert.ok(css.includes('[data-kinetic-slot]'));
   });
 
-  test('renders semantic stages, slots, canvas, and optical anchors into index.html', () => {
-    const compiler = new EdgeStaticCompiler();
-    const res = compiler.compile(createValidCompositionSpec());
-    const html = res.files['index.html'];
-
-    assert.ok(html.includes('<!DOCTYPE html>'));
-    assert.ok(html.includes('<meta name="viewport"'));
-    assert.ok(html.includes('data-stage-id="stage-hero"'));
-    assert.ok(html.includes('data-kinetic-slot="HERO_TITLE"'));
-    assert.ok(html.includes('Sculpted Acoustics in Motion'));
-    assert.ok(html.includes('class="kinetic-webgl-canvas"'));
-    assert.ok(html.includes('class="kinetic-anchor-badge"'));
-    assert.ok(html.includes('data-anchor-id="anchor-driver"'));
-    assert.ok(html.includes('src="./runtime/kinetic-micro.js"'));
-  });
-
-  test('writes Edge CDN compilation outputs to physical disk directory', () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'edge-cdn-test-'));
-    try {
-      const compiler = new EdgeStaticCompiler();
-      const res = compiler.compile(createValidCompositionSpec(), {
-        writeToDisk: true,
-        outDir: tmpDir
-      });
-
-      assert.equal(res.success, true);
-      assert.ok(fs.existsSync(path.join(tmpDir, 'index.html')));
-      assert.ok(fs.existsSync(path.join(tmpDir, 'styles.css')));
-      assert.ok(fs.existsSync(path.join(tmpDir, 'runtime', 'kinetic-micro.js')));
-      assert.ok(fs.existsSync(path.join(tmpDir, 'assets', 'manifest.json')));
-
-      const statRuntime = fs.statSync(path.join(tmpDir, 'runtime', 'kinetic-micro.js'));
-      assert.ok(statRuntime.size < 15360);
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
-  });
-});
-
-// ============================================================================
-// 4. Next.js 15 App Router RSC Compiler Tests
-// ============================================================================
-
-describe('Suite 4: Next.js 15 App Router RSC Compiler', () => {
-  test('compiles composition spec to Next.js 15 App Router files', () => {
-    const compiler = new NextJsRscCompiler();
-    const res = compiler.compile(createValidCompositionSpec());
-
-    assert.equal(res.success, true);
-    assert.ok(res.files['app/layout.tsx']);
-    assert.ok(res.files['app/page.tsx']);
-    assert.ok(res.files['app/globals.css']);
-    assert.ok(res.files['components/server/KineticSection.tsx']);
-    assert.ok(res.files['components/client/KineticSceneIsland.tsx']);
-    assert.ok(res.files['components/client/OpticalAnchorIsland.tsx']);
-    assert.ok(res.files['components/client/ScrollControllerIsland.tsx']);
-  });
-
-  test('verifies KineticSection.tsx is a pure Server Component (0 client bundle)', () => {
-    const compiler = new NextJsRscCompiler();
-    const res = compiler.compile(createValidCompositionSpec());
-    const sectionTsx = res.files['components/server/KineticSection.tsx'];
-
+  test('server section stays free of client directives', () => {
+    const sectionTsx = next.generateKineticSectionTsx();
     // Invariant: Server Component MUST NOT have 'use client'
     assert.ok(
       !sectionTsx.includes("'use client'"),
@@ -619,29 +528,13 @@ describe('Suite 4: Next.js 15 App Router RSC Compiler', () => {
     assert.ok(sectionTsx.includes('data-stage-id={id}'));
   });
 
-  test('verifies client islands strictly begin with "use client" directive', () => {
-    const compiler = new NextJsRscCompiler();
-    const res = compiler.compile(createValidCompositionSpec());
-
-    const islands = [
-      'components/client/KineticSceneIsland.tsx',
-      'components/client/OpticalAnchorIsland.tsx',
-      'components/client/ScrollControllerIsland.tsx'
-    ];
-
-    for (const islandPath of islands) {
-      const content = res.files[islandPath];
-      assert.ok(
-        content.trim().startsWith("'use client'"),
-        `${islandPath} must start with 'use client' directive`
-      );
-    }
+  test('all interactive islands retain the client boundary', () => {
+    for (const render of [next.generateKineticSceneIslandTsx, next.generateOpticalAnchorIslandTsx,
+      next.generateScrollControllerIslandTsx]) assert.ok(render().trim().startsWith("'use client'"));
   });
 
-  test('verifies app/layout.tsx exports Next.js 15 Metadata, Viewport, and JSON-LD', () => {
-    const compiler = new NextJsRscCompiler();
-    const res = compiler.compile(createValidCompositionSpec());
-    const layoutTsx = res.files['app/layout.tsx'];
+  test('layout preserves metadata, viewport and JSON-LD', () => {
+    const layoutTsx = next.generateLayoutTsx(createValidCompositionSpec());
 
     assert.ok(layoutTsx.includes('export const viewport: Viewport'));
     assert.ok(layoutTsx.includes('export const metadata: Metadata'));
@@ -651,83 +544,19 @@ describe('Suite 4: Next.js 15 App Router RSC Compiler', () => {
     assert.ok(layoutTsx.includes('overflow-x-clip'));
   });
 
-  test('verifies app/page.tsx orchestrates section hierarchy with RSC and client islands', () => {
-    const compiler = new NextJsRscCompiler();
-    const res = compiler.compile(createValidCompositionSpec());
-    const pageTsx = res.files['app/page.tsx'];
+  for (const Type of [EdgeStaticCompiler, NextJsRscCompiler]) {
+    test(Type.name + ' cannot emit pages or files, including with caller approval flags', t => {
+      const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'g9-boundary-'));
+      t.after(() => fs.rmSync(outDir, { recursive: true, force: true }));
+      const spec = createValidCompositionSpec();
+      assert.equal(validateCompositionGrammar(spec).success, true);
+      assertBlockedCompiler(Type, spec);
+      assertBlockedCompiler(Type, spec, { writeToDisk: true, outDir, approved: true, antiSlop: false });
+      assert.deepEqual(fs.readdirSync(outDir), []);
+    });
+  }
 
-    assert.ok(pageTsx.includes("import KineticSection from '@/components/server/KineticSection'"));
-    assert.ok(pageTsx.includes("import KineticSceneIsland from '@/components/client/KineticSceneIsland'"));
-    assert.ok(pageTsx.includes("import OpticalAnchorIsland from '@/components/client/OpticalAnchorIsland'"));
-    assert.ok(pageTsx.includes("import ScrollControllerIsland from '@/components/client/ScrollControllerIsland'"));
-    assert.ok(pageTsx.includes('id="stage-hero"'));
-    assert.ok(pageTsx.includes('id="stage-canvas"'));
-    assert.ok(pageTsx.includes('id="stage-bento"'));
-  });
-
-  test('writes Next.js 15 App Router outputs to physical disk directory', () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nextjs15-test-'));
-    try {
-      const compiler = new NextJsRscCompiler();
-      const res = compiler.compile(createValidCompositionSpec(), {
-        writeToDisk: true,
-        outDir: tmpDir
-      });
-
-      assert.equal(res.success, true);
-      assert.ok(fs.existsSync(path.join(tmpDir, 'app', 'layout.tsx')));
-      assert.ok(fs.existsSync(path.join(tmpDir, 'app', 'page.tsx')));
-      assert.ok(fs.existsSync(path.join(tmpDir, 'app', 'globals.css')));
-      assert.ok(fs.existsSync(path.join(tmpDir, 'components', 'server', 'KineticSection.tsx')));
-      assert.ok(fs.existsSync(path.join(tmpDir, 'components', 'client', 'KineticSceneIsland.tsx')));
-      assert.ok(fs.existsSync(path.join(tmpDir, 'public', 'assets', 'manifest.json')));
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
-  });
-});
-
-// ============================================================================
-// 5. Dual-Stack Equivalence & Upstream Integration Tests
-// ============================================================================
-
-describe('Suite 5: Dual-Stack Equivalence & Upstream Integration', () => {
-  test('both compilers accept the same kinetic composition spec identically', () => {
-    const spec = createValidCompositionSpec();
-
-    const edgeCompiler = new EdgeStaticCompiler();
-    const nextCompiler = new NextJsRscCompiler();
-
-    const edgeRes = edgeCompiler.compile(spec);
-    const nextRes = nextCompiler.compile(spec);
-
-    assert.equal(edgeRes.success, true);
-    assert.equal(nextRes.success, true);
-
-    // Both contain all stage IDs
-    for (const stage of spec.stages) {
-      assert.ok(edgeRes.files['index.html'].includes(stage.id));
-      assert.ok(nextRes.files['app/page.tsx'].includes(stage.id));
-    }
-
-    // Both contain all slot IDs
-    for (const stage of spec.stages) {
-      for (const slot of stage.slots) {
-        assert.ok(edgeRes.files['index.html'].includes(slot.slotId));
-        assert.ok(nextRes.files['app/page.tsx'].includes(slot.slotId));
-      }
-    }
-
-    // Both contain all optical anchor IDs
-    for (const stage of spec.stages) {
-      for (const anchor of stage.opticalAnchors || []) {
-        assert.ok(edgeRes.files['index.html'].includes(anchor.id));
-        assert.ok(nextRes.files['app/page.tsx'].includes(anchor.id));
-      }
-    }
-  });
-
-  test('both compilers enforce anti-slop rules on corrupted inputs', () => {
+  test('anti-slop detects corrupted copy independently of compiler denial', () => {
     const slopSpec = createValidCompositionSpec({
       stages: [
         {
@@ -744,16 +573,7 @@ describe('Suite 5: Dual-Stack Equivalence & Upstream Integration', () => {
         }
       ]
     });
-
-    const edgeCompiler = new EdgeStaticCompiler();
-    const nextCompiler = new NextJsRscCompiler();
-
-    assert.throws(() => {
-      edgeCompiler.compile(slopSpec);
-    }, /Anti-slop violation/);
-
-    assert.throws(() => {
-      nextCompiler.compile(slopSpec);
-    }, /Anti-slop violation/);
+    assert.equal(AntiSlopTransformer.checkSlop(slopSpec.stages[0].slots[0].content).hasSlop, true);
+    for (const Type of [EdgeStaticCompiler, NextJsRscCompiler]) assertBlockedCompiler(Type, slopSpec);
   });
 });

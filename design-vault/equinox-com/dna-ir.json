@@ -1,0 +1,1537 @@
+{
+  "schemaVersion": "0.1.0",
+  "specimen": "equinox-com",
+  "capabilities": {
+    "layout": {
+      "active": true,
+      "confidence": 0.95,
+      "driver": "css-flow-grid",
+      "provenance": "dna-ir-compiler"
+    },
+    "typography": {
+      "active": true,
+      "confidence": 0.95,
+      "driver": "dtcg-typography-tokens",
+      "provenance": "token-compiler"
+    },
+    "surface": {
+      "active": false,
+      "confidence": 0.7,
+      "driver": "unstyled",
+      "provenance": "token-compiler"
+    },
+    "motion": {
+      "active": true,
+      "confidence": 0.97,
+      "driver": "css-waapi",
+      "provenance": "cdp-timemachine"
+    },
+    "webgl": {
+      "active": true,
+      "confidence": 0.96,
+      "driver": "webgl-context",
+      "provenance": "ui-ux-extractor"
+    },
+    "interaction": {
+      "active": true,
+      "confidence": 0.85,
+      "driver": "standard-dom",
+      "provenance": "cdp-timemachine"
+    }
+  },
+  "sections": [
+    {
+      "id": "footer-18",
+      "role": "site-footer",
+      "domSelector": "#footer-18",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "header-1",
+      "role": "navigation-bar",
+      "domSelector": "#header-1",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "header-11",
+      "role": "navigation-bar",
+      "domSelector": "#header-11",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "header-14",
+      "role": "navigation-bar",
+      "domSelector": "#header-14",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "header-17",
+      "role": "navigation-bar",
+      "domSelector": "#header-17",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "header-5",
+      "role": "navigation-bar",
+      "domSelector": "#header-5",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "header-7",
+      "role": "navigation-bar",
+      "domSelector": "#header-7",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "lead-flow",
+      "role": "content-section",
+      "domSelector": "#lead-flow",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "main-content",
+      "role": "content-section",
+      "domSelector": "#main-content",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "nav-2",
+      "role": "navigation-bar",
+      "domSelector": "#nav-2",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "nav-22",
+      "role": "navigation-bar",
+      "domSelector": "#nav-22",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "nav-23",
+      "role": "navigation-bar",
+      "domSelector": "#nav-23",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "nav-24",
+      "role": "navigation-bar",
+      "domSelector": "#nav-24",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "section-10",
+      "role": "content-section",
+      "domSelector": "#section-10",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "section-12",
+      "role": "content-section",
+      "domSelector": "#section-12",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "section-13",
+      "role": "content-section",
+      "domSelector": "#section-13",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "section-6",
+      "role": "content-section",
+      "domSelector": "#section-6",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "section-8",
+      "role": "content-section",
+      "domSelector": "#section-8",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    },
+    {
+      "id": "section-9",
+      "role": "content-section",
+      "domSelector": "#section-9",
+      "geometry": {
+        "viewportWidth": 1920,
+        "viewportHeight": 1080
+      },
+      "mutability": {
+        "copy": "high",
+        "typography": "high",
+        "palette": "high",
+        "layout": "medium"
+      }
+    }
+  ],
+  "parameters": [
+    {
+      "id": "motion.adaptive.scaleExpression",
+      "category": "responsive",
+      "type": "TokenRef",
+      "value": "calc(-1 * var(--scale))",
+      "mutability": "mutable",
+      "confidence": 0.91,
+      "origin": {
+        "source": "jev-classifier",
+        "method": "adaptive-skill-layer"
+      }
+    },
+    {
+      "id": "motion.archetype.primary",
+      "category": "motion",
+      "type": "Enum",
+      "value": "tactile-trigger",
+      "mutability": "invariant",
+      "confidence": 0.92,
+      "origin": {
+        "source": "jev-classifier",
+        "method": "kinetic-taxonomy"
+      }
+    },
+    {
+      "id": "motion.curve.primary",
+      "category": "motion",
+      "type": "StringText",
+      "value": "cubic-bezier(0.215, 0.61, 0.355, 1)",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "jev-classifier",
+        "method": "physical-truth-curve"
+      }
+    },
+    {
+      "id": "motion.duration.primaryMs",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 450,
+      "mutability": "mutable",
+      "confidence": 0.94,
+      "origin": {
+        "source": "jev-classifier",
+        "method": "physical-truth-duration"
+      }
+    },
+    {
+      "id": "motion.spring.dampingRatio",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 0.85,
+      "mutability": "mutable",
+      "confidence": 0.9,
+      "origin": {
+        "source": "jev-classifier",
+        "method": "harmonic-spring-fit"
+      }
+    },
+    {
+      "id": "motion.spring.naturalFrequency",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 12,
+      "mutability": "mutable",
+      "confidence": 0.9,
+      "origin": {
+        "source": "jev-classifier",
+        "method": "harmonic-spring-fit"
+      }
+    },
+    {
+      "id": "motion.track.1.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 750,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSAnimation"
+      }
+    },
+    {
+      "id": "motion.track.1.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "linear",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.2.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 500,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSAnimation"
+      }
+    },
+    {
+      "id": "motion.track.2.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "linear",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-2bef8ffb8bc03ce3.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 800,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSTransition"
+      }
+    },
+    {
+      "id": "motion.track.effect-2bef8ffb8bc03ce3.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-48f03bc9419d2b28.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 750,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSAnimation"
+      }
+    },
+    {
+      "id": "motion.track.effect-48f03bc9419d2b28.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "linear",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-502172c31fb89ae1.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 800,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSTransition"
+      }
+    },
+    {
+      "id": "motion.track.effect-502172c31fb89ae1.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-6ac52aebb25dd6ad.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 500,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSAnimation"
+      }
+    },
+    {
+      "id": "motion.track.effect-6ac52aebb25dd6ad.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "linear",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-76d3c2eeff0f7e93.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 500,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSAnimation"
+      }
+    },
+    {
+      "id": "motion.track.effect-76d3c2eeff0f7e93.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "linear",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-91ce123f4eaf1fcf.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 800,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSTransition"
+      }
+    },
+    {
+      "id": "motion.track.effect-91ce123f4eaf1fcf.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-9328a9dc66caf8eb.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 400,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSTransition"
+      }
+    },
+    {
+      "id": "motion.track.effect-9328a9dc66caf8eb.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "cubic-bezier(0.165, 0.84, 0.44, 1)",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-a79a44cee0ffc19b.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 800,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSTransition"
+      }
+    },
+    {
+      "id": "motion.track.effect-a79a44cee0ffc19b.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-ac72368a586a18c1.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 500,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSAnimation"
+      }
+    },
+    {
+      "id": "motion.track.effect-ac72368a586a18c1.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "linear",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-cc0c07a725b8917c.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 399.8754093280293,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSTransition"
+      }
+    },
+    {
+      "id": "motion.track.effect-cc0c07a725b8917c.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "cubic-bezier(0.165, 0.84, 0.44, 1)",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "motion.track.effect-ef134f2a180ba05d.durationms",
+      "category": "motion",
+      "type": "NumberRange",
+      "value": 2000,
+      "mutability": "mutable",
+      "confidence": 0.96,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "CSSAnimation"
+      }
+    },
+    {
+      "id": "motion.track.effect-ef134f2a180ba05d.easing",
+      "category": "motion",
+      "type": "StringText",
+      "value": "linear",
+      "mutability": "mutable",
+      "confidence": 0.95,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "easing-sampling"
+      }
+    },
+    {
+      "id": "typography.button.family",
+      "category": "typography",
+      "type": "FontSpec",
+      "value": {
+        "family": "Equinox Sans",
+        "fallback": "Arial, sans-serif"
+      },
+      "mutability": "mutable",
+      "confidence": 0.88,
+      "origin": {
+        "source": "token-compiler",
+        "method": "computed-typography"
+      }
+    },
+    {
+      "id": "typography.h1.family",
+      "category": "typography",
+      "type": "FontSpec",
+      "value": {
+        "family": "Equinox Sans",
+        "fallback": "Arial, sans-serif"
+      },
+      "mutability": "mutable",
+      "confidence": 0.88,
+      "origin": {
+        "source": "token-compiler",
+        "method": "computed-typography"
+      }
+    },
+    {
+      "id": "typography.h2.family",
+      "category": "typography",
+      "type": "FontSpec",
+      "value": {
+        "family": "Equinox Sans",
+        "fallback": "Arial, sans-serif"
+      },
+      "mutability": "mutable",
+      "confidence": 0.88,
+      "origin": {
+        "source": "token-compiler",
+        "method": "computed-typography"
+      }
+    },
+    {
+      "id": "typography.h3.family",
+      "category": "typography",
+      "type": "FontSpec",
+      "value": {
+        "family": "Messina Sans Mono",
+        "fallback": "monospace"
+      },
+      "mutability": "mutable",
+      "confidence": 0.88,
+      "origin": {
+        "source": "token-compiler",
+        "method": "computed-typography"
+      }
+    },
+    {
+      "id": "typography.paragraph.family",
+      "category": "typography",
+      "type": "FontSpec",
+      "value": {
+        "family": "Equinox Sans",
+        "fallback": "Arial, sans-serif"
+      },
+      "mutability": "mutable",
+      "confidence": 0.88,
+      "origin": {
+        "source": "token-compiler",
+        "method": "computed-typography"
+      }
+    },
+    {
+      "id": "viewport.baseline.width",
+      "category": "responsive",
+      "type": "NumberRange",
+      "value": 1920,
+      "mutability": "invariant",
+      "confidence": 1,
+      "origin": {
+        "source": "cdp-timemachine",
+        "method": "viewport-telemetry"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "paramId": "motion.adaptive.scaleExpression",
+      "adapter": "css",
+      "target": ":root",
+      "property": "--scale"
+    },
+    {
+      "paramId": "motion.curve.primary",
+      "adapter": "css",
+      "target": ":root",
+      "property": "--motion-ease-primary"
+    },
+    {
+      "paramId": "motion.duration.primaryMs",
+      "adapter": "css",
+      "target": ":root",
+      "property": "--motion-duration-primary"
+    },
+    {
+      "paramId": "motion.spring.dampingRatio",
+      "adapter": "generic-js",
+      "target": "motion-bus",
+      "property": "spring.zeta"
+    },
+    {
+      "paramId": "motion.spring.naturalFrequency",
+      "adapter": "generic-js",
+      "target": "motion-bus",
+      "property": "spring.omegaN"
+    },
+    {
+      "paramId": "motion.track.1.durationms",
+      "adapter": "css",
+      "target": ".Loader_spinner__gZKkW",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.1.easing",
+      "adapter": "css",
+      "target": ".Loader_spinner__gZKkW",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.2.durationms",
+      "adapter": "css",
+      "target": ".PlayPauseToggle_icon__rHeux",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.2.easing",
+      "adapter": "css",
+      "target": ".PlayPauseToggle_icon__rHeux",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-2bef8ffb8bc03ce3.durationms",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(5) > div:nth-child(1) > hr:nth-child(1)",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-2bef8ffb8bc03ce3.easing",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(5) > div:nth-child(1) > hr:nth-child(1)",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-48f03bc9419d2b28.durationms",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(11) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-48f03bc9419d2b28.easing",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(11) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-502172c31fb89ae1.durationms",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(9) > div:nth-child(1) > hr:nth-child(1)",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-502172c31fb89ae1.easing",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(9) > div:nth-child(1) > hr:nth-child(1)",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-6ac52aebb25dd6ad.durationms",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(8) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(1) > span:nth-child(1) > svg:nth-child(1)",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-6ac52aebb25dd6ad.easing",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(8) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(1) > span:nth-child(1) > svg:nth-child(1)",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-76d3c2eeff0f7e93.durationms",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(8) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(1) > span:nth-child(1) > svg:nth-child(2)",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-76d3c2eeff0f7e93.easing",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(8) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(1) > span:nth-child(1) > svg:nth-child(2)",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-91ce123f4eaf1fcf.durationms",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(7) > div:nth-child(1) > hr:nth-child(1)",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-91ce123f4eaf1fcf.easing",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(7) > div:nth-child(1) > hr:nth-child(1)",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-9328a9dc66caf8eb.durationms",
+      "adapter": "css",
+      "target": ".HeroHomepage_outer__FRgRu",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-9328a9dc66caf8eb.easing",
+      "adapter": "css",
+      "target": ".HeroHomepage_outer__FRgRu",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-a79a44cee0ffc19b.durationms",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(3) > div:nth-child(1) > hr:nth-child(1)",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-a79a44cee0ffc19b.easing",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(3) > div:nth-child(1) > hr:nth-child(1)",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-ac72368a586a18c1.durationms",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(8) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(1) > span:nth-child(1) > svg:nth-child(2)",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-ac72368a586a18c1.easing",
+      "adapter": "css",
+      "target": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(8) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(1) > span:nth-child(1) > svg:nth-child(2)",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-cc0c07a725b8917c.durationms",
+      "adapter": "css",
+      "target": ".HeroHomepage_outer__FRgRu",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-cc0c07a725b8917c.easing",
+      "adapter": "css",
+      "target": ".HeroHomepage_outer__FRgRu",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "motion.track.effect-ef134f2a180ba05d.durationms",
+      "adapter": "css",
+      "target": "#onetrust-banner-sdk",
+      "property": "animation-duration"
+    },
+    {
+      "paramId": "motion.track.effect-ef134f2a180ba05d.easing",
+      "adapter": "css",
+      "target": "#onetrust-banner-sdk",
+      "property": "animation-timing-function"
+    },
+    {
+      "paramId": "typography.button.family",
+      "adapter": "css",
+      "target": "button",
+      "property": "font-family"
+    },
+    {
+      "paramId": "typography.h1.family",
+      "adapter": "css",
+      "target": "h1",
+      "property": "font-family"
+    },
+    {
+      "paramId": "typography.h2.family",
+      "adapter": "css",
+      "target": "h2",
+      "property": "font-family"
+    },
+    {
+      "paramId": "typography.h3.family",
+      "adapter": "css",
+      "target": "h3",
+      "property": "font-family"
+    },
+    {
+      "paramId": "typography.paragraph.family",
+      "adapter": "css",
+      "target": "p",
+      "property": "font-family"
+    },
+    {
+      "paramId": "viewport.baseline.width",
+      "adapter": "dom",
+      "target": "window",
+      "property": "innerWidth"
+    }
+  ],
+  "motionTracks": [
+    {
+      "id": "motion.track.1",
+      "name": "Loader_spinner-border__MiKc8",
+      "targetSelector": ".Loader_spinner__gZKkW",
+      "driver": "unknown",
+      "timing": {
+        "durationMs": 750,
+        "delayMs": 0,
+        "easing": "linear"
+      },
+      "keyframes": [
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "linear"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.2",
+      "name": "PlayPauseToggle_video-icon-in__zaXjQ",
+      "targetSelector": ".PlayPauseToggle_icon__rHeux",
+      "driver": "unknown",
+      "timing": {
+        "durationMs": 500,
+        "delayMs": 0,
+        "easing": "linear"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "cubic-bezier(0.165, 0.84, 0.44, 1)"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "cubic-bezier(0.165, 0.84, 0.44, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-2bef8ffb8bc03ce3",
+      "name": "scale",
+      "targetSelector": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(5) > div:nth-child(1) > hr:nth-child(1)",
+      "driver": "time",
+      "timing": {
+        "durationMs": 800,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": 1,
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "backwards",
+        "easing": "cubic-bezier(0.77, 0, 0.175, 1)"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "scale": "0 1"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "scale": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-48f03bc9419d2b28",
+      "name": "Loader_spinner-border__MiKc8",
+      "targetSelector": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(11) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "driver": "time",
+      "timing": {
+        "durationMs": 750,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": "infinite",
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "none",
+        "easing": "linear"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "linear",
+            "composite": "replace",
+            "transform": "none"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "transform": "rotate(360deg)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-502172c31fb89ae1",
+      "name": "scale",
+      "targetSelector": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(9) > div:nth-child(1) > hr:nth-child(1)",
+      "driver": "time",
+      "timing": {
+        "durationMs": 800,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": 1,
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "backwards",
+        "easing": "cubic-bezier(0.77, 0, 0.175, 1)"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "scale": "0 1"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "scale": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-6ac52aebb25dd6ad",
+      "name": "PlayPauseToggle_video-icon-out__k01m4",
+      "targetSelector": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(8) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(1) > span:nth-child(1) > svg:nth-child(1)",
+      "driver": "time",
+      "timing": {
+        "durationMs": 500,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": 1,
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "forwards",
+        "easing": "linear"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "cubic-bezier(0.165, 0.84, 0.44, 1)",
+            "composite": "auto",
+            "opacity": "1",
+            "transform": "translateZ(0px)"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "cubic-bezier(0.165, 0.84, 0.44, 1)",
+            "composite": "auto",
+            "opacity": "0",
+            "transform": "translate3d(0px, 100%, 0px)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-76d3c2eeff0f7e93",
+      "name": "PlayPauseToggle_video-icon-in__zaXjQ",
+      "targetSelector": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(8) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(1) > span:nth-child(1) > svg:nth-child(2)",
+      "driver": "time",
+      "timing": {
+        "durationMs": 500,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": 1,
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "forwards",
+        "easing": "linear"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "cubic-bezier(0.165, 0.84, 0.44, 1)",
+            "composite": "auto",
+            "opacity": "0",
+            "transform": "translate3d(0px, -100%, 0px)"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "cubic-bezier(0.165, 0.84, 0.44, 1)",
+            "composite": "auto",
+            "opacity": "1",
+            "transform": "translateZ(0px)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-91ce123f4eaf1fcf",
+      "name": "scale",
+      "targetSelector": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(7) > div:nth-child(1) > hr:nth-child(1)",
+      "driver": "time",
+      "timing": {
+        "durationMs": 800,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": 1,
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "backwards",
+        "easing": "cubic-bezier(0.77, 0, 0.175, 1)"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "scale": "0 1"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "scale": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-9328a9dc66caf8eb",
+      "name": "top",
+      "targetSelector": ".HeroHomepage_outer__FRgRu",
+      "driver": "time",
+      "timing": {
+        "durationMs": 400,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": 1,
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "backwards",
+        "easing": "cubic-bezier(0.165, 0.84, 0.44, 1)"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "top": "80px"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "top": "0px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-a79a44cee0ffc19b",
+      "name": "scale",
+      "targetSelector": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > div:nth-child(3) > div:nth-child(1) > hr:nth-child(1)",
+      "driver": "time",
+      "timing": {
+        "durationMs": 800,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": 1,
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "backwards",
+        "easing": "cubic-bezier(0.77, 0, 0.175, 1)"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "scale": "0 1"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "scale": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-ac72368a586a18c1",
+      "name": "PlayPauseToggle_video-icon-out__k01m4",
+      "targetSelector": "html:nth-child(1) > body:nth-child(2) > div:nth-child(2) > div:nth-child(1) > main:nth-child(2) > section:nth-child(8) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(1) > span:nth-child(1) > svg:nth-child(2)",
+      "driver": "time",
+      "timing": {
+        "durationMs": 500,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": 1,
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "forwards",
+        "easing": "linear"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "cubic-bezier(0.165, 0.84, 0.44, 1)",
+            "composite": "auto",
+            "opacity": "1",
+            "transform": "translateZ(0px)"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "cubic-bezier(0.165, 0.84, 0.44, 1)",
+            "composite": "auto",
+            "opacity": "0",
+            "transform": "translate3d(0px, 100%, 0px)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-cc0c07a725b8917c",
+      "name": "top",
+      "targetSelector": ".HeroHomepage_outer__FRgRu",
+      "driver": "time",
+      "timing": {
+        "durationMs": 399.8754093280293,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": 1,
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "backwards",
+        "easing": "cubic-bezier(0.165, 0.84, 0.44, 1)"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "top": "0.0249181px"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "linear",
+            "composite": "auto",
+            "top": "80px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motion.track.effect-ef134f2a180ba05d",
+      "name": "slide-down-custom",
+      "targetSelector": "#onetrust-banner-sdk",
+      "driver": "time",
+      "timing": {
+        "durationMs": 2000,
+        "delayMs": 0,
+        "endDelayMs": 0,
+        "iterations": 1,
+        "iterationStart": 0,
+        "direction": "normal",
+        "fill": "forwards",
+        "easing": "linear"
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "properties": {
+            "easing": "ease-out",
+            "composite": "auto",
+            "bottom": "-300px"
+          }
+        },
+        {
+          "offset": 1,
+          "properties": {
+            "easing": "ease-out",
+            "composite": "auto",
+            "bottom": "16px"
+          }
+        }
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c-viewport-zero-overflow",
+      "type": "hard",
+      "source": "viewport.baseline.width",
+      "target": "document.scrollWidth",
+      "rule": "scrollWidth <= innerWidth"
+    },
+    {
+      "id": "c-apca-contrast-floor",
+      "type": "adaptive",
+      "source": "surface.palette.bg",
+      "target": "surface.palette.text",
+      "rule": "apca-minimum-contrast >= 60",
+      "compensation": {
+        "action": "adjust-oklch-lightness",
+        "parameter": "surface.palette.text",
+        "formula": "clamp(L, 0.15, 0.96)"
+      }
+    },
+    {
+      "id": "c-motion-reduced-scaling",
+      "type": "invariant",
+      "source": "prefers-reduced-motion",
+      "target": "motion.duration.primaryMs",
+      "rule": "a11y-motion-dampening"
+    },
+    {
+      "id": "c-webgl-frame-pacing",
+      "type": "adaptive",
+      "source": "runtime.frameTimeMs",
+      "target": "scene.camera.fov",
+      "rule": "gpu-frame-time <= 16.7ms",
+      "compensation": {
+        "action": "degrade-postprocessing-tier",
+        "parameter": "performance.renderScale",
+        "formula": "max(0.75, dpr * 0.85)"
+      }
+    }
+  ],
+  "invariants": [
+    {
+      "id": "inv-zero-runtime-errors",
+      "description": "Hard invariant: zero uncaught JavaScript or WebGL execution errors during scripted scroll.",
+      "rule": "pageErrors === 0"
+    },
+    {
+      "id": "inv-framework-neutral-parameters",
+      "description": "Architecture invariant: canonical DNA-IR parameter IDs remain framework-agnostic; libraries live only in bindings.",
+      "rule": "no-coupled-lib-names-in-param-id"
+    },
+    {
+      "id": "inv-webgl-context-healthy",
+      "description": "Rendering invariant: WebGL canvas preserves valid viewport projection and non-empty frame rendering.",
+      "rule": "webgl-context-lost === false"
+    },
+    {
+      "id": "inv-sanitized-capture",
+      "description": "Ingestion invariant: reference telemetry captured with trackers blocked and zero dirty script leaks.",
+      "rule": "sanitizationReport.isClean === true"
+    }
+  ],
+  "provenance": {
+    "compiler": "dna-ir-compiler",
+    "method": "runtime-kinetic-and-token-synthesis",
+    "sourceUrl": "https://www.equinox.com/",
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1
+    },
+    "rootScroll": {
+      "status": "captured",
+      "maxScrollY": 7813,
+      "positions": [
+        1953,
+        3907,
+        6095,
+        7813
+      ]
+    },
+    "sanitized": true,
+    "framework": "Next.js (SSR/SSG)",
+    "siteType": "SPA_SSR"
+  }
+}

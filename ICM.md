@@ -1,79 +1,34 @@
 # ICM — Interpretable Context Methodology
 
-> **Versão:** 2.0  
-> **Status:** Governança Operacional Ativa  
-> **Propósito:** Definir e isolar o contexto operacional de agentes de IA e pipelines determinísticos, garantindo que nenhum estágio consuma o repositório inteiro ou contamine clientes com dados de terceiros.
+Versão operacional 3.0, 11/12/2026. ICM roteia contexto; não é o nome do motor de transformação. O snapshot permanece experimental. [Estado e evidência](PROJECT_STATUS.md) e [roadmap](plano-correcao-workflow.md) prevalecem sobre marcos históricos.
 
----
+## Escopo e autoridade
 
-## 🧭 1. Princípios Fundamentais
+- Nomear cliente e referências antes de ler seus arquivos. Ausência de escopo bloqueia leitura de clientes/espécimes; não carregar coleções inteiras.
+- `copias/` é evidência imutável. Gerar derivados em diretório próprio, conservando URL/revisão, ambiente, orçamento e lacunas. Tokens e patches de clientes nunca viram defaults globais.
+- L0 é índice compacto, não substituto do L1. Usar o digest e a revisão exatos; `mechanismCapture` e contratos devem sobreviver sem perda até o contexto do compilador.
+- Leitura legada continua disponível. Um arquivo `DNA.md`, score do Vault, recibo histórico ou relatório de captura não autoriza geração. Serviços G9 revalidam a autoridade vigente.
+- A direção por mecanismo vincula destino, conteúdo, P0/P1, evidência e hipóteses. Mudanças criativas produzem nova revisão pendente; aprovação humana é vinculada ao conteúdo exato.
 
-1. **ICM é Roteamento de Contexto, não o Motor de Build:**
-   - ICM governa **o que a IA pode ler, planejar e produzir**.
-   - A transmutação física e o scraping são executados por scripts e compiladores determinísticos.
+## Cinco estágios preservados
 
-2. **Isolamento Absoluto de Clientes (Zero Cross-Contamination):**
-   - Um agente atuando em `clientes/cliente-A/` está terminantemente proibido de ler `clientes/cliente-B/`.
-   - Cores, tokens, copywriting, assets e patches nunca são promovidos a padrões globais sem curadoria formal.
+| Estágio | Entradas restritas | Saída / condição |
+| --- | --- | --- |
+| [01 — referência](icm/stages/01-reference-selection/STAGE.md) | Briefing e catálogo; depois somente referências selecionadas e seus planos | Fonte observada, L1 versionado, lacunas e capacidades. Captura parcial não certifica referência. |
+| [02 — direção](icm/stages/02-brand-spec/STAGE.md) | L1, briefing e DNA/marca apenas do cliente ativo | Destinação por mecanismo, P0/P1 e revisão humana exata. |
+| [03 — conteúdo](icm/stages/03-slot-composition/STAGE.md) | Direção e mapa de conteúdo do mesmo escopo | Papéis, cardinalidade, assets e disponibilidade; medir implicações tipográficas e cinéticas. |
+| [04 — compilação](icm/stages/04-build-compilation/STAGE.md) | Contexto L1 verificado, direção/recibo; para variantes, G9 e plano de hipótese | Mesmo pacote imutável para QA e preview; consumidor ausente bloqueia. |
+| [05 — avaliação](icm/stages/05-quality-gate/STAGE.md) | Pacote, plano, evidência e autoridade atual | G4–G8 da base, G9 para variar, G10 técnico/perceptual e seleção humana separada. |
 
-3. **Leitura Estrita e Seletiva (Least-Privilege Context):**
-   - O agente nunca deve carregar a pasta `copias/` inteira ou o `design-vault/` inteiro.
-   - Cada estágio declara formalmente:
-     - `Inputs` permitidos
-     - `Forbidden Context` bloqueado
-     - `Process` executável
-     - `Checkpoint` de revisão
-     - `Audit` automatizado
-     - `Outputs` produzidos
-     - `Definition of Done` (DoD)
+`ContextRouter.resolveStageInputs` preserva a projeção legada. Com `mechanismContext: {rootDir, l1Ref, directionRef}`, carrega e confere L1/direção e devolve identidades compactas. `purpose: variant` exige IDs G9/plano; `candidate-review` exige também avaliação. Essa projeção **não** concede autorização: o serviço responsável revalida assinaturas, arquivos e aprovação em cada operação.
 
----
+## Procedimentos atuais
 
-## 🔄 2. Os 5 Estágios Canônicos do Ciclo ICM
+- Captura/transferência: `npm run verify:references -- --plan plano.json` ou perfil explicitamente selecionado. [Uso e limites](docs/workflow/INCREMENTO-8-USO.md).
+- Base e G4–G8: [incremento 5](docs/workflow/INCREMENTO-5-USO.md). G9: [incremento 6](docs/workflow/INCREMENTO-6-USO.md).
+- Operadores, G10 e revisão humana: [incremento 7](docs/workflow/INCREMENTO-7-USO.md).
+- Comandos legados de transmutação/geração sem consumidor contratado permanecem bloqueados. Não contornar o bloqueio reescrevendo HTML.
 
-```
-[01: Reference Selection] ──> [02: Brand Spec] ──> [03: Slot Composition] ──> [04: Deterministic Build] ──> [05: Quality Gate]
-```
+Restrições de comprimento, diferenças estruturais, contraste e performance precisam de origem e escopo. Limites históricos como ±15%, score 85% ou build <500 ms não substituem os contratos atuais nem provam qualidade artística. APCA nativo permanece o motor normativo de contraste do projeto.
 
-### Estágio 01: Seleção de Referência (`01-reference-selection`)
-- **Objetivo:** Analisar o briefing do cliente e selecionar a referência estrutural no Vault mais adequada.
-- **Inputs:** `briefing.json` ou formulário de requisitos do cliente; `design-vault/INDEX.json`.
-- **Forbidden Context:** Arquivos de código de outros clientes, pastas brutas não selecionadas em `copias/`.
-- **Outputs:** `reference-selection.json` (apontando slug da referência principal e compatibilidade).
-- **DoD:** Referência selecionada com justificativa técnica e compatibilidade $\ge 85\%$.
-
-### Estágio 02: Especificação de Marca & DNA Lock (`02-brand-spec`)
-- **Objetivo:** Definir os tokens visuais, voz da marca e regras invariantes (P0) e customizáveis (P1).
-- **Inputs:** `reference-selection.json`, `briefing.json`, `design-vault/<ref-slug>/tokens.json`.
-- **Forbidden Context:** `DNA.md` ou `brand-spec.json` de outros clientes.
-- **Outputs:** `clientes/<client-slug>/brand-spec.json` e `DNA.md`.
-- **DoD:** Paleta com contraste WCAG AA, tipografia definida e regras P0 declaradas.
-
-### Estágio 03: Composição de Conteúdo & Anti-Slop (`03-slot-composition`)
-- **Objetivo:** Redigir os textos de todos os slots respeitando os limites semânticos e orçamentários do layout.
-- **Inputs:** `brand-spec.json`, `design-vault/<ref-slug>/content-slots.json`.
-- **Forbidden Context:** HTML bruto de cópias não selecionadas, referências fora do projeto.
-- **Outputs:** `clientes/<client-slug>/content-slots.json`.
-- **DoD:** Zero resíduos da marca original, zero placeholders/lorem, comprimento de texto dentro de $\pm 15\%$ do original.
-
-### Estágio 04: Compilação Determinística (`04-build-compilation`)
-- **Objetivo:** Montar o artefato do site mecanicamente via injeção AST e substituição de slots.
-- **Inputs:** `design-vault/<ref-slug>/skeleton.html`, `clientes/<client-slug>/content-slots.json`, `brand-spec.json`.
-- **Forbidden Context:** Código TypeScript/JavaScript arbitrário não homologado.
-- **Outputs:** `clientes/<client-slug>/site/index.html` e assets compilados.
-- **DoD:** Build executado em $<500\text{ms}$ com saída 100% idempotente e hash reproduzível.
-
-### Estágio 05: Quality Gate & Auditoria (`05-quality-gate`)
-- **Objetivo:** Validar visual, console, rede e aderência ao DNA em navegador headless.
-- **Inputs:** `clientes/<client-slug>/site/index.html`, `DNA.md`.
-- **Forbidden Context:** Nenhum (validação do artefato estático final).
-- **Outputs:** `clientes/<client-slug>/linter-report.json`.
-- **DoD:** 0 erros de JavaScript no console, 0 imagens quebradas (404), 0 violações de tokens P0.
-
----
-
-## 🛡️ 3. Regras de Prevenção de AI Slop
-
-1. **Length Budget:** Toda copy gerada por IA deve estar entre $85\%$ e $115\%$ do tamanho do slot de referência original para evitar quebra de layout/flexbox/grid.
-2. **Residual Check:** Scripts determinísticos devem buscar palavras-chave e domínios da marca clonada original antes de liberar o artefato.
-3. **Deterministic Replacement:** A injeção de dados no HTML é feita por AST (Cheerio) e substituição de tokens, nunca por reescrita livre de arquivos HTML de 10.000 linhas por LLMs.
+Relatórios devem separar `observed`, `inferred`, `documented` e `unverified`. Captura, retenção, replay, compilação, avaliação perceptual e promoção são afirmações diferentes.

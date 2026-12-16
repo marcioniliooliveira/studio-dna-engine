@@ -40,6 +40,7 @@ function refreshReferenceDnaIr(workspaceRoot, refSlug) {
 }
 
 function main(argv = process.argv.slice(2)) {
+  require('../src/quality/mechanism-readiness').denyLegacy('main');
   const wsIdx = argv.indexOf('--workspace');
   const workspaceDir = wsIdx >= 0 && argv[wsIdx + 1] ? argv[wsIdx + 1] : DEFAULT_WORKSPACE;
   const paths = resolveWorkspacePaths({ workspaceDir });

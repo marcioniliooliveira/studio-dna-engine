@@ -1,19 +1,9 @@
-# CONTEXT.md — Guia de Isolamento de Contexto & Roteamento ICM
+# Contexto e isolamento ICM
 
-> **Aplicação:** Obrigatório para todos os agentes e scripts do Studio DNA Engine.
+Carregar [ICM.md](../ICM.md) e somente o estágio ativo. Para manutenção dos próprios contratos de estágio, ler os arquivos afetados; isso não autoriza ler clientes adicionais.
 
----
-
-## 🎯 Regras Globais de Isolamento de Contexto
-
-1. **Escopo Per-Client:**
-   - Ao trabalhar em um cliente (ex: `clientes/caso-01-healthtech/`), o agente deve carregar APENAS arquivos dentro dessa pasta específica.
-   - NUNCA ler ou citar dados de `clientes/flashtech-caso-03-d2c/` ou outros clientes simultaneamente.
-
-2. **Esqueletos Read-Only (`copias/` e `design-vault/`):**
-   - As pastas `copias/` são referências brutas e imutáveis. Nunca altere um arquivo em `copias/` diretamente.
-   - O `design-vault/` contém modelos certificados parametrizados. Use-os como base de transmutação mecânica.
-
-3. **Carga Sob Demanda (Least-Privilege):**
-   - NUNCA use ferramentas de listagem de diretório aberta para ler o workspace inteiro de uma vez.
-   - Utilize as ferramentas e utilitários de `icm/_core/context-router.js` para resolver os caminhos exatos necessários para o estágio ativo.
+- Nomear escopo ativo e referências autorizadas. Ausência de escopo não permite acesso irrestrito.
+- `copias/` permanece imutável. Fichas do Vault podem estar datadas; usar evidência atual e registrar sua revisão.
+- L0 localiza o L1 exato; não resumir contratos necessários para depois preencher lacunas por inferência.
+- `ContextRouter` verifica isolamento e contenção real de caminhos, inclusive links. A projeção `mechanismContext` conserva L1/direção; serviços G9 verificam a autorização atual.
+- Nenhum caminho de contexto equivale a aprovação. Não carregar o Vault inteiro nem trocar o cliente ativo para contornar uma falha.

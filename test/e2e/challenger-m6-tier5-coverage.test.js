@@ -751,7 +751,7 @@ describe('Suite 3: DevOps Container Security & CI/CD Pipeline Invariants (R5)', 
     assert.ok(content.includes('docker-build:'), 'Workflow must have docker-build job');
 
     assert.ok(/needs:\s*lint/m.test(content), 'test job must depend on lint');
-    assert.ok(/needs:\s*\[lint,\s*test\]/m.test(content), 'docker-build job must depend on [lint, test]');
+    assert.match(content, /docker-build:[\s\S]*?needs:\s*\[lint,\s*test,\s*h02-promotion\]/);
 
     // 4. Matrix testing across Node 20 and 24
     assert.ok(content.includes('node-version: [20.x, 24.x]'), 'Test matrix must include Node 20 and Node 24');

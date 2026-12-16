@@ -6,32 +6,25 @@ const { spawn } = require('node:child_process');
 const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
 const { InMemoryTransport } = require('@modelcontextprotocol/sdk/inMemory.js');
 
-// Requirement: test that modular MCP server initializes and registers the full tool and resource surface
-let createStudioDnaMcpServer;
-try {
-  ({ createStudioDnaMcpServer } = require('../src/mcp/index'));
-} catch (err) {
-  // Graceful fallback factory during incremental milestone assembly
-  const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js');
-  createStudioDnaMcpServer = () => {
-    const server = new McpServer({
-      name: 'studio-dna-engine',
-      version: '2.5.0'
-    });
-    try { require('../src/mcp/tools/scraping-tools').registerScrapingTools(server); } catch (_) {}
-    try { require('../src/mcp/tools/client-tools').registerClientTools(server); } catch (_) {}
-    try { require('../src/mcp/tools/qa-tools').registerQaTools(server); } catch (_) {}
-    try { require('../src/mcp/tools/vault-tools').registerVaultTools(server); } catch (_) {}
-    try { require('../src/mcp/resources/index').registerResources(server); } catch (_) {}
-    try { require('../src/mcp/prompts/index').registerPrompts(server); } catch (_) {}
-    return server;
-  };
-}
+// All MCP resource tests use synthetic files in an isolated workspace.
+const os = require('node:os');
+const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-isolated-'));
+const previousWorkspace = process.env.STUDIO_DNA_WORKSPACE;
+process.env.STUDIO_DNA_WORKSPACE = fixtureRoot;
+for (const dir of ['clientes/local-fixture', 'copias/reference-fixture', 'design-vault']) fs.mkdirSync(path.join(fixtureRoot, dir), { recursive: true });
+fs.writeFileSync(path.join(fixtureRoot, 'clientes/local-fixture/DNA.md'), '# Isolated synthetic contract');
+fs.writeFileSync(path.join(fixtureRoot, 'clientes/local-fixture/content-slots.json'), JSON.stringify({ TITLE: 'Synthetic heading' }));
+fs.writeFileSync(path.join(fixtureRoot, 'copias/reference-fixture/design_dna.json'), JSON.stringify({ specimen: 'synthetic' }));
+test.after(() => {
+  if (previousWorkspace === undefined) delete process.env.STUDIO_DNA_WORKSPACE; else process.env.STUDIO_DNA_WORKSPACE = previousWorkspace;
+  fs.rmSync(fixtureRoot, { recursive: true, force: true });
+});
+const { createStudioDnaMcpServer } = require('../src/mcp/index');
 const { validateSlugSecurity } = require('../src/mcp/schemas');
 
 test('MCP Suite 1: Path Traversal & Client Isolation Security Guard', () => {
   // Safe slugs
-  assert.equal(validateSlugSecurity('negocia-bem'), 'negocia-bem');
+  assert.equal(validateSlugSecurity('local-fixture'), 'local-fixture');
   assert.equal(validateSlugSecurity('caso-01-healthtech'), 'caso-01-healthtech');
   assert.equal(validateSlugSecurity('flashtech-caso-03-d2c'), 'flashtech-caso-03-d2c');
 
@@ -59,7 +52,11 @@ test('MCP Suite 2: Tool Registry Completeness (Full Surface)', () => {
     'run_impeccable_gate',
     'run_box_diff_linter',
     'audit_visual_saliency',
-    'query_design_vault'
+    'query_design_vault',
+    'plan_mechanism_variation',
+    'generate_planned_variation',
+    'evaluate_mechanism_variation',
+    'get_variation_evaluation'
   ];
 
   for (const toolName of expectedTools) {
@@ -111,14 +108,14 @@ test('MCP Suite 6: Dynamic Resource Resolution (client://{slug}/dna)', async () 
   const templateObj = server._registeredResourceTemplates['client-dna'];
   assert.ok(templateObj, 'client-dna template must exist');
 
-  // Test reading existing client negocia-bem
+  // Test reading existing client local-fixture
   const res = await templateObj.readCallback(
-    new URL('client://negocia-bem/dna'),
-    { slug: 'negocia-bem' }
+    new URL('client://local-fixture/dna'),
+    { slug: 'local-fixture' }
   );
 
   assert.ok(res.contents && res.contents.length > 0, 'Client DNA content must return');
-  assert.equal(res.contents[0].uri, 'client://negocia-bem/dna');
+  assert.equal(res.contents[0].uri, 'client://local-fixture/dna');
   assert.ok(res.contents[0].text.length > 0, 'Client DNA text must not be empty');
 });
 
@@ -166,33 +163,33 @@ test('MCP Suite 8: Static Resource Resolution (vault://typography & vault://comp
 test('MCP Suite 9: Dynamic Resource Resolution (client://{slug}/slots & ref://{slug}/dna)', async () => {
   const server = createStudioDnaMcpServer();
 
-  // 1. Test client://{slug}/slots on existing client negocia-bem
+  // 1. Test client://{slug}/slots on existing client local-fixture
   const slotsTemplate = server._registeredResourceTemplates['client-slots'];
   assert.ok(slotsTemplate && slotsTemplate.readCallback, 'client-slots template must exist with readCallback');
 
   const resSlots = await slotsTemplate.readCallback(
-    new URL('client://negocia-bem/slots'),
-    { slug: 'negocia-bem' }
+    new URL('client://local-fixture/slots'),
+    { slug: 'local-fixture' }
   );
 
   assert.ok(resSlots.contents && resSlots.contents.length > 0, 'Client slots contents must return');
-  assert.equal(resSlots.contents[0].uri, 'client://negocia-bem/slots');
+  assert.equal(resSlots.contents[0].uri, 'client://local-fixture/slots');
   assert.equal(resSlots.contents[0].mimeType, 'application/json');
   assert.ok(resSlots.contents[0].text.length > 0, 'Client slots text must not be empty');
   const slotsParsed = JSON.parse(resSlots.contents[0].text);
   assert.ok(typeof slotsParsed === 'object' && slotsParsed !== null, 'Client slots must be valid JSON');
 
-  // 2. Test ref://{slug}/dna on existing reference storeyarchitecture-co-uk
+  // 2. Test ref://{slug}/dna on existing reference reference-fixture
   const refTemplate = server._registeredResourceTemplates['ref-dna'];
   assert.ok(refTemplate && refTemplate.readCallback, 'ref-dna template must exist with readCallback');
 
   const resRef = await refTemplate.readCallback(
-    new URL('ref://storeyarchitecture-co-uk/dna'),
-    { slug: 'storeyarchitecture-co-uk' }
+    new URL('ref://reference-fixture/dna'),
+    { slug: 'reference-fixture' }
   );
 
   assert.ok(resRef.contents && resRef.contents.length > 0, 'Ref DNA contents must return');
-  assert.equal(resRef.contents[0].uri, 'ref://storeyarchitecture-co-uk/dna');
+  assert.equal(resRef.contents[0].uri, 'ref://reference-fixture/dna');
   assert.equal(resRef.contents[0].mimeType, 'application/json');
   assert.ok(resRef.contents[0].text.length > 0, 'Ref DNA text must not be empty');
   const refParsed = JSON.parse(resRef.contents[0].text);
@@ -274,7 +271,7 @@ test('MCP Suite 11: Prompt Template Invocation (new_client_onboarding & fix_qual
   assert.ok(fixPrompt && fixPrompt.callback, 'fix_quality_gate_failure prompt must have callback');
 
   const fixResult = await fixPrompt.callback({
-    clientSlug: 'negocia-bem',
+    clientSlug: 'local-fixture',
     gateName: 'impeccable-gate',
     errorDetails: 'Dark-glow antipattern detected in hero section'
   });
@@ -282,8 +279,63 @@ test('MCP Suite 11: Prompt Template Invocation (new_client_onboarding & fix_qual
   assert.ok(fixResult.messages && Array.isArray(fixResult.messages), 'Fix QA prompt must return messages array');
   assert.ok(fixResult.messages.length > 0, 'Fix QA prompt must contain at least 1 message');
   const fixText = JSON.stringify(fixResult.messages);
-  assert.ok(fixText.includes('negocia-bem'), 'Fix QA messages must reference clientSlug');
+  assert.ok(fixText.includes('local-fixture'), 'Fix QA messages must reference clientSlug');
   assert.ok(fixText.includes('impeccable-gate'), 'Fix QA messages must reference gateName');
+});
+
+test('MCP section context caps serialized UTF-8 results, including metadata and failures', async t => {
+  const dir = path.join(fixtureRoot, 'clientes', 'section-fixture');
+  fs.mkdirSync(dir);
+  const server = createStudioDnaMcpServer();
+  const client = new Client({ name: 'section-test', version: '1.0.0' });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  t.after(async () => { await client.close(); await server.close(); });
+  await Promise.all([client.connect(a), server.connect(b)]);
+  const read = async (selector, extra = {}) => {
+    const result = await client.callTool({ name: 'prune_context_for_task',
+      arguments: { clientSlug: 'section-fixture', targetSectionSelector: selector, ...extra } });
+    const bytes = Buffer.byteLength(JSON.stringify(result));
+    assert.ok(bytes < 6144);
+    return { bytes, error: result.isError, data: JSON.parse(result.content[0].text) };
+  };
+  const write = body => fs.writeFileSync(path.join(dir, 'skeleton.html'),
+    '<section id="other">PRIVATE_SIBLING</section><div id="target">' + body + '</div>');
+  write('<p data-slot="intro">Olá</p>');
+  const small = await read('#target');
+  assert.ok(!small.error);
+  assert.equal(small.data.slots[0].textSnippet, 'Olá');
+  assert.doesNotMatch(small.data.prunedHtml, /PRIVATE_SIBLING/);
+  // Same digit counts and reduction percentage across this one-byte boundary.
+  write('a'.repeat(5000));
+  const padding = 5000 + 6143 - (await read('#target')).bytes;
+  write('a'.repeat(padding));
+  const exact = await read('#target');
+  assert.ok(!exact.error);
+  assert.equal(exact.bytes, 6143);
+  write('a'.repeat(padding + 1));
+  const over = await read('#target');
+  assert.equal(over.error, true);
+  assert.equal(over.data.code, 'CONTEXT_BUDGET_EXCEEDED');
+  assert.equal(over.data.requiredBytes, 6144);
+  for (const body of ['界'.repeat(2100), '<b data-slot="s">a</b>'.repeat(100),
+    '<p>1234567890</p>'.repeat(10000), '"'.repeat(2000)]) {
+    write(body);
+    const reply = await read('#target');
+    assert.equal(reply.error, true);
+    assert.equal(reply.data.code, 'CONTEXT_BUDGET_EXCEEDED');
+    assert.ok(reply.data.requiredBytes >= 6144);
+    assert.ok(!('prunedHtml' in reply.data));
+  }
+  write('small');
+  assert.equal((await read('#target', { taskIntent: 'a'.repeat(8000) })).data.code, 'CONTEXT_BUDGET_EXCEEDED');
+  for (const [selector, code] of [['#missing', 'SECTION_NOT_FOUND'], ['body > *', 'SECTION_AMBIGUOUS'],
+    ['['.repeat(10000), 'SECTION_SELECTOR_INVALID']]) {
+    const reply = await read(selector);
+    assert.equal(reply.error, true);
+    assert.equal(reply.data.code, code);
+  }
+  fs.writeFileSync(path.join(dir, 'brand-spec.json'), '{');
+  assert.equal((await read('#target')).data.code, 'BRAND_SPEC_INVALID');
 });
 
 test('MCP Suite 12: In-Memory Client End-to-End Handshake', async () => {
@@ -420,36 +472,26 @@ test('MCP Suite 14: Tool Runtime Security & Execution Verifications', async () =
   });
   assert.equal(createRes.isError, true, 'create_client_project must return isError: true');
 
-  // 3. inject_content_slots handler rejects outputPath: 'copias/storeyarchitecture-co-uk/site/index.html' with isError: true
+  // 3. inject_content_slots handler rejects outputPath: 'copias/reference-fixture/site/index.html' with isError: true
   const injectTool = server._registeredTools['inject_content_slots'];
   assert.ok(injectTool && injectTool.handler, 'inject_content_slots handler must exist');
   const injectRes = await injectTool.handler({
-    skeletonPath: path.resolve(__dirname, '../copias/storeyarchitecture-co-uk/site/index.html'),
-    contentSlotsPath: path.resolve(__dirname, '../clientes/negocia-bem/content-slots.json'),
-    outputPath: 'copias/storeyarchitecture-co-uk/site/index.html'
+    skeletonPath: path.join(fixtureRoot, 'copias/reference-fixture/site/index.html'),
+    contentSlotsPath: path.join(fixtureRoot, 'clientes/local-fixture/content-slots.json'),
+    outputPath: 'copias/reference-fixture/site/index.html'
   });
   assert.equal(injectRes.isError, true, 'inject_content_slots must reject writing to copias/ with isError: true');
 
-  // 4. compile_dualstack executes successfully for negocia-bem with target: 'static'
+  // 4. Unmigrated compilation is blocked before any output for target: 'static'
   const compileTool = server._registeredTools['compile_dualstack'];
   assert.ok(compileTool && compileTool.handler, 'compile_dualstack handler must exist');
   const compileRes = await compileTool.handler({
-    clientSlug: 'negocia-bem',
+    clientSlug: 'local-fixture',
     target: 'static'
   });
-  assert.ok(!compileRes.isError, `compile_dualstack failed: ${JSON.stringify(compileRes)}`);
-  assert.ok(compileRes.content && compileRes.content.length > 0, 'compile_dualstack must return content');
-  const compileData = JSON.parse(compileRes.content[0].text);
-  assert.equal(compileData.status, 'success', 'compile_dualstack must return status success');
-  assert.ok(
-    Array.isArray(compileData.filesGenerated) && compileData.filesGenerated.length > 0,
-    'compile_dualstack must report generated files'
-  );
+  assert.equal(compileRes.isError, true);
+  assert.match(compileRes.content[0].text, /G9_MECHANISM_MIGRATION_REQUIRED/);
+  assert.equal(fs.existsSync(path.join(fixtureRoot, 'clientes/local-fixture/site')), false);
 
-  // Verify generated files actually exist in outDir
-  assert.ok(fs.existsSync(compileData.outDir), 'outDir must exist on disk');
-  for (const file of compileData.filesGenerated) {
-    assert.ok(fs.existsSync(path.join(compileData.outDir, file)), `Generated file ${file} must exist on disk`);
-  }
 });
 

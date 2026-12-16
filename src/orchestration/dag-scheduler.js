@@ -199,6 +199,9 @@ function createDagScheduler({ executors, verifier, runStore, budgetGovernor }) {
   }
 
   async function execute({ runRef, blueprint }) {
+    if (blueprint?.nodes?.some(node => !['extract', 'verify'].includes(node.kind))) {
+      require('../quality/mechanism-readiness').denyLegacy('dag-generation');
+    }
     const run = runStore.loadRun(runRef);
     const { acceptedBlueprint, executionBlueprint } = bindAcceptedBlueprint(run, runRef, blueprint);
     assertExecutionCaps(acceptedBlueprint, run.events);

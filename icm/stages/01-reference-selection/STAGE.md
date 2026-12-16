@@ -1,29 +1,12 @@
-# Estágio 01: Seleção de Referência Estrutural (`01-reference-selection`)
+# Estágio 01 — seleção e qualificação da referência
 
-> **Responsável:** Planejador / Agente de Arquitetura  
-> **Tipo:** Análise e Curadoria
+Entradas: briefing do escopo ativo e catálogo compacto; após seleção, somente a referência autorizada, seu plano e evidência. Não ler outros clientes ou o Vault inteiro.
 
----
+1. Tratar fichas e scores históricos como hipóteses de seleção.
+2. Definir mecanismos, cenários, inputs, orçamento e observações exigidas. Usar o scraper e os adaptadores existentes; Chromium headless conforme solicitação.
+3. Persistir captura, URL/revisão, ambiente, falhas e L1 versionado; L0 aponta para esse L1.
+4. Distinguir o que foi descoberto, medido, preservado e reproduzido. Lacunas obrigatórias permanecem abertas.
 
-## 📥 1. Contrato de Entrada (Inputs)
-- `clientes/<client-slug>/briefing.json` (ou dados fornecidos pelo usuário).
-- `design-vault/INDEX.json` (catálogo pesquisável de referências certificadas).
+Saída: referência selecionada, pacote de evidência/L1 e matriz de capacidade. Uma coleta bem-sucedida não concede G9 nem modifica aprovação artística. O aceite é definido pelo briefing e pelos mecanismos necessários; nenhum score genérico certifica o site.
 
-## 🚫 2. Contexto Proibido (Forbidden Context)
-- NUNCA ler pastas de outros clientes (`clientes/*`).
-- NUNCA ler o código JavaScript bruto de modelos não selecionados em `copias/*`.
-
-## ⚙️ 3. Processo
-1. Comparar os requisitos de layout do cliente (Hero, seções editoriais, densidade visual, tom de voz) com as fichas técnicas (`REFERENCE_CARD.md`) do Vault.
-2. Calcular o score de compatibilidade ($\ge 85\%$).
-3. Selecionar o `selectedRefSlug` dominante (ex: `elyse-residence-dev-webflow-io`).
-
-## 🔍 4. Checkpoint & Auditoria
-- A referência escolhida deve possuir esqueleto homologado no `design-vault/`.
-- O usuário deve aprovar a referência antes do avanço para a marca.
-
-## 📤 5. Contrato de Saída (Outputs)
-- `clientes/<client-slug>/reference-selection.json`
-
-## ✅ 6. Definition of Done (DoD)
-- Arquivo `reference-selection.json` gerado e válido com `selectedRefSlug` e `compatibilityScore`.
+Validação entre referências: [incremento 8](../../../docs/workflow/INCREMENTO-8-USO.md). Próximo estágio: [direção](../02-brand-spec/STAGE.md).

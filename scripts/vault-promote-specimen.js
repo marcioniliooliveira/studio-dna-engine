@@ -360,6 +360,7 @@ async function runVaultSpecimenPromotion({
   captureKineticFn = captureKineticTimeline,
   silent = false
 } = {}) {
+  if (mode !== GATE_MODES.CLONE) require('../src/quality/mechanism-readiness').denyLegacy('vault-mutate');
   if (typeof slug !== 'string' || !slug.trim()) {
     throw new Error('[Vault Promote] slug do espécime é obrigatório (ex.: op-xy-76-aura-build)');
   }

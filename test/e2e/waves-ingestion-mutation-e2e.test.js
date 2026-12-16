@@ -10,8 +10,7 @@ const path = require('node:path');
 const {
   STAGES,
   STAGE_CONTRACTS,
-  validateDnaIr,
-  validateMutation
+  validateDnaIr
 } = require('../../icm/_core/contracts');
 const { ContextRouter } = require('../../icm/_core/context-router');
 const { captureKineticTimeline } = require('../../src/extractors/kinetic-capture');
@@ -24,9 +23,6 @@ const {
   runBlindVisualCritic,
   promoteVaultSpecimen
 } = require('../../src/gates/blind-visual-critic');
-
-const OP_XY_DNA_PATH = path.resolve(__dirname, '../../design-vault/op-xy-76-aura-build/dna-ir.json');
-const VAULT_INDEX_PATH = path.resolve(__dirname, '../../design-vault/INDEX.json');
 
 const REFERENCE_HTML = `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -153,7 +149,7 @@ function buildMotionContract() {
 }
 
 function createTempVaultIndex(tmpDir, extraSlug) {
-  const indexData = JSON.parse(fs.readFileSync(VAULT_INDEX_PATH, 'utf8'));
+  const indexData = { templates: [] };
   indexData.templates.push({
     slug: extraSlug,
     name: 'E2E Reference Specimen',
@@ -170,11 +166,17 @@ function createTempVaultIndex(tmpDir, extraSlug) {
   return tmpIndexPath;
 }
 
-// ============================================================================
-// 1. E2E Ponta a Ponta (Ondas 1 -> 2 -> 3 -> 4) com Zero PNGs em Disco
-// ============================================================================
+// Independent spatial controls. These fixtures are not outputs of a generation API.
+function stageLayout(root, name, heights) {
+  const dir = path.join(root, name);
+  fs.mkdirSync(path.join(dir, 'site'), { recursive: true });
+  const html = '<!doctype html><meta charset="utf-8"><style>body{margin:0;color:black;background:white}h1,p{margin:0}</style>' +
+    heights.map((h, i) => '<section style="height:' + h + 'px">' + (i ? '<p>Archive ' + i + '</p>' : '<h1>Local archive</h1>') + '</section>').join('');
+  fs.writeFileSync(path.join(dir, 'site', 'index.html'), html);
+  return { dir, html };
+}
 
-test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Divergent Composer -> Dual Gate -> Blind Visual Critic -> Vault Promotion', async () => {
+test('Local ingestion persists all stages and L0/L1 while G9 blocks legacy composition', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-dna-waves-e2e-'));
   const { server, url: refUrl } = await startReferenceServer(REFERENCE_HTML);
 
@@ -199,7 +201,11 @@ test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Div
       }),
       cloneSite: async () => ({ cloned: true }),
       createAssetNormalizer: () => ({ normalizeAll: async () => {} }),
-      extractDesignDna: async () => buildReferenceTokens(),
+      extractDesignDna: async (_, dir) => {
+        const tokens = buildReferenceTokens();
+        fs.writeFileSync(path.join(dir, 'design_dna.json'), JSON.stringify(tokens));
+        return tokens;
+      },
       extractUiUx: async () => ({ motionContract: buildMotionContract() }),
       captureKineticTimeline: (targetUrl, opts) =>
         captureKineticTimeline(targetUrl, {
@@ -242,13 +248,23 @@ test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Div
     assert.ok(fs.existsSync(path.join(vaultDir, specimenSlug, 'dna-ir.json')));
     assert.ok(fs.existsSync(path.join(vaultDir, specimenSlug, 'INGESTION_BRIEF.md')));
 
+    const status = JSON.parse(fs.readFileSync(ingestResult.statusPath, 'utf8'));
+    assert.equal(status.status, 'completed');
+    assert.deepEqual(status.stages.map(s => s.name), ['detect', 'clone', 'normalize-assets', 'extract-design-dna',
+      'generate-styleguide', 'extract-ui-ux', 'capture-kinetic-timeline', 'compile-dna-ir', 'compile-ingestion-brief',
+      'generate-master-spec', 'generate-asset-manifest', 'generate-prompt-catalog']);
+    for (const stage of status.stages) assert.equal(stage.status, 'passed', stage.name);
+    for (const file of ['MASTER_SPEC.md', 'AI_PROMPTS.md', 'SITE_TYPE.json', 'assets-manifest.json',
+      'design-system/design_dna.json', 'design-system/design-system.html']) {
+      assert.ok(fs.statSync(path.join(ingestResult.masterFolder, file)).size > 0, file);
+    }
     // ------------------------------------------------------------------------
     // ONDA 1: Contrato Stage 01 + Isolamento Multi-Referência (`referenceGenome`)
     // ------------------------------------------------------------------------
     const referenceGenome = {
       primary: specimenSlug,
       donors: {
-        motion: 'op-xy-76-aura-build'
+        motion: 'local-test'
       }
     };
 
@@ -265,7 +281,7 @@ test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Div
       [
         'clientes/cliente-e2e/brand-spec.json',
         `design-vault/${specimenSlug}/dna-ir.json`,
-        'design-vault/op-xy-76-aura-build/dna-ir.json'
+        'design-vault/local-test/dna-ir.json'
       ],
       { activeClientSlug: 'cliente-e2e', referenceGenome }
     );
@@ -286,135 +302,29 @@ test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Div
       clientSlug: 'cliente-e2e',
       referenceGenome
     });
-    assert.equal(stage04Inputs.donorReferences.motion.dnaIr, 'design-vault/op-xy-76-aura-build/dna-ir.json');
+    assert.equal(stage04Inputs.donorReferences.motion.dnaIr, 'design-vault/local-test/dna-ir.json');
     assert.equal(stage04Inputs.donorReferences.motion.skeletonHtml, undefined);
 
-    // ------------------------------------------------------------------------
-    // ONDA 4: Composição Generativa (Baseline + 2 Variantes Divergentes)
-    // ------------------------------------------------------------------------
-    const opXyDonorIr = JSON.parse(fs.readFileSync(OP_XY_DNA_PATH, 'utf8'));
-    const baselineDir = path.join(tmpDir, 'builds', 'baseline');
-    const variantADir = path.join(tmpDir, 'builds', 'variant-a');
-    const variantBDir = path.join(tmpDir, 'builds', 'variant-b');
+    const denied = path.join(tmpDir, 'unreviewed', 'index.html');
+    assert.throws(() => composeAndWriteFromDnaIr({ dnaIr: ingestResult.dnaIr, referenceGenome }, denied),
+      { message: 'G9_COMPILER_ACCESS_REQUIRED' });
+    assert.equal(fs.existsSync(denied), false);
+    assert.equal(fs.existsSync(path.dirname(denied)), false);
+    assert.equal(listAllFilesRecursive(tmpDir).some(file => file.endsWith('.png')), false);
+  } finally {
+    await closeServer(server);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
 
-    composeAndWriteFromDnaIr(
-      {
-        dnaIr: ingestResult.dnaIr,
-        brandSpec: { brandName: 'Reference Studio' },
-        contentSlots: {
-          HERO_TITLE: 'Reference Architecture',
-          HERO_CLAIM: 'Original reference copy for deterministic Time Machine capture.',
-          SHOWCASE_TITLE: 'Technical Showcase',
-          SHOWCASE_BODY: 'Secondary section ensuring multi-section spatial grammar.'
-        }
-      },
-      path.join(baselineDir, 'site', 'index.html')
-    );
-
-    const mutationA = {
-      mutationId: 'mut-e2e-variant-a',
-      parentBuildHash: `sha256:${ingestResult.dnaIrHash}`,
-      intent: {
-        description: 'Divergir para grid assimétrico escuro com crossover de motion',
-        strategy: 'asymmetric-crossover'
-      },
-      budget: {
-        content: 0.9,
-        color: 0.85,
-        typography: 0.5,
-        motion: 0.45,
-        layout: 0.7,
-        structure: 0.5
-      },
-      requestedDelta: {},
-      status: 'proposed'
-    };
-
-    const variantASlots = {
-      HERO_TITLE: 'Norte Engenharia Acústica',
-      HERO_CLAIM: 'Sistemas eletroacústicos projetados sob encomenda para salas de masterização, auditórios contemporâneos e estúdios de gravação.',
-      HERO_CTA: 'Conhecer Projetos',
-      SHOWCASE_TITLE: 'Precisão Mensurável',
-      SHOWCASE_BODY: 'Resposta de fase calibrada com validação física de ponta a ponta.'
-    };
-
-    const variantA = composeAndWriteFromDnaIr(
-      {
-        dnaIr: ingestResult.dnaIr,
-        donorDnaIrs: { motion: opXyDonorIr },
-        referenceGenome,
-        mutation: mutationA,
-        operators: [
-          { id: 'invert-asymmetry', params: { direction: 'left-heavy' } },
-          { id: 'rebalance-palette', params: { bg: '#0d1117', accent: '#38bdf8' } },
-          { id: 'retune-motion', params: { preset: 'snappy' } }
-        ],
-        brandSpec: { brandName: 'Norte Engenharia Acústica' },
-        contentSlots: variantASlots
-      },
-      path.join(variantADir, 'site', 'index.html')
-    );
-    assert.deepStrictEqual(validateMutation(variantA.mutation), { valid: true });
-
-    const mutationB = {
-      mutationId: 'mut-e2e-variant-b',
-      parentBuildHash: `sha256:${ingestResult.dnaIrHash}`,
-      intent: {
-        description: 'Transpor para trilho sticky claro com banda extra de cadência',
-        strategy: 'sticky-rail-editorial'
-      },
-      budget: {
-        content: 0.9,
-        color: 0.9,
-        typography: 0.6,
-        motion: 0.3,
-        layout: 0.75,
-        structure: 0.65
-      },
-      requestedDelta: {},
-      status: 'proposed'
-    };
-
-    const variantBSlots = {
-      HERO_TITLE: 'Estúdio Monólito',
-      HERO_CLAIM: 'Arquitetura editorial com matéria exposta.',
-      HERO_CTA: 'Falar com a Equipe',
-      SHOWCASE_TITLE: 'Espaço e Luz',
-      SHOWCASE_BODY: 'Concreto aparente, madeira natural e proporções calibradas.',
-      CADENCE_PROOF_TITLE: 'Portfólio Certificado',
-      CADENCE_PROOF_BODY: 'Obras residenciais e culturais com rastreabilidade integral de projeto.'
-    };
-
-    const variantB = composeAndWriteFromDnaIr(
-      {
-        dnaIr: ingestResult.dnaIr,
-        mutation: mutationB,
-        operators: [
-          { id: 'transpose-axis', params: { ratio: '4-8' } },
-          { id: 'reorder-cadence', params: { bandId: 'cadence-proof' } },
-          { id: 'rebalance-palette', params: { bg: '#f6f4ef', text: '#14171c', accent: '#1d4ed8' } },
-          { id: 'scale-typography', params: { displayFamily: 'Space Grotesk', fallback: 'sans-serif' } }
-        ],
-        brandSpec: { brandName: 'Estúdio Monólito' },
-        contentSlots: variantBSlots
-      },
-      path.join(variantBDir, 'site', 'index.html')
-    );
-    assert.deepStrictEqual(validateMutation(variantB.mutation), { valid: true });
-
-    // ------------------------------------------------------------------------
-    // ONDA 1 + 3: AntiSlopGate (mutate) + Box-Diff Linter Dual + Ephemeral Snapshots
-    // ------------------------------------------------------------------------
-    const refSlots = {
-      HERO_CLAIM: 'Original reference copy for deterministic Time Machine capture.'
-    };
-    const slopA = AntiSlopGate.audit({
-      htmlContent: variantA.html,
-      contentSlots: variantASlots,
-      referenceSlots: refSlots,
-      originalBrandKeywords: ['Reference Studio', 'OP-XY'],
-      mutation: variantA.mutation
-    });
+test('Independent spatial controls exercise dual gate, ephemeral snapshots and blind critic', async t => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spatial-controls-'));
+    t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+    const baselineDir = stageLayout(tmpDir, 'baseline', [300, 300, 300, 300]).dir;
+    const { dir: variantADir, html } = stageLayout(tmpDir, 'a', [1000, 200]);
+    const variantBDir = stageLayout(tmpDir, 'b', [100, 100, 100, 100, 100, 700]).dir;
+    const slopA = AntiSlopGate.audit({ htmlContent: html, contentSlots: { HERO_TITLE: 'Local archive' },
+      referenceSlots: { HERO_TITLE: 'Title' }, originalBrandKeywords: ['Foreign Brand'], mode: GATE_MODES.MUTATE });
     assert.equal(slopA.mode, GATE_MODES.MUTATE);
     assert.equal(slopA.passed, true);
     assert.equal(slopA.stats.budgetBypassed, true);
@@ -425,7 +335,7 @@ test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Div
     const reportA = await runBoxDiffLinter(variantADir, {
       silent: true,
       settleMs: 50,
-      mutation: variantA.mutation,
+      mode: GATE_MODES.MUTATE,
       baselineBoxes: baselineReport.layoutBoxes,
       minStructuralDistance: 0.2,
       captureEphemeralSnapshots: true
@@ -440,7 +350,7 @@ test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Div
     const reportB = await runBoxDiffLinter(variantBDir, {
       silent: true,
       settleMs: 50,
-      mutation: variantB.mutation,
+      mode: GATE_MODES.MUTATE,
       baselineBoxes: baselineReport.layoutBoxes,
       minStructuralDistance: 0.2
     });
@@ -450,7 +360,7 @@ test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Div
     const reportBvsA = await runBoxDiffLinter(variantBDir, {
       silent: true,
       settleMs: 50,
-      mutation: variantB.mutation,
+      mode: GATE_MODES.MUTATE,
       baselineBoxes: reportA.layoutBoxes,
       minStructuralDistance: 0.2,
       writeReport: false
@@ -489,8 +399,8 @@ test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Div
 
     const criticReport = await runBlindVisualCritic({
       snapshots: reportA.ephemeralSnapshots,
-      ingestionBrief: ingestionBriefText,
-      brandSpec: { brandName: 'Norte Engenharia Acústica', palette: variantA.palette },
+      ingestionBrief: '# INGESTION BRIEF (L0) — local archive\nInspect the heading and visual rhythm.',
+      brandSpec: { brandName: 'Local archive' },
       antiSlopSummary: slopA,
       auditMode: 'mutate',
       client: mockGenAiClient
@@ -503,42 +413,7 @@ test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Div
     assert.equal(criticReport.counts.blocker, 0);
     assert.equal(criticReport.counts.major, 0);
 
-    const tmpIndexPath = createTempVaultIndex(tmpDir, specimenSlug);
-    const promotion = promoteVaultSpecimen({
-      indexPath: tmpIndexPath,
-      slug: specimenSlug,
-      dnaIr: ingestResult.dnaIr,
-      ingestionBrief: ingestionBriefText,
-      linterReport: reportA,
-      criticReport
-    });
-
-    assert.equal(promotion.promoted, true);
-    assert.equal(promotion.previousStatus, 'candidate');
-    assert.equal(promotion.currentStatus, 'verified');
-    assert.deepStrictEqual(promotion.gateSummary, {
-      dnaIr: true,
-      ingestionBrief: true,
-      boxDiffLinter: true,
-      blindVisualCritic: true
-    });
-
-    const updatedIndex = JSON.parse(fs.readFileSync(tmpIndexPath, 'utf8'));
-    const promotedEntry = updatedIndex.templates.find((t) => t.slug === specimenSlug);
-    assert.equal(promotedEntry.status, 'verified');
-    assert.equal(promotedEntry.verification.snapshotsCount, 3);
-
-    // Garantia final da arquitetura Time Machine: zero arquivos .png persistidos em disco
-    const allDiskFiles = listAllFilesRecursive(tmpDir);
-    assert.equal(
-      allDiskFiles.some((f) => f.toLowerCase().endsWith('.png')),
-      false,
-      'Fluxo completo (Ingestão + Dual Gate + Blind Critic) jamais deve gravar PNGs em disco'
-    );
-  } finally {
-    await closeServer(server);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+    assert.equal(listAllFilesRecursive(tmpDir).some(file => file.endsWith('.png')), false);
 });
 
 // ============================================================================
@@ -548,21 +423,8 @@ test('Waves 1-4 E2E: Time Machine -> DNA-IR & L0 Brief -> ReferenceGenome -> Div
 test('Waves 1-4 E2E (Fail-Closed): reskin in mutate mode and major visual defect block vault promotion without mutating INDEX.json', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-dna-waves-fail-'));
   try {
-    const specimenIr = JSON.parse(fs.readFileSync(OP_XY_DNA_PATH, 'utf8'));
-    const baseDir = path.join(tmpDir, 'base');
-
-    composeAndWriteFromDnaIr(
-      {
-        dnaIr: specimenIr,
-        brandSpec: { brandName: 'Clone Disfarçado' },
-        contentSlots: {
-          HERO_TITLE: 'Clone Disfarçado',
-          HERO_CLAIM: 'Mesma silhueta sem operadores estruturais.'
-        }
-      },
-      path.join(baseDir, 'site', 'index.html')
-    );
-
+    const specimenIr = require('../fixtures/local-dna').localDna();
+    const baseDir = stageLayout(tmpDir, 'base', [300, 300, 300, 300]).dir;
     const baselineReport = await runBoxDiffLinter(baseDir, { silent: true, settleMs: 50 });
 
     // Mesma geometria avaliada em modo `mutate` -> reprova por Reskin Excessivo
@@ -579,7 +441,7 @@ test('Waves 1-4 E2E (Fail-Closed): reskin in mutate mode and major visual defect
     assert.match(reskinReport.structuralDistance.reason, /Reskin Excessivo/i);
 
     const brief = [
-      '# INGESTION BRIEF (L0) — op-xy-76-aura-build',
+      '# INGESTION BRIEF (L0) — local-test',
       '## OBJECTIVE',
       'Diverge structurally from raw clone.',
       '## DONE WHEN',

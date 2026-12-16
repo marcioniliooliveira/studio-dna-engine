@@ -320,6 +320,25 @@ test('Context Pruning: Drastic Token Reduction (~45KB to < 6KB) with P0 Retentio
 // 4. Design System Primitive Contracts Tests
 // ============================================================================
 
+test('Pruning never guesses a selector, builds markup or substitutes another section', () => {
+  const html = '<section id="first">other</section><div id="lost"></div><section class="shared"></section><aside class="shared"></aside>';
+  for (const [targetSectionSelector, code] of [
+    ['#no-match', 'SECTION_NOT_FOUND'], ['.lost', 'SECTION_NOT_FOUND'],
+    ['.shared', 'SECTION_AMBIGUOUS'], ['[', 'SECTION_SELECTOR_INVALID'],
+    ['<section>fake</section>', 'SECTION_SELECTOR_INVALID'], [' ', 'SECTION_SELECTOR_INVALID']
+  ]) assert.throws(() => pruneContextForTask({ html, targetSectionSelector }), { code });
+});
+
+test('Pruning includes slots bound directly on a non-section target and no implicit templates', () => {
+  const result = pruneContextForTask({ html: '<main><aside data-slot-bind="feature">Story' +
+    '<p data-slot="first"><i data-kinetic-slot="second">nested</i></p>' +
+    '<b data-slot="third">end</b></aside><p data-slot="other"></p></main>',
+    targetSectionSelector: 'main > aside' });
+  assert.deepEqual(result.slots.map(s => s.slotId), ['feature', 'first', 'second', 'third']);
+  assert.equal(result.slots[0].textSnippet, 'Storynestedend');
+  assert.deepEqual(result.topTemplates, []);
+});
+
 test('Primitive Contracts: data-kinetic-*, @scope, and Physics Constraints', () => {
   for (const primitiveName of VALID_PRIMITIVES) {
     const contract = getPrimitiveContract(primitiveName);

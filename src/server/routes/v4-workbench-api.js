@@ -1,21 +1,11 @@
 'use strict';
 
-const fs = require('node:fs');
 const path = require('node:path');
-const { spotlightRawBriefing, compileAndValidateIntakeContract, sha256Canonical } = require('../../intake/intake-shield');
-const { compileArtDirectionIR, generateThreeVisualDirections } = require('../../design/art-direction-ir');
+const { spotlightRawBriefing, compileAndValidateIntakeContract } = require('../../intake/intake-shield');
+const { generateThreeVisualDirections } = require('../../design/art-direction-ir');
 const { createH02SectionGate } = require('../../design/h02-section-gate');
 const { harmonizeScopedDonation } = require('../../design/dna-harmonizer');
-const { buildOrthogonalVariantSpecs } = require('../../design/variant-operators');
 const { ELYSE_SLUG, loadContract, readApproval, requiresElyseArtDirection } = require('../../design/reference-art-direction');
-const { runN0FastGate } = require('../../qa/n0-fast-gate');
-const { executeParallelVariants } = require('../../orchestration/parallel-variant-runner');
-
-const SECTION_INPUT_ERRORS = new Set([
-  'H02_COPY_REQUIRED', 'H02_MEDIA_URL_REQUIRED', 'H02_MEDIA_FETCH_FAILED', 'H02_MEDIA_TYPE_UNSUPPORTED',
-  'H02_MEDIA_BUDGET_EXCEEDED', 'H02_STATIC_GATE_REJECTED'
-]);
-
 const PRIVATE_HOST_PATTERNS = [
   /^localhost$/i,
   /^127\./,
@@ -109,9 +99,10 @@ function injectWorkbenchHighlightOverlay(html, baseUrl, highlightScriptPath = '/
 function createV4WorkbenchApiHandler(options = {}) {
   const workspaceRoot = options.workspaceRoot || process.cwd();
   const dataDir = options.dataDir || path.join(workspaceRoot, 'data');
+  const g9 = require('../../quality/g9-service').createG9Service({ dataDir });
+  const variations = require('../../quality/mechanism-variation-service').createVariationService({ dataDir });
   const vaultDir = options.vaultDir || path.join(workspaceRoot, 'design-vault');
   const fetchImpl = options.fetchImpl || globalThis.fetch;
-  const variantExecutor = options.variantExecutor || null;
   const h02 = createH02SectionGate();
   const allowLocalTestOrigin = Boolean(options.allowLocalTestOrigin);
 
@@ -141,6 +132,45 @@ function createV4WorkbenchApiHandler(options = {}) {
     if (!pathname.startsWith('/api/v4/')) return false;
 
     try {
+      if (req.method === 'GET' && pathname === '/api/v4/mechanisms/variation-evaluation') {
+        sendJson(res, 200, variations.status(Object.fromEntries(parsedUrl.searchParams))); return true;
+      }
+      const variationOperations = { '/api/v4/mechanisms/variation-plans': 'plan', '/api/v4/mechanisms/planned-variants': 'generate',
+        '/api/v4/mechanisms/variation-evaluations': 'evaluate' };
+      if (req.method === 'POST' && variationOperations[pathname]) {
+        if (!String(req.headers['content-type'] || '').startsWith('application/json')) {
+          sendJson(res, 415, { error: 'JSON_CONTENT_TYPE_REQUIRED' }); return true;
+        }
+        if (options.canExecuteSection && !options.canExecuteSection(req)) {
+          sendJson(res, 403, { error: 'MUTATION_AUTH_REQUIRED' }); return true;
+        }
+        sendJson(res, 200, await variations[variationOperations[pathname]](await readJsonBody(req))); return true;
+      }
+      if (req.method === 'GET' && pathname === '/api/v4/mechanisms/readiness') {
+        sendJson(res, 200, g9.status(Object.fromEntries(parsedUrl.searchParams))); return true;
+      }
+      const artifactMatch = /^\/api\/v4\/mechanisms\/artifacts\/([a-z0-9-]+)\/([a-f0-9]{64})\/([a-f0-9]{64})\/(.*)$/.exec(pathname);
+      if (req.method === 'GET' && artifactMatch) {
+        const [, clientScope, readiness, proposal, file] = artifactMatch;
+        const artifact = g9.artifact({ clientScope, readinessId: `sha256:${readiness}`, proposalHash: `sha256:${proposal}` });
+        const bytes = artifact.files.get(file || artifact.manifest.entry);
+        if (!bytes) { sendJson(res, 404, { error: 'G9_ARTIFACT_FILE_NOT_FOUND' }); return true; }
+        const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+        res.writeHead(200, { 'Content-Type': mime[path.extname(file || artifact.manifest.entry)] ?? 'application/octet-stream',
+          'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(bytes); return true;
+      }
+      if (req.method === 'POST' && ['/api/v4/mechanisms/variants', '/api/v4/section/variants'].includes(pathname)) {
+        if (!String(req.headers['content-type'] || '').startsWith('application/json')) {
+          sendJson(res, 415, { error: 'JSON_CONTENT_TYPE_REQUIRED' }); return true;
+        }
+        if (options.canExecuteSection && !options.canExecuteSection(req)) {
+          sendJson(res, 403, { error: 'MUTATION_AUTH_REQUIRED' }); return true;
+        }
+        sendJson(res, 200, g9.generate(await readJsonBody(req))); return true;
+      }
+      if (req.method === 'POST' && ['/api/v4/section/authorize', '/api/v4/section/lock', '/api/v4/section/promote'].includes(pathname)) {
+        require('../../quality/mechanism-readiness').denyLegacy(pathname);
+      }
       // 1. POST /api/v4/intake/compile
       if (req.method === 'POST' && pathname === '/api/v4/intake/compile') {
         const body = await readJsonBody(req);
@@ -169,22 +199,13 @@ function createV4WorkbenchApiHandler(options = {}) {
         return true;
       }
 
-      if (req.method === 'POST' && pathname === '/api/v4/section/authorize') {
-        const body = await readJsonBody(req);
-        const review = reviewFor(body.input ?? {});
-        if (review?.error) { sendReviewConflict(res, review); return true; }
-        const result = h02.authorize(body, review?.contract.contractHash);
-        sendJson(res, result.status, result.payload);
-        return true;
-      }
-
       if (req.method === 'POST' && pathname === '/api/v4/direction/revoke') {
         const result = h02.revoke(await readJsonBody(req));
         sendJson(res, result.status, result.payload);
         return true;
       }
 
-      const evidenceAction = /^\/api\/v4\/section\/(capture|review|promote)$/.exec(pathname)?.[1];
+      const evidenceAction = /^\/api\/v4\/section\/(capture|review)$/.exec(pathname)?.[1];
       if (req.method === 'POST' && evidenceAction && options.sectionPromotion) {
         if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
           sendJson(res, 415, { error: 'SECTION_JSON_REQUIRED' });
@@ -232,125 +253,6 @@ function createV4WorkbenchApiHandler(options = {}) {
         return true;
       }
 
-      // 4. POST /api/v4/section/variants (3 Variantes Composicionais Ortogonais + Fan-out opcional)
-      if (req.method === 'POST' && pathname === '/api/v4/section/variants') {
-        const body = await readJsonBody(req);
-        const review = reviewFor(body);
-        if (review?.error) { sendReviewConflict(res, review); return true; }
-        if (body.executeNow) {
-          if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
-            sendJson(res, 415, { error: 'SECTION_JSON_REQUIRED' });
-            return true;
-          }
-          if (options.canExecuteSection && !options.canExecuteSection(req)) {
-            sendJson(res, 403, { error: 'SECTION_EXECUTION_DISABLED' });
-            return true;
-          }
-          if (typeof variantExecutor !== 'function') {
-            sendJson(res, 503, { error: 'SECTION_EXECUTOR_UNAVAILABLE' });
-            return true;
-          }
-          const claim = h02.claim(body, review?.contract);
-          if (!claim) {
-            sendJson(res, 409, { error: 'H02_AUTHORIZATION_REQUIRED' });
-            return true;
-          }
-          try {
-            const execution = await executeParallelVariants({
-              variantSpecs: [claim.spec],
-              executorFn: variantExecutor,
-              maxConcurrency: 1
-            });
-            if (!execution.allSucceeded) {
-              const reason = execution.variants[0].error;
-              const inputError = SECTION_INPUT_ERRORS.has(reason);
-              sendJson(res, inputError ? 422 : 502, {
-                error: inputError ? reason : 'SECTION_EXECUTION_FAILED'
-              });
-              return true;
-            }
-            sendJson(res, 200, {
-              sectionId: claim.spec.sectionId, specs: [claim.spec], execution
-            });
-          } finally {
-            claim.release();
-          }
-          return true;
-        }
-        const artDirectionIR = review ? null : (
-          body.artDirectionIR ||
-          compileArtDirectionIR({
-            clientScope: body.clientScope,
-            referenceSlug: body.referenceSlug || 'default-ref',
-            spectrums: body.spectrums || {}
-          }));
-
-        const specs = buildOrthogonalVariantSpecs({
-          clientScope: body.clientScope,
-          sectionId: body.sectionId,
-          artDirectionIR,
-          dnaIrL1: body.dnaIrL1 || null,
-          clientFactsP0: body.clientFactsP0 || {},
-          harmonizedDonation: body.harmonizedDonation || null,
-          review
-        });
-
-        sendJson(res, 200, { sectionId: body.sectionId, specs, execution: null });
-        return true;
-      }
-
-      // 5. POST /api/v4/section/lock (Capsule Lock: roda N0 e grava SHA-256 em build-manifest.json)
-      if (req.method === 'POST' && pathname === '/api/v4/section/lock') {
-        const body = await readJsonBody(req);
-        const { clientScope, sectionId, variantId, html = '', css = '', isCapsuleCss = true } = body;
-        if (!clientScope || !sectionId || !/^[a-z0-9-]+$/.test(clientScope) || !/^[a-z0-9-]+$/.test(sectionId)) {
-          sendJson(res, 400, { error: 'INVALID_CLIENT_SCOPE_OR_SECTION_ID' });
-          return true;
-        }
-
-        const n0 = runN0FastGate({
-          html,
-          css,
-          isCapsuleCss,
-          bannedDonorBrands: body.bannedDonorBrands || [],
-          editorialBudget: body.editorialBudget || [],
-          artDirectionIR: body.artDirectionIR || null
-        });
-
-        if (!n0.passed) {
-          sendJson(res, 422, { locked: false, reason: 'N0_GATE_FAILED', n0 });
-          return true;
-        }
-
-        const artifactHash = sha256Canonical({ clientScope, sectionId, variantId: variantId || 'selected', html, css });
-        const manifestDir = path.join(workspaceRoot, 'runs', clientScope);
-        const manifestPath = path.join(manifestDir, 'build-manifest.json');
-
-        fs.mkdirSync(manifestDir, { recursive: true });
-        let manifest = { schemaVersion: '4.0.0', clientScope, lockedSections: {} };
-        if (fs.existsSync(manifestPath)) {
-          manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-          manifest.lockedSections = manifest.lockedSections || {};
-        }
-
-        manifest.lockedSections[sectionId] = {
-          variantId: variantId || 'selected',
-          artifactHash,
-          lockedAt: new Date().toISOString(),
-          n0DurationMs: n0.durationMs
-        };
-
-        fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
-        sendJson(res, 200, {
-          locked: true,
-          sectionId,
-          artifactHash,
-          manifestPath,
-          n0
-        });
-        return true;
-      }
-
       // 6. GET /api/v4/reference-proxy?url=... (Contorna X-Frame-Options/CSP com trava SSRF)
       if (req.method === 'GET' && pathname === '/api/v4/reference-proxy') {
         const targetUrl = parsedUrl.searchParams.get('url');
@@ -390,7 +292,7 @@ function createV4WorkbenchApiHandler(options = {}) {
       sendJson(res, 404, { error: 'V4_ROUTE_NOT_FOUND', pathname });
       return true;
     } catch (err) {
-      sendJson(res, 500, { error: err instanceof Error ? err.message : String(err) });
+      sendJson(res, /^(G9_|G10_|VARIATION_)/.test(err.message) ? 409 : 500, { error: err instanceof Error ? err.message : String(err) });
       return true;
     }
   };

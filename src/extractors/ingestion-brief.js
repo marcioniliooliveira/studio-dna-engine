@@ -65,6 +65,13 @@ function summarizeList(items, limit) {
 }
 
 function deriveKeepTransformKill(dnaIr, overrides = {}) {
+  if (hasVersionedEvidence(dnaIr)) {
+    const defaults = { keep: ['Source evidence and qualified P0 mechanisms'],
+      transform: ['Only explicit approved P1 and derivation decisions'],
+      kill: ['Only removals justified in the approved direction'] };
+    return Object.fromEntries(Object.entries(defaults).map(([key, value]) => [key,
+      Array.isArray(overrides[key]) && overrides[key].length ? overrides[key] : value]));
+  }
   const activeCaps = Object.entries(dnaIr.capabilities || {})
     .filter(([, cap]) => cap && cap.active)
     .map(([key]) => key)
@@ -154,6 +161,7 @@ function compileIngestionBrief({
   dnaIr,
   l1Ref,
   artDirectionRef,
+  mechanismFidelity,
   objective,
   priorities = DEFAULT_PRIORITIES,
   hardConstraints = DEFAULT_HARD_CONSTRAINTS,
@@ -174,12 +182,26 @@ function compileIngestionBrief({
 
   const resolvedL1 = hasVersionedEvidence(dnaIr) || l1Ref !== undefined
     ? verifyDnaIrReference(dnaIr, l1Ref ?? describeDnaIrL1(dnaIr)) : null;
+  const mechanismAware = hasVersionedEvidence(dnaIr);
+  if (mechanismAware) {
+    if (priorities === DEFAULT_PRIORITIES) priorities = ['Preserve qualified structure, typography and dynamics', 'Expose missing evidence and consumers'];
+    if (hardConstraints === DEFAULT_HARD_CONSTRAINTS) hardConstraints = ['Use the exact L1 and current direction; no inferred defaults',
+      'Human approval and current G9 are required before variants'];
+    if (doneWhen === DEFAULT_DONE_WHEN) doneWhen = ['Required mechanism obligations pass on the immutable artifact', 'Pending decisions and unverified domains remain explicit'];
+  }
   const capture = summarizeCapture(dnaIr);
   let sourceNotice = resolvedL1 ? `L1: [DNA-IR v${resolvedL1.dnaIrSchemaVersion}](${resolvedL1.path})\n` +
     `${resolvedL1.digest}\nCapture: ${capture.status}; ${capture.sources} sources, ${capture.snapshots} snapshots, ${capture.gaps} gaps. Rendering unverified.` : null;
   if (artDirectionRef !== undefined) {
     const direction = verifyMechanismDirectionRef(artDirectionRef, resolvedL1);
     sourceNotice += `\nDirection: [pending human approval](${direction.path})`;
+  }
+  if (mechanismFidelity !== undefined) {
+    const report = require('../quality/mechanism-fidelity').readCurrentFidelity(mechanismFidelity);
+    if (report.authority.source.digest !== resolvedL1?.digest) throw new Error('FIDELITY_L0_SOURCE_MISMATCH');
+    const reportPath = path.resolve(mechanismFidelity.reportPath).replace(/\\/g, '/');
+    if (/[<>\r\n]/.test(reportPath)) throw new Error('FIDELITY_L0_UNSAFE_REPORT_PATH');
+    sourceNotice += `\nFidelity G4–G8: [${report.status}](<${reportPath}>)\n${report.digest}\nArtifact: ${report.artifactDigest}`;
   }
   const safeSpecimen = sanitizeUntrustedText(dnaIr.specimen, { singleLine: true }) || 'specimen';
   const specimen = sourceNotice ? truncateUtf8(safeSpecimen, artDirectionRef ? 32 : 80) : safeSpecimen;
@@ -188,7 +210,8 @@ function compileIngestionBrief({
   }
   const resolvedObjective =
     (typeof objective === 'string' && sanitizeUntrustedText(objective, { singleLine: true })) ||
-    `Recompose "${specimen}" from orthogonal DNA-IR preserving motion craft while diverging structurally from the raw clone.`;
+    (mechanismAware ? `Qualify "${specimen}" through its versioned mechanism evidence and approved direction before derivation.`
+      : `Recompose "${specimen}" from orthogonal DNA-IR preserving motion craft while diverging structurally from the raw clone.`);
 
   const activeCaps = Object.entries(dnaIr.capabilities || {})
     .filter(([, cap]) => cap && cap.active)

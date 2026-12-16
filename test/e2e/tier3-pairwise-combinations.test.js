@@ -28,6 +28,7 @@ const {
   VRAM_MATH,
   MODULES
 } = require('./e2e-harness');
+const { assertBlockedCompiler } = require('../fixtures/compiler-boundary');
 
 // Helper to construct a fully valid KineticCompositionSpec for M4 tests
 function createValidTestSpec(overrides = {}) {
@@ -208,7 +209,7 @@ describe('Tier 3: Pairwise Combinations (M1, M2, M3, M4, QA Interactions)', () =
   // --------------------------------------------------------------------------
   // Pair 3: M1 Skeleton Normalizer (F4) + M4 Edge Static Compiler (F13)
   // --------------------------------------------------------------------------
-  test('P3 [M1+M4]: Normalized skeleton strips preloader trap and feeds into Edge CDN static compilation', async () => {
+  test('P3 [M1+M4]: Normalized skeleton strips preloader trap without granting Edge compilation', async () => {
     const { SemanticSkeletonNormalizer } = MODULES.semanticSkeletonNormalizer;
 
     const trappedHtml = `
@@ -230,12 +231,8 @@ describe('Tier 3: Pairwise Combinations (M1, M2, M3, M4, QA Interactions)', () =
     // Feed into Edge Static Compiler
     const spec = createValidTestSpec();
     const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
-    const compiler = new EdgeStaticCompiler();
-    const result = compiler.compile(spec, { writeToDisk: false });
-
-    assert.equal(result.success, true);
-    assert.ok(result.files['index.html'].includes('Aura Kinetic'), 'Static HTML compiled successfully');
-    assert.ok(result.files['styles.css'].includes('@scope (.kinetic-stage) to ([data-kinetic-slot])'), 'Scoped CSS applied');
+    assertBlockedCompiler(EdgeStaticCompiler, spec);
+    assert.match(MODULES.edgeStaticCompiler.generateScopedCss(spec), /@scope/);
   });
 
   // --------------------------------------------------------------------------
@@ -459,7 +456,7 @@ describe('Tier 3: Pairwise Combinations (M1, M2, M3, M4, QA Interactions)', () =
   // --------------------------------------------------------------------------
   // Pair 11: M3 3D Assets (F9/F10/F11) + M4 Edge CDN Static Compiler (F13)
   // --------------------------------------------------------------------------
-  test('P11 [M3+M4]: Optimized asset manifest links properly into Edge CDN static compilation bundle', () => {
+  test('P11 [M3+M4]: Optimized asset manifest retains its path without granting compilation', () => {
     const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
 
     const spec = createValidTestSpec({
@@ -478,19 +475,15 @@ describe('Tier 3: Pairwise Combinations (M1, M2, M3, M4, QA Interactions)', () =
       ]
     });
 
-    const compiler = new EdgeStaticCompiler();
-    const result = compiler.compile(spec, { writeToDisk: false });
-
-    assert.equal(result.success, true);
-    assert.ok(result.files['assets/manifest.json'].includes('assets/models/kinetic-sphere.glb'));
-    assert.ok(result.files['runtime/kinetic-micro.js'], 'Micro-runtime bundle included');
-    assert.ok(result.runtimeSizeBytes < 15 * 1024, 'Runtime size stays below 15KB');
+    assertBlockedCompiler(EdgeStaticCompiler, spec);
+    assert.equal(spec.assets[0].modelPath, 'assets/models/kinetic-sphere.glb');
+    assert.ok(Buffer.byteLength(MODULES.edgeStaticCompiler.generateMicroRuntimeSource()) < 15 * 1024);
   });
 
   // --------------------------------------------------------------------------
   // Pair 12: M3 3D Assets (F9/F10/F11) + M4 Next.js 15 RSC Compiler (F14)
   // --------------------------------------------------------------------------
-  test('P12 [M3+M4]: Asset manifest wires into Next.js 15 client island while server components stay 0 JS', () => {
+  test('P12 [M3+M4]: Asset manifest cannot authorize RSC and islands retain boundaries', () => {
     const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
 
     const spec = createValidTestSpec({
@@ -509,14 +502,10 @@ describe('Tier 3: Pairwise Combinations (M1, M2, M3, M4, QA Interactions)', () =
       ]
     });
 
-    const compiler = new NextJsRscCompiler();
-    const result = compiler.compile(spec, { writeToDisk: false });
-
-    assert.equal(result.success, true);
-    const sceneIsland = result.files['components/client/KineticSceneIsland.tsx'];
-    assert.ok(sceneIsland.includes("'use client'") || sceneIsland.includes('"use client"'), 'Scene Island marked as client component');
-
-    const serverSection = result.files['components/server/KineticSection.tsx'];
+    assertBlockedCompiler(NextJsRscCompiler, spec);
+    const sceneIsland = MODULES.nextjsRscCompiler.generateKineticSceneIslandTsx();
+    assert.ok(sceneIsland.startsWith("'use client'") || sceneIsland.trim().startsWith("'use client'"));
+    const serverSection = MODULES.nextjsRscCompiler.generateKineticSectionTsx();
     assert.ok(!serverSection.includes("'use client'") && !serverSection.includes('"use client"'), 'Server component has zero "use client" directive');
     assert.ok(serverSection.includes('KineticSection'), 'Exports server component function');
   });
@@ -543,24 +532,18 @@ describe('Tier 3: Pairwise Combinations (M1, M2, M3, M4, QA Interactions)', () =
   // --------------------------------------------------------------------------
   // Pair 14: M4 Kinetic Grammar (F12) + M4 Next.js 15 RSC Compiler (F14)
   // --------------------------------------------------------------------------
-  test('P14 [M4+M4]: Grammar schema primitives map 1:1 into Next.js 15 App Router component structure', () => {
+  test('P14 [M4+M4]: Grammar schema primitives preserve slots without authorizing Next export', () => {
     const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
 
     const spec = createValidTestSpec();
-    const compiler = new NextJsRscCompiler();
-    const result = compiler.compile(spec, { writeToDisk: false });
-
-    assert.equal(result.success, true);
-    const pageTsx = result.files['app/page.tsx'];
-    assert.ok(pageTsx.includes('<KineticSection'), 'RSC Page mounts KineticSection server component');
-    assert.ok(pageTsx.includes('data-kinetic-slot="HERO_TITLE"'), 'RSC Page renders slot with data-kinetic-slot');
-    assert.ok(pageTsx.includes('Sculpted Acoustics in Motion'), 'Slot content rendered as server JSX');
+    assertBlockedCompiler(NextJsRscCompiler, spec);
+    assert.equal(spec.stages.flatMap(stage => stage.slots).find(slot => slot.slotId === 'HERO_TITLE').content, 'Sculpted Acoustics in Motion');
   });
 
   // --------------------------------------------------------------------------
   // Pair 15: M4 Anti-Slop Transformer (F15) + M4 Edge CDN Compiler (F13)
   // --------------------------------------------------------------------------
-  test('P15 [M4+M4]: Anti-slop validated copy embedded into Edge Static preview renders with 0 console errors', async () => {
+  test('P15 [M4+M4]: Anti-slop validated copy does not grant access to a page compiler', async () => {
     const { AntiSlopTransformer } = MODULES.antiSlopTransformer;
     const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
 
@@ -594,25 +577,8 @@ describe('Tier 3: Pairwise Combinations (M1, M2, M3, M4, QA Interactions)', () =
       ]
     });
 
-    const compiler = new EdgeStaticCompiler();
-    const compiled = compiler.compile(spec, { writeToDisk: false });
-
-    await withTestContext({
-      routes: {
-        '/': compiled.files['index.html'],
-        '/styles.css': compiled.files['styles.css'],
-        '/runtime/kinetic-micro.js': compiled.files['runtime/kinetic-micro.js']
-      }
-    }, async ({ page, url }) => {
-      const consoleErrors = [];
-      page.on('console', msg => {
-        if (msg.type() === 'error') consoleErrors.push(msg.text());
-      });
-      await page.goto(url('/'), { waitUntil: 'domcontentloaded' });
-      const text = await page.textContent('[data-kinetic-slot="TITLE_CLEAN"]');
-      assert.ok(text.includes('Design cinemático'));
-      assert.equal(consoleErrors.length, 0, 'Zero runtime errors: ' + consoleErrors.join('; '));
-    });
+    assertBlockedCompiler(EdgeStaticCompiler, spec);
+    assert.equal(spec.stages[0].slots[0].content, transmutedHeadline);
   });
 
   // --------------------------------------------------------------------------
@@ -726,7 +692,7 @@ describe('Tier 3: Pairwise Combinations (M1, M2, M3, M4, QA Interactions)', () =
   // --------------------------------------------------------------------------
   // Pair 20: M4 Dual-Stack Compilers (F13 + F14) + Anti-Slop (F15)
   // --------------------------------------------------------------------------
-  test('P20 [M4+M4+M4]: Single transmuted spec compiles symmetrically to Edge CDN static and Next.js 15 RSC', () => {
+  test('P20 [M4+M4+M4]: Single transmuted spec is blocked symmetrically by Edge CDN static and Next.js 15 RSC', () => {
     const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
     const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
 
@@ -740,24 +706,8 @@ describe('Tier 3: Pairwise Combinations (M1, M2, M3, M4, QA Interactions)', () =
       }
     });
 
-    // 1. Compile Edge CDN
-    const edgeCompiler = new EdgeStaticCompiler();
-    const edgeResult = edgeCompiler.compile(spec, { writeToDisk: false });
-    assert.equal(edgeResult.success, true);
-    assert.ok(edgeResult.files['index.html'].includes('Precision Aero'));
-
-    // 2. Compile Next.js 15 RSC
-    const nextCompiler = new NextJsRscCompiler();
-    const nextResult = nextCompiler.compile(spec, { writeToDisk: false });
-    assert.equal(nextResult.success, true);
-    assert.ok(nextResult.files['app/layout.tsx'].includes('Precision Aero'));
-    assert.ok(nextResult.files['components/server/KineticSection.tsx']);
-
-    // 3. Parity Check: both export identical slot content
-    const edgeHtml = edgeResult.files['index.html'];
-    const nextSection = nextResult.files['app/page.tsx'];
-    assert.ok(edgeHtml.includes('Sculpted Acoustics in Motion'));
-    assert.ok(nextSection.includes('Sculpted Acoustics in Motion'));
+    assertBlockedCompiler(EdgeStaticCompiler, spec);
+    assertBlockedCompiler(NextJsRscCompiler, spec);
+    assert.match(MODULES.nextjsRscCompiler.generateLayoutTsx(spec), /Precision Aero/);
   });
-
 });

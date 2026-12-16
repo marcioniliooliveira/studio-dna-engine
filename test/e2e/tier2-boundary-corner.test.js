@@ -1,7 +1,7 @@
 /**
  * test/e2e/tier2-boundary-corner.test.js
  * 
- * Tier 2: Boundary & Corner Cases Test Suite (85 Test Cases across 17 Features)
+ * Tier 2: Boundary & Corner Cases Test Suite (active feature contracts)
  * Derived strictly from ORIGINAL_REQUEST.md, PROJECT.md, and TEST_INFRA.md.
  * 
  * Coverage:
@@ -17,8 +17,6 @@
  * B10: GPU Texture Compressor (KTX2 / ASTC) (5 tests)
  * B11: VRAM & Disk Compliance Auditor (5 tests)
  * B12: Modular Kinetic Composition Grammar (@scope) (5 tests)
- * B13: Edge CDN Static Compiler (5 tests)
- * B14: Next.js 15 App Router RSC Compiler (5 tests)
  * B15: Deterministic AST Anti-Slop Transformer (5 tests)
  * B16: DeepScrutinyGate 3D Declared Pairs & Collision (5 tests)
  * B17: Continuous 58+ fps Inertial Scroll Profiler (5 tests)
@@ -136,8 +134,18 @@ describe('Boundary 2: In-Memory Kinetic Hook Injector', () => {
   test('B2.4: GSAP hook handles timelines with infinite repeat or negative stagger delays', () => {
     const { RuntimeHookInjector } = MODULES.runtimeHookInjector;
     const script = RuntimeHookInjector.getHookInjectionScript();
-    assert.ok(script.includes('hookGsapInstance'), 'Hook script contains GSAP timeline hook logic');
-    assert.ok(script.includes('hookData.gsap.tweens'), 'Hook records tweens into hookData');
+    const tween = { duration: () => 2, delay: () => -0.25,
+      vars: { repeat: -1, stagger: -0.1, ease: 'linear' } };
+    const window = { gsap: { globalTimeline: { getChildren: () => [tween] } } };
+    require('node:vm').runInNewContext(script, { window });
+    window.__HARVEST_GSAP_DATA__();
+    window.__HARVEST_GSAP_DATA__();
+    const { tweens, gaps } = window.__KINETIC_HOOK_DATA__.gsap;
+    assert.equal(gaps.length, 0);
+    assert.equal(tweens.length, 1);
+    assert.equal(tweens[0].vars.repeat, -1);
+    assert.equal(tweens[0].vars.stagger, -0.1);
+    assert.equal(tweens[0].delay, -0.25);
   });
 
   test('B2.5: Injected script avoids collision when evaluated multiple times (idempotency guard)', () => {
@@ -794,101 +802,16 @@ describe('Boundary 12: Modular Kinetic Composition Grammar', () => {
   });
 });
 
-// ============================================================================
-// B13: Edge CDN Static Compiler Boundary Cases
-// ============================================================================
-describe('Boundary 13: Edge CDN Static Compiler', () => {
-  test('B13.1: Static compiler handles scene graph with zero 3D models (pure kinetic typography)', () => {
-    const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
-    const spec = createValidCompositionSpec({ assets: [], brandSpec: { brandName: 'Minimal Type Edition', tagline: 'Precision', theme: { bgBase: '#000', accent: '#fff', textPrimary: '#fff', textSecondary: '#ccc', surface: '#111', fontFamily: 'Inter' }, meta: { title: 'Minimal Type Edition', description: 'desc', canonicalUrl: 'https://test.com' } } });
-    const compiled = new EdgeStaticCompiler().compile(spec);
-    assert.equal(compiled.success, true);
-    assert.ok(compiled.files['index.html'].includes('Minimal Type Edition'));
-    assert.ok(compiled.files['index.html'].includes('kinetic-canvas'));
-  });
+const { assertBlockedCompiler } = require('../fixtures/compiler-boundary');
 
-  test('B13.2: Static compiler enforces <15KB micro-runtime threshold rejecting bloated scripts', () => {
-    const { EdgeStaticCompiler, MAX_MICRO_RUNTIME_BYTES } = MODULES.edgeStaticCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new EdgeStaticCompiler().compile(spec);
-    assert.ok(compiled.runtimeSizeBytes < MAX_MICRO_RUNTIME_BYTES, 'Bundle strictly under 15KB threshold');
-  });
-
-  test('B13.3: Static compiler handles special characters and quotes in headlines without XSS', () => {
-    const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
-    const specialTitle = 'Watch <Edition> & "Titanium" 2026';
-    const spec = createValidCompositionSpec({ brandSpec: { brandName: specialTitle, tagline: 'Precision', theme: { bgBase: '#000', accent: '#fff', textPrimary: '#fff', textSecondary: '#ccc', surface: '#111', fontFamily: 'Inter' }, meta: { title: specialTitle, description: 'desc', canonicalUrl: 'https://test.com' } } });
-    const compiled = new EdgeStaticCompiler().compile(spec);
-    assert.equal(compiled.success, true);
-    assert.ok(compiled.files['index.html'].includes('Watch <Edition> & "Titanium" 2026'));
-  });
-
-  test('B13.4: Static compiler generates valid HTML without external network font dependencies', () => {
-    const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new EdgeStaticCompiler().compile(spec);
-    assert.ok(!compiled.files['index.html'].includes('fonts.googleapis.com'));
-  });
-
-  test('B13.5: Static compiler handles HTTP HEAD and GET requests on preview server', async () => {
-    const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new EdgeStaticCompiler().compile(spec);
-    await withTestContext({
-      routes: {
-        '/': compiled.files['index.html'],
-        '/styles.css': compiled.files['styles.css'],
-        '/runtime/kinetic-micro.js': compiled.files['runtime/kinetic-micro.js'],
-        '/assets/manifest.json': compiled.files['assets/manifest.json']
-      }
-    }, async ({ page, url }) => {
-      const response = await page.goto(url('/'), { waitUntil: 'domcontentloaded' });
-      assert.equal(response.status(), 200);
+describe('Boundaries 13–14: no unsigned pages', () => {
+  for (const Type of [MODULES.edgeStaticCompiler.EdgeStaticCompiler, MODULES.nextjsRscCompiler.NextJsRscCompiler]) {
+    test(Type.name + ' rejects empty assets, special characters and forged readiness', () => {
+      const spec = createValidCompositionSpec({ assets: [] });
+      spec.brandSpec.brandName = 'Watch <Edition> & "Titanium"';
+      assertBlockedCompiler(Type, spec, { g9: { status: 'pass' } });
     });
-  });
-});
-
-// ============================================================================
-// B14: Next.js 15 App Router RSC Compiler Boundary Cases
-// ============================================================================
-describe('Boundary 14: Next.js 15 App Router RSC Compiler', () => {
-  test('B14.1: Compiler enforces strict absence of "use client" in server components', () => {
-    const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new NextJsRscCompiler().compile(spec);
-    assert.ok(!compiled.files['components/server/KineticSection.tsx'].includes('"use client"') && !compiled.files['components/server/KineticSection.tsx'].includes("'use client'"));
-    assert.ok(!compiled.files['app/page.tsx'].includes('"use client"') && !compiled.files['app/page.tsx'].includes("'use client'"));
-  });
-
-  test('B14.2: Compiler handles client island importing another client component', () => {
-    const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new NextJsRscCompiler().compile(spec);
-    const clientIsland = compiled.files['components/client/KineticSceneIsland.tsx'];
-    assert.ok(clientIsland.trim().startsWith("'use client'") || clientIsland.trim().startsWith('"use client"'));
-  });
-
-  test('B14.3: Compiler generates layout.tsx with complete metadata titles and OpenGraph tags', () => {
-    const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
-    const spec = createValidCompositionSpec({ brandSpec: { brandName: 'Meta Chrono', tagline: 'Precision', theme: { bgBase: '#000', accent: '#fff', textPrimary: '#fff', textSecondary: '#ccc', surface: '#111', fontFamily: 'Inter' }, meta: { title: 'Meta Chrono', description: 'desc', canonicalUrl: 'https://test.com' } } });
-    const compiled = new NextJsRscCompiler().compile(spec);
-    assert.ok(compiled.files['app/layout.tsx'].includes('Meta Chrono'));
-  });
-
-  test('B14.4: Compiler handles multiple client islands rendered in adjacent DOM branches', () => {
-    const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new NextJsRscCompiler().compile(spec);
-    assert.ok(compiled.files['components/client/KineticSceneIsland.tsx']);
-    assert.ok(compiled.files['components/client/OpticalAnchorIsland.tsx']);
-  });
-
-  test('B14.5: Compiler handles Next.js 15 page with empty scene graph returning valid JSX', () => {
-    const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
-    const spec = createValidCompositionSpec({ assets: [] });
-    const compiled = new NextJsRscCompiler().compile(spec);
-    assert.ok(compiled.files['app/page.tsx'].includes('export default function Page'));
-  });
+  }
 });
 
 // ============================================================================

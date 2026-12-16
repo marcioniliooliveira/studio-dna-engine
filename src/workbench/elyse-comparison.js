@@ -81,6 +81,7 @@ function createElyseComparison({ workspaceRoot, baselineBuildId = BASELINE_BUILD
   }
 
   function change({ version, variantId, value }) {
+  require('../quality/mechanism-readiness').denyLegacy('change');
     return transact(version, (state, previous) => {
       const variant = previous.activeBuild.variants.find(item => item.id === variantId);
       const { min, max } = previous.adjustment;
@@ -113,6 +114,7 @@ function createElyseComparison({ workspaceRoot, baselineBuildId = BASELINE_BUILD
   }
 
   function rollback({ version }) {
+  require('../quality/mechanism-readiness').denyLegacy('rollback');
     return transact(version, state => {
       const current = state.revisions[state.activeRevision];
       if (current.parent === null) throw new ComparisonError('COMPARISON_NO_ROLLBACK');
@@ -123,6 +125,7 @@ function createElyseComparison({ workspaceRoot, baselineBuildId = BASELINE_BUILD
   }
 
   function choose({ version, variantId, reviewer }) {
+  require('../quality/mechanism-readiness').denyLegacy('choose');
     return transact(version, (state, previous) => {
       if (!previous.activeBuild.variants.some(item => item.id === variantId) ||
           typeof reviewer !== 'string' || !reviewer.trim() || reviewer.trim().length > 120) {

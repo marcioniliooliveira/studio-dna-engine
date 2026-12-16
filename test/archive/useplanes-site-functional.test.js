@@ -5,9 +5,10 @@ const { chromium } = require('playwright');
 
 test('Pipeline Scraped Site — useplanes-com/site/index.html Full Fidelity & Functionality Verification', async (t) => {
   const filePath = path.resolve(__dirname, '../../copias/useplanes-com/site/index.html');
-  const fileUrl = 'file:///' + filePath.replace(/\\/g, '/');
+  const fileUrl = require('node:url').pathToFileURL(filePath).href;
 
   const browser = await chromium.launch({ headless: true });
+  t.after(() => browser.close());
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
 
@@ -16,6 +17,8 @@ test('Pipeline Scraped Site — useplanes-com/site/index.html Full Fidelity & Fu
     if (msg.type() === 'error') consoleErrors.push(msg.text());
   });
 
+  await context.route('https://**', route => route.abort());
+  await context.route('http://**', route => route.abort());
   await page.goto(fileUrl, { waitUntil: 'load' });
   await page.waitForTimeout(1000);
 
@@ -115,5 +118,5 @@ test('Pipeline Scraped Site — useplanes-com/site/index.html Full Fidelity & Fu
     assert.strictEqual(dialogDisplay, 'none', 'Dialog should close');
   });
 
-  await browser.close();
+  assert.deepStrictEqual(consoleErrors, []);
 });

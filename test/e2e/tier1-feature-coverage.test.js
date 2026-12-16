@@ -1,7 +1,7 @@
 /**
  * test/e2e/tier1-feature-coverage.test.js
  * 
- * Tier 1: Feature Coverage Test Suite (85 Test Cases across 17 Features)
+ * Tier 1: Feature Coverage Test Suite (active feature contracts)
  * Derived strictly from ORIGINAL_REQUEST.md, PROJECT.md, and TEST_INFRA.md.
  * 
  * Features Tested:
@@ -17,8 +17,6 @@
  * F10: GPU Texture Compressor (KTX2 / ASTC) (5 tests)
  * F11: VRAM & Disk Compliance Auditor (5 tests)
  * F12: Modular Kinetic Composition Grammar (@scope) (5 tests)
- * F13: Edge CDN Static Compiler (5 tests)
- * F14: Next.js 15 App Router RSC Compiler (5 tests)
  * F15: Deterministic AST Anti-Slop Transformer (5 tests)
  * F16: DeepScrutinyGate 3D Declared Pairs & Collision (5 tests)
  * F17: Continuous 58+ fps Inertial Scroll Profiler (5 tests)
@@ -936,115 +934,14 @@ describe('Feature 12: Modular Kinetic Composition Grammar (@scope)', () => {
   });
 });
 
-// ============================================================================
-// F13: Edge CDN Static Compiler
-// ============================================================================
-describe('Feature 13: Edge CDN Static Compiler', () => {
-  test('F13.1: Static compiler exports standalone semantic HTML5', () => {
-    const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
-    const spec = createValidCompositionSpec({ brandSpec: { brandName: 'Swiss Kinetic Edition', tagline: 'Dimensional Precision', theme: { bgBase: '#0b0c10', accent: '#66fcf1', textPrimary: '#ffffff', textSecondary: '#c5c6c7', surface: '#1f2833', fontFamily: 'Inter, sans-serif' }, meta: { title: 'Swiss Kinetic Edition', description: 'Test', canonicalUrl: 'https://test.example.com' } } });
-    const compiled = new EdgeStaticCompiler().compile(spec);
-    assert.equal(compiled.success, true, 'Compilation succeeded');
-    assert.ok(compiled.files['index.html'].includes('<!DOCTYPE html>'), 'Output includes DOCTYPE');
-    assert.ok(compiled.files['index.html'].includes('kinetic-stage'), 'Output includes kinetic-stage class');
-  });
+const { assertBlockedCompiler } = require('../fixtures/compiler-boundary');
 
-  test('F13.2: Static compiler inlines scoped @scope CSS', () => {
-    const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new EdgeStaticCompiler().compile(spec);
-    assert.ok(compiled.files['styles.css'].includes('@scope (.kinetic-stage) to ([data-kinetic-slot])'), 'CSS contains donut @scope rule');
-  });
-
-  test('F13.3: Micro-runtime script bundle strictly satisfies < 15KB footprint', () => {
-    const { EdgeStaticCompiler, MAX_MICRO_RUNTIME_BYTES } = MODULES.edgeStaticCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new EdgeStaticCompiler().compile(spec);
-    assert.ok(compiled.runtimeSizeBytes < MAX_MICRO_RUNTIME_BYTES, `Micro-runtime ${compiled.runtimeSizeBytes}B is under ${MAX_MICRO_RUNTIME_BYTES}B limit`);
-  });
-
-  test('F13.4: Static compiler output contains no external CDN tracker URLs', () => {
-    const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new EdgeStaticCompiler().compile(spec);
-    assert.ok(!compiled.files['index.html'].includes('https://external-tracker-cdn.com'), 'No external tracker URLs in output');
-    assert.ok(!compiled.files['index.html'].includes('fonts.googleapis.com'), 'No Google Fonts CDN dependency');
-  });
-
-  test('F13.5: Edge static artifact renders with 0 console errors on preview server', async () => {
-    const { EdgeStaticCompiler } = MODULES.edgeStaticCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new EdgeStaticCompiler().compile(spec);
-    const errors = [];
-    await withTestContext({
-      routes: {
-        '/': compiled.files['index.html'],
-        '/styles.css': compiled.files['styles.css'],
-        '/runtime/kinetic-micro.js': compiled.files['runtime/kinetic-micro.js'],
-        '/assets/manifest.json': compiled.files['assets/manifest.json']
-      }
-    }, async ({ page, url }) => {
-      page.on('console', msg => {
-        if (msg.type() === 'error') errors.push(msg.text());
-      });
-      await page.goto(url('/'), { waitUntil: 'domcontentloaded' });
-      assert.equal(errors.length, 0, 'No console errors detected on static render');
+describe('Features 13–14: G9 guards both legacy export formats', () => {
+  for (const Type of [MODULES.edgeStaticCompiler.EdgeStaticCompiler, MODULES.nextjsRscCompiler.NextJsRscCompiler]) {
+    test(Type.name + ' rejects an unreviewed composition before rendering', () => {
+      assertBlockedCompiler(Type, createValidCompositionSpec());
     });
-  });
-});
-
-// ============================================================================
-// F14: Next.js 15 App Router RSC Compiler
-// ============================================================================
-describe('Feature 14: Next.js 15 App Router RSC Compiler', () => {
-  test('F14.1: Compiler exports app/layout.tsx and app/page.tsx Server Components', () => {
-    const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
-    const spec = createValidCompositionSpec({ brandSpec: { brandName: 'Next 15 Edition', tagline: 'RSC', theme: { bgBase: '#000', accent: '#fff', textPrimary: '#fff', textSecondary: '#ccc', surface: '#111', fontFamily: 'Inter' }, meta: { title: 'Next 15 Edition', description: 'RSC test', canonicalUrl: 'https://test.example.com' } } });
-    const compiled = new NextJsRscCompiler().compile(spec);
-    assert.ok(compiled.files['app/layout.tsx'], 'layout.tsx must be present');
-    assert.ok(compiled.files['app/page.tsx'], 'page.tsx must be present');
-  });
-
-  test('F14.2: KineticSection is compiled as React Server Component with 0 client JS', () => {
-    const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new NextJsRscCompiler().compile(spec);
-    const serverSection = compiled.files['components/server/KineticSection.tsx'];
-    assert.ok(serverSection, 'KineticSection.tsx must exist');
-    assert.ok(!serverSection.includes('"use client"'), 'Server component must NOT have double-quote "use client"');
-    assert.ok(!serverSection.includes("'use client'"), 'Server component must NOT have single-quote \'use client\'');
-    assert.ok(serverSection.includes('KineticSection'), 'File must contain KineticSection identifier');
-  });
-
-  test('F14.3: Interactive WebGL canvas is isolated into "use client" KineticSceneIsland', () => {
-    const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new NextJsRscCompiler().compile(spec);
-    const clientIsland = compiled.files['components/client/KineticSceneIsland.tsx'];
-    assert.ok(clientIsland, 'KineticSceneIsland.tsx must exist');
-    assert.ok(clientIsland.includes("'use client'") || clientIsland.includes('"use client"'), 'KineticSceneIsland must declare client boundary');
-  });
-
-  test('F14.4: Optical anchor badges are isolated into "use client" OpticalAnchorIsland', () => {
-    const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new NextJsRscCompiler().compile(spec);
-    const clientIsland = compiled.files['components/client/OpticalAnchorIsland.tsx'];
-    assert.ok(clientIsland, 'OpticalAnchorIsland.tsx must exist');
-    assert.ok(clientIsland.includes("'use client'") || clientIsland.includes('"use client"'), 'OpticalAnchorIsland must declare client boundary');
-  });
-
-  test('F14.5: Static copy and typography remain pure RSC with zero client hydration overhead', () => {
-    const { NextJsRscCompiler } = MODULES.nextjsRscCompiler;
-    const spec = createValidCompositionSpec();
-    const compiled = new NextJsRscCompiler().compile(spec);
-    const serverSection = compiled.files['components/server/KineticSection.tsx'];
-    const page = compiled.files['app/page.tsx'];
-    // Server files must NOT have use client directives
-    assert.ok(!serverSection.includes("'use client'") && !serverSection.includes('"use client"'), 'Server components have zero client directives');
-    assert.ok(!page.includes("'use client'") && !page.includes('"use client"'), 'Page component has zero client directives');
-    assert.ok(page.includes('export default function Page'), 'Page exports default RSC function');
-  });
+  }
 });
 
 // ============================================================================

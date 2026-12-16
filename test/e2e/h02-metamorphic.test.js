@@ -14,6 +14,8 @@ const { inspectH02Hierarchy, runH02MetamorphicGate } = require('../../src/qa/h02
 const corpus = require('../../src/qa/fixtures/h02-metamorphic-briefs.json');
 const proseCorpus = require('../../src/qa/fixtures/h02-prose-briefs.json');
 
+const { analyzeH02Input } = require('../../src/design/h02-section-gate');
+const { archiveFixture } = require('../fixtures/h02-archive');
 function inspectHtml(artifact, brief, lead) {
   const $ = load(artifact.html);
   assert.equal(artifact.sha256, createHash('sha256').update(artifact.html).digest('hex'));
@@ -41,7 +43,7 @@ function inspectHtml(artifact, brief, lead) {
   return inspectH02Hierarchy(artifact.html);
 }
 
-test('H02 promotion corpus returns the same evidence digest on repeat execution', () => {
+test('H02 analysis corpus returns the same evidence digest on repeat execution', () => {
   const first = runH02MetamorphicGate();
   assert.match(first, /^[a-f0-9]{64}$/);
   assert.equal(runH02MetamorphicGate(), first);
@@ -50,7 +52,7 @@ test('H02 promotion corpus returns the same evidence digest on repeat execution'
 test('H02 metamorphic regression through the preview server', async (t) => {
   const workspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'h02-metamorphic-'));
   const origin = await startH02MediaOrigin();
-  const server = startPreviewServer({ workspaceDir, port: 0, silent: true, h02MediaTransport: origin.transport });
+  const server = startPreviewServer({ workspaceDir, port: 0, silent: true });
   t.after(async () => {
     await Promise.all([server, origin.server].map(instance => new Promise(resolve => instance.close(resolve))));
     fs.rmSync(workspaceDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -66,32 +68,21 @@ test('H02 metamorphic regression through the preview server', async (t) => {
     return result;
   }
 
-  const authorize = selection => post('section/authorize', selection);
-  const target = ({ clientScope, sectionId }) => ({ clientScope, sectionId, executeNow: true });
-  async function execute(selection, { authorizationId }, lead) {
-    const { input, revision } = selection;
-    const { workspaceId, clientScope } = input;
-    const { execution } = await post('section/variants', {
-      ...target(input), h02: { ...selection, authorizationId }
-    });
-    assert.equal(execution.variants.length, 1);
-    const artifact = execution.variants[0].value;
-    assert.equal(artifact.revision, revision);
-    const recordPath = path.join(workspaceDir, 'data', 'h02-artifacts', clientScope, workspaceId,
-      'artifacts', 'h02-section', `${artifact.recordSha256}.json`);
-    assert.equal(JSON.parse(fs.readFileSync(recordPath, 'utf8')).value.html, artifact.html);
-    return { sha256: artifact.sha256, revision, html: artifact.html, ...inspectHtml(artifact, input, lead) };
-  }
-
+  const seed = archiveFixture(workspaceDir, origin.transport);
   async function generate(input, lead = input.priority) {
-    const { revision, intent } = await post('direction/evidence', input);
+    const { revision, intent } = analyzeH02Input(input).payload;
+    const { clientScope, workspaceId } = input;
     if (input.priority === undefined) {
       assert.equal(intent.status, 'inferred');
       assert.equal(intent.lead, lead);
       assert.ok(input.objective.includes(intent.evidence));
     }
-    const selection = { input, revision, directionId: `brief-${lead}` };
-    return execute(selection, await authorize(selection), lead);
+    const artifact = await seed(input, 'brief-' + lead);
+    assert.equal(artifact.revision, revision);
+    const recordPath = path.join(workspaceDir, 'data', 'h02-artifacts', clientScope, workspaceId,
+      'artifacts', 'h02-section', `${artifact.recordSha256}.json`);
+    assert.equal(JSON.parse(fs.readFileSync(recordPath, 'utf8')).value.html, artifact.html);
+    return { sha256: artifact.sha256, revision, html: artifact.html, ...inspectHtml(artifact, input, lead) };
   }
 
   for (const { name, brief, cosmetic, intentPriority, expectedOrder } of corpus) {
@@ -132,21 +123,19 @@ test('H02 metamorphic regression through the preview server', async (t) => {
       assert.deepEqual(changed.parts, baseline.parts);
     });
 
-    await t.test(`${name} prose: ambiguity blocks authorization and generation until explicitly confirmed`, async () => {
-      const { revision: previousRevision } = await post('direction/evidence', input);
-      const previous = { input, revision: previousRevision, directionId: `brief-${baselineOrder[0]}` };
-      const oldGrant = await authorize(previous);
+    await t.test(`${name} prose: ambiguity requires confirmation and legacy grants stay blocked`, async () => {
+      const previous = { input, revision: analyzeH02Input(input).payload.revision, directionId: 'brief-' + baselineOrder[0] };
       const ambiguous = { ...input, objective: fixture.ambiguous };
-      const { revision, directions, intent } = await post('direction/evidence', ambiguous);
+      const { revision, directions, intent } = analyzeH02Input(ambiguous).payload;
       assert.equal(intent.status, 'confirmation-required');
       assert.equal(intent.reason, 'conflicting-signals');
       assert.deepEqual(directions, []);
       assert.deepEqual(await post('section/authorize', {
         input: ambiguous, revision, directionId: previous.directionId
-      }, 409), { error: 'H02_INTENT_CONFIRMATION_REQUIRED' });
+      }, 409), { error: 'G9_MECHANISM_MIGRATION_REQUIRED:/api/v4/section/authorize' });
       assert.deepEqual(await post('section/variants', {
-        ...target(input), h02: { ...previous, authorizationId: oldGrant.authorizationId }
-      }, 409), { error: 'H02_AUTHORIZATION_REQUIRED' });
+        clientScope: input.clientScope, sectionId: input.sectionId, h02: { ...previous, authorizationId: randomUUID() }
+      }, 409), { error: 'G9_INVALID_REQUEST' });
       const confirmed = await generate({ ...ambiguous, priority: changedOrder[0] });
       assert.notEqual(confirmed.revision, revision);
       assert.deepEqual(confirmed.order, changedOrder);
@@ -167,7 +156,7 @@ test('H02 metamorphic regression through the preview server', async (t) => {
       ['"Help residents find city records and locate the documents."', 'insufficient-signal'],
       ['Let visitors see the featured maps.', 'media-unavailable']
     ]) {
-      const { intent, directions } = await post('direction/evidence', { ...shared, objective, workspaceId: randomUUID() });
+      const { intent, directions } = analyzeH02Input({ ...shared, objective, workspaceId: randomUUID() }).payload;
       assert.deepEqual(intent, { status: 'confirmation-required', reason }, objective);
       assert.deepEqual(directions, []);
     }

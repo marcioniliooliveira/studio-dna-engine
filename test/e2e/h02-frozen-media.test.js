@@ -11,10 +11,12 @@ const { load } = require('cheerio');
 const { startPreviewServer } = require('../../src/server/preview-server');
 const { MEDIA_URL, IMG_BYTES, startH02MediaOrigin } = require('../fixtures/h02-media-origin');
 
+const { archiveFixture } = require('../fixtures/h02-archive');
+const { createH02PromotionService } = require('../../src/qa/h02-section-promotion');
 test('H02 captures frozen media offline and blocks promotion when stored media is absent or altered', async (t) => {
   const workspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'h02-frozen-media-'));
   const origin = await startH02MediaOrigin();
-  const server = startPreviewServer({ workspaceDir, port: 0, silent: true, h02MediaTransport: origin.transport });
+  const server = startPreviewServer({ workspaceDir, port: 0, silent: true });
   t.after(async () => {
     await Promise.all([server, origin.server].map(instance => new Promise(resolve => instance.close(resolve))));
     fs.rmSync(workspaceDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -41,21 +43,11 @@ test('H02 captures frozen media offline and blocks promotion when stored media i
       observation: 'A collection photo introduces the archive.', lead: 'media'
     }
   };
-  async function generate(brief) {
-    const proposal = await post('direction/evidence', brief);
-    assert.equal(proposal.status, 200);
-    const selection = { input: brief, revision: proposal.body.revision, directionId: 'brief-media' };
-    const grant = await post('section/authorize', selection);
-    assert.equal(grant.status, 200);
-    return post('section/variants', {
-      clientScope, sectionId, executeNow: true, h02: { ...selection, authorizationId: grant.body.authorizationId }
-    });
-  }
-
-  const execution = await generate(input);
-  assert.equal(execution.status, 200);
+  const evidence = createH02PromotionService({ dataDir: path.join(workspaceDir, 'data') });
+  const audit = data => evidence('audit', data);
+  const seed = archiveFixture(workspaceDir, origin.transport);
+  const artifact = await seed(input, 'brief-media');
   assert.equal(origin.requests(), 1);
-  const artifact = execution.body.execution.variants[0].value;
   assert.equal(artifact.frozenMedia.length, 1);
   const [asset] = artifact.frozenMedia;
   assert.equal(asset.sha256, createHash('sha256').update(IMG_BYTES).digest('hex'));
@@ -80,7 +72,7 @@ test('H02 captures frozen media offline and blocks promotion when stored media i
   const original = fs.readFileSync(stored);
   const promotionDir = path.join(records, 'h02-promotion');
   fs.unlinkSync(stored);
-  assert.deepEqual(await post('section/promote', chain), {
+  assert.deepEqual(await audit(chain), {
     status: 409, body: { error: 'H02_FROZEN_MEDIA_MISSING' }
   });
   assert.equal(fs.existsSync(promotionDir), false);
@@ -88,20 +80,17 @@ test('H02 captures frozen media offline and blocks promotion when stored media i
   const tampered = JSON.parse(original.toString('utf8'));
   tampered.value.base64 = Buffer.from('changed bytes').toString('base64');
   fs.writeFileSync(stored, JSON.stringify(tampered));
-  assert.deepEqual(await post('section/promote', chain), {
+  assert.deepEqual(await audit(chain), {
     status: 409, body: { error: 'H02_FROZEN_MEDIA_INTEGRITY' }
   });
   assert.equal(fs.existsSync(promotionDir), false);
 
   fs.writeFileSync(stored, original);
-  const verified = await post('section/promote', chain);
-  assert.equal(verified.status, 200);
-  assert.equal(verified.body.status, 'verified');
+  assert.equal((await audit(chain)).body.status, 'evidence-consistent');
+  assert.equal((await post('section/promote', chain)).status, 409);
   assert.equal(origin.requests(), 1);
-  assert.equal(fs.readdirSync(promotionDir).length, 1);
-
-  const missingAtOrigin = await generate({ ...input, copy: { ...input.copy, headline: 'New edition' } });
-  assert.deepEqual(missingAtOrigin, { status: 422, body: { error: 'H02_MEDIA_FETCH_FAILED' } });
+  assert.equal(fs.existsSync(promotionDir), false);
+  await assert.rejects(seed({ ...input, copy: { ...input.copy, headline: 'New edition' } }, 'brief-media'), /H02_MEDIA_FETCH_FAILED/);
   assert.equal(origin.requests(), 2);
   assert.equal(fs.readdirSync(path.join(records, 'h02-section')).length, 1);
 });

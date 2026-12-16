@@ -17,6 +17,10 @@ async function handleV2Orchestrate(req, res, pathname, opts = {}) {
 
   // 1. POST /api/v2/orchestrate/run
   if (pathname === '/api/v2/orchestrate/run' && req.method === 'POST') {
+    res.writeHead(409, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'G9_MECHANISM_MIGRATION_REQUIRED:v2-orchestrate' }));
+    return true;
+    /* Legacy execution remains unavailable until its artifacts have G9 consumers. */
     try {
       const data = await readJsonBody(req, { limitBytes: opts.maxBodyBytes || 1024 * 1024 });
       const clientSlug = assertSafeSlug(data.clientSlug || 'flashtech-caso-04-growth');

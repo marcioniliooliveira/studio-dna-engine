@@ -132,6 +132,7 @@ function generateThreeVisualDirections({
   brandAccentHex = '#B8892D',
   brandPrimaryHueOklch = null
 }) {
+  require('../quality/mechanism-readiness').denyLegacy('generateThreeVisualDirections');
   const presets = [
     {
       directionId: 'h02-editorial-light',

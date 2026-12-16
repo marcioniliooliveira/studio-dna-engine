@@ -14,19 +14,15 @@ const {
   promoteVaultSpecimen
 } = require('../src/gates/blind-visual-critic');
 
-const OP_XY_DNA_PATH = path.resolve(__dirname, '../design-vault/op-xy-76-aura-build/dna-ir.json');
-const VAULT_INDEX_PATH = path.resolve(__dirname, '../design-vault/INDEX.json');
+const { localDna } = require('./fixtures/local-dna');
 
 // Buffer mínimo válido com cabeçalho PNG (89 50 4E 47 0D 0A 1A 0A)
 const FAKE_PNG_BUFFER_1 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x01, 0x02, 0x03]);
 const FAKE_PNG_BUFFER_2 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x04, 0x05, 0x06]);
 
-function loadOpXyDna() {
-  return JSON.parse(fs.readFileSync(OP_XY_DNA_PATH, 'utf8'));
-}
 
 function buildValidBrief() {
-  return compileIngestionBrief({ dnaIr: loadOpXyDna() });
+  return compileIngestionBrief({ dnaIr: localDna() });
 }
 
 function buildEphemeralSnapshots() {
@@ -309,19 +305,11 @@ test('promoteVaultSpecimen: blocks promotion without mutating INDEX.json when an
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vault-promotion-test-'));
   try {
     const tmpIndexPath = path.join(tmpDir, 'INDEX.json');
-    const indexFixture = JSON.parse(fs.readFileSync(VAULT_INDEX_PATH, 'utf8'));
-    const opXyEntry = (indexFixture.templates || []).find((t) => t && t.slug === 'op-xy-76-aura-build');
-    if (opXyEntry) {
-      opXyEntry.status = 'candidate';
-      delete opXyEntry.verification;
-      if (opXyEntry.artifacts && typeof opXyEntry.artifacts === 'object') {
-        delete opXyEntry.artifacts.ingestionBrief;
-      }
-    }
+    const indexFixture = { templates: [{ slug: 'local-test', status: 'candidate', artifacts: {} }] };
     fs.writeFileSync(tmpIndexPath, `${JSON.stringify(indexFixture, null, 2)}\n`, 'utf8');
     const initialRaw = fs.readFileSync(tmpIndexPath, 'utf8');
 
-    const dnaIr = loadOpXyDna();
+    const dnaIr = localDna();
     const brief = buildValidBrief();
     const linterReport = buildPassingLinterReport();
 
@@ -346,7 +334,7 @@ test('promoteVaultSpecimen: blocks promotion without mutating INDEX.json when an
     // 1. Falha fechada: crítico reprovado não pode promover nem alterar INDEX.json
     const blocked = promoteVaultSpecimen({
       indexPath: tmpIndexPath,
-      slug: 'op-xy-76-aura-build',
+      slug: 'local-test',
       dnaIr,
       ingestionBrief: brief,
       linterReport,
@@ -373,7 +361,7 @@ test('promoteVaultSpecimen: blocks promotion without mutating INDEX.json when an
     assert.equal(evalFailLinter.eligible, false);
     assert.equal(evalFailLinter.gateSummary.boxDiffLinter, false);
 
-    // 3. Aprovação completa: promove op-xy-76-aura-build de candidate para verified
+    // 3. Aprovação completa: promove local-test de candidate para verified
     const approvedCritic = await runBlindVisualCritic({
       snapshots: buildEphemeralSnapshots(),
       ingestionBrief: brief,
@@ -388,7 +376,7 @@ test('promoteVaultSpecimen: blocks promotion without mutating INDEX.json when an
 
     const promoted = promoteVaultSpecimen({
       indexPath: tmpIndexPath,
-      slug: 'op-xy-76-aura-build',
+      slug: 'local-test',
       dnaIr,
       ingestionBrief: brief,
       linterReport,
@@ -406,7 +394,7 @@ test('promoteVaultSpecimen: blocks promotion without mutating INDEX.json when an
     });
 
     const updatedIndex = JSON.parse(fs.readFileSync(tmpIndexPath, 'utf8'));
-    const entry = updatedIndex.templates.find((t) => t.slug === 'op-xy-76-aura-build');
+    const entry = updatedIndex.templates.find((t) => t.slug === 'local-test');
     assert.equal(entry.status, 'verified');
     assert.equal(entry.artifacts.dnaIr, 'dna-ir.json');
     assert.equal(entry.artifacts.ingestionBrief, 'INGESTION_BRIEF.md');

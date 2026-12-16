@@ -57,7 +57,7 @@ function validateScrapeUrlSecurity(urlStr) {
   return parsed.href;
 }
 
-const ROOT_DIR = path.resolve(__dirname, '../../');
+const ROOT_DIR = require('../config/workspace').resolveWorkspacePaths().workspaceRoot;
 
 function getSafeClientDir(slug) {
   const safeSlug = validateSlugSecurity(slug);

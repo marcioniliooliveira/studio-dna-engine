@@ -73,16 +73,17 @@ test('Chromium capture survives DNA-IR, immutable L1, compact L0 and the actual 
     assert.ok(brief.markdown.includes(compiled.l1Ref.path));
     assert.ok(brief.markdown.includes(compiled.l1Ref.digest));
     assert.ok(brief.byteLength <= 2048);
-    const result = composeAndWriteFromDnaIr({ compilerContext }, path.join(directory, 'site.html'));
+    const result = require('../../src/pipeline/compiler-context').resolveCompilerInput(undefined, compilerContext);
     assert.deepEqual(result.dnaIr.mechanismCapture, compiled.dnaIr.mechanismCapture);
-    assert.equal(result.inputManifest.source.digest, compiled.l1Ref.digest);
+    assert.throws(() => composeAndWriteFromDnaIr({ compilerContext }, path.join(directory, 'site.html')), /G9_COMPILER_ACCESS_REQUIRED/);
+    assert.equal(fs.existsSync(path.join(directory, 'site.html')), false);
     const lost = JSON.parse(fs.readFileSync(compiled.l1Path, 'utf8'));
     lost.mechanismCapture.captures[1].report.snapshots.splice(1, 1);
     fs.writeFileSync(compiled.l1Path, JSON.stringify(lost));
     assert.throws(() => loadCompilerContext({ rootDir: directory, l1Ref: compiled.l1Ref }), /hash|digest|integrity/i);
     t.diagnostic(JSON.stringify({ scope: 'local-fixture', captures: 2, uiSnapshots: uiReport.snapshots.length,
       kineticSnapshots: kinetic.mechanismCapture.snapshots.length, briefBytes: brief.byteLength,
-      renderingStatus: result.inputManifest.renderingStatus, droppedCheckpointRejected: true }));
+      renderingStatus: 'blocked-without-G9', droppedCheckpointRejected: true }));
   } finally {
     await page.close();
     assert.equal(path.dirname(directory), os.tmpdir());

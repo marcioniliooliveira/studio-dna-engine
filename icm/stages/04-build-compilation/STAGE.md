@@ -1,31 +1,14 @@
-# Estágio 04: Compilação Determinística (`04-build-compilation`)
+# Estágio 04 — compilação determinística
 
-> **Responsável:** Compilador de Build (Node.js / AST Injector)  
-> **Tipo:** Transmutação Mecânica Determinística
+Entradas: contexto L1 verificado, direção do mesmo escopo, recibo humano vigente e conteúdo contratado. Para variante, também G9 vigente, plano assinado e hipótese explícita.
 
----
+- Recuperação da base usa o caminho `buildRecoveryBase` e a proposta-base vinculada à revisão; não exige G9 circularmente.
+- Variante usa os serviços G9 e operadores aprovados. Remover o plano, trocar renderer ou invocar o compositor sem contexto de autorização bloqueia.
+- Consumir cada regra por binding declarado; preservar wrappers, ordem, fontes, mídia, tempo, scroll e estados conforme contrato. Consumidor não implementado é lacuna, não fallback.
+- Produzir manifesto e pacote imutável. QA e preview usam esses bytes; não reparar somente o preview.
 
-## 📥 1. Contrato de Entrada (Inputs)
-- `design-vault/<selected-ref-slug>/skeleton.html`
-- `clientes/<client-slug>/content-slots.json`
-- `clientes/<client-slug>/brand-spec.json`
+Saída: artefato e manifesto de consumo; estado inicial `not-evaluated`. Sintaxe, tamanho do HTML, idempotência ou build rápido não provam fidelidade.
 
-## 🚫 2. Contexto Proibido (Forbidden Context)
-- NUNCA permitir que a IA reescreva o HTML arbitrariamente.
-- A mutação DEVE ser estritamente mecânica via AST/Cheerio ou substituição de tokens.
+`ContextRouter` oferece projeção `mechanismContext` com identidades verificadas; não substitui G9. A projeção antiga de skeleton/tokens permanece apenas por compatibilidade de leitura. Geração legada sem consumidor contratado segue bloqueada.
 
-## ⚙️ 3. Processo
-1. Carregar o `skeleton.html`.
-2. Injetar as cores da marca (CSS variables/Tailwind).
-3. Substituir deterministicamente cada slot pelo texto de `content-slots.json`.
-4. Injetar metatags SEO e links de WhatsApp/CTA.
-5. Salvar o artefato gerado em `clientes/<client-slug>/site/index.html`.
-
-## 🔍 4. Checkpoint & Auditoria
-- Validar se o arquivo `index.html` resultante possui tamanho condizente e sintaxe HTML válida.
-
-## 📤 5. Contrato de Saída (Outputs)
-- `clientes/<client-slug>/site/index.html`
-
-## ✅ 6. Definition of Done (DoD)
-- Arquivo `index.html` gerado e servível pelo Preview Server em menos de 500ms.
+[Base](../../../docs/workflow/INCREMENTO-5-USO.md) · [G9](../../../docs/workflow/INCREMENTO-6-USO.md) · [Variantes](../../../docs/workflow/INCREMENTO-7-USO.md).

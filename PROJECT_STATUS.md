@@ -1,8 +1,10 @@
 # Project Status — Studio DNA Engine v3.0
 
-> Current snapshot: 2026-12-09 — `experimental`.
-> Active roadmap: [Workflow por mecanismos, incrementos 1–8](plano-correcao-workflow.md).
-> Incrementos 1–4 têm evidência em fixtures locais; conformidade visual integral, autorização unificada e generalização permanecem pendentes. As certificações abaixo são registros históricos de escopos e revisões anteriores, não uma promoção deste snapshot.
+> Current snapshot: 2026-12-16 — `experimental`.
+> [Sequência ativa pós-auditoria](plano-correcao-workflow.md#sequência-ativa-após-a-auditoria). Pre-Wave 1A tem [evidência de seleção estática e orçamento MCP](docs/workflow/evidence/pre-wave-1a-benchmark.json). A execução diagnóstica anterior registrou 598 testes passando e 84 falhando. A reconciliação de `npm test` continua na Pre-Wave 1B.
+> Incrementos 1–7 têm evidência em fixtures locais. O incremento 8 tem validação delimitada de captura/retenção em seis cenários da Elyse e Khanh Nguyen publicados; conformidade visual integral, replay contínuo e renderers adicionais permanecem não comprovados. Não há nova aprovação artística real de cliente nesta rodada. As certificações abaixo são registros históricos de escopos e revisões anteriores, não uma promoção deste snapshot.
+
+> Implementação de 10/12/2026: [incremento 5](mechanism-fidelity-plan.md), com consumidores HTML/CSS 2D e gates G4–G8. Evidência local: `test/e2e/mechanism-fidelity.test.js` e `npm run gate:fidelity`; [uso e limites](docs/workflow/INCREMENTO-5-USO.md). A leitura dos contratos legados é preservada; a geração sem G9 agora bloqueia, conforme [incremento 6](docs/workflow/INCREMENTO-6-USO.md); nenhum contrato ou recibo humano de cliente foi alterado. Aprovações simuladas existem apenas nos fixtures isolados.
 
 This document records the observed runtime state of the Studio DNA engine, verified by automated test suites and immutable artifacts. Claims follow the **Truth Protocol** (`AGENTS.md`): status claims are updated only when verified by executable evidence.
 
@@ -12,6 +14,10 @@ This document records the observed runtime state of the Studio DNA engine, verif
 
 | Claim | Evidence | Status |
 |:---|:---|:---|
+| **Incremento 8 — transferência delimitada e ICM** | Generalização 10/10; Elyse 33/33 e Khanh 45/45 probes, seis cenários headless, retenção exata no L1 e erro máximo fonte/captura 0,01 px. ICM, diretivas, skills e L0 moderno alinhados. [Evidência, regressões e lacunas](mechanism-generalization-plan.md). G9 permanece bloqueado para as novas observações; nenhuma aprovação/variante criada. | Observed pass for declared source samples/retention; full replay `unverified`; `experimental` |
+| **Incremento 7 — operadores e G10** | `gate:variation`: 15/15, com 10 cenários de integração. Base e candidatos: 51 obrigações/246 amostras; quatro pares de quadros por candidato. CLI/MCP/API conservam plano/pacote; hipótese sem ganho, ausência de revisão, adulteração e revogação bloqueiam. [Evidência e limites](mechanism-variation-plan.md). | Observed pass in local fixtures; `experimental` |
+| **Incremento 6 — G9 comum** | `gate:readiness`: 30/30; CLI/MCP/API produzem o mesmo pacote; base e candidato: 240 amostras cada. Compatibilidade focada: 42/42; MCP: 18/18; lint: 533. [Evidência e limites](mechanism-readiness-plan.md#execução-observada--10122026). Geração legada sem consumidor contratado agora bloqueia. | Observed pass in local fixtures; `experimental` |
+| **Incremento 5 — base HTML/CSS 2D, G4–G8** | `test:fidelity`: 34 testes; `gate:fidelity`: 48 obrigações/240 amostras; reavaliação sem build conserva o pacote. Compatibilidade: 66 testes; gate cinético: 8/26; lint: 525. [Evidência e limites](mechanism-fidelity-plan.md#execução-observada--10122026). | Observed pass in local fixtures; `experimental` |
 | **Git Branch Consolidation (R1)** | Unified trunk `integration/staging-consolidated-v3` resolves all 11 local/remote branches with 0 merge conflicts (`TC-R1-T1-01`). High-value assets (Hub GenUI, Three.js cloud hero, local vendor determinism) ported cleanly. | Observed pass (`verified`) |
 | **dnastudio 21st.dev UI/UX (R2)** | Rebuilt control panel with Bento metric ribbon, SVG sparklines, ⌘K command palette, interactive file explorer, visual diff slider (1440/768/390px), 38-var polar radar chart, and Sonner toasts (`test/dnastudio-modern-ui.test.js`, commit `a66f5cd`). | Observed pass (`verified`) |
 | **Zero Blocking Dialogs Invariant** | Audited dashboard markup and scripts confirm 0 blocking `alert()` or `confirm()` calls (`test/dnastudio-modern-ui.test.js`). | Observed pass (`verified`) |
@@ -82,7 +88,9 @@ Executed on branch `wave_execution_architecture` (`node v26.13.1`, zero external
 - **Playwright E2E Workbench Flow** (`npx playwright test tests/e2e/v4-workbench-flow.spec.ts`): **1/1 pass (5.6s), 0 console errors**.
 - **Legacy Purge:** Removed 13 obsolete root markdown docs, 2 artisanal client scripts (`scripts/audit-scalex.js`, `scripts/build-scalex-runtime.js`), and 73 generic `.agents/` files while preserving `HANDOFF.md`, `README.md`, `scripts/scalex-ast-transformer.js`, `src/hub/` (frozen), `src/motion/jev-classifier.js`, `copias/`, and `clientes/`.
 
-### Real Measured Latency Benchmark (`node scripts/benchmark-v4-latency.js`)
+### Historical benchmark (superseded)
+
+The old parallelism comparison used an artificial delay. Its generation path is now blocked by G9. Use [benchmark v2](scripts/README.md) for current measurements.
 
 | Fase Medida | Tempo / Valor Observado | Status |
 | :--- | :--- | :--- |

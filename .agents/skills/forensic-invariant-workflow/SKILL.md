@@ -1,12 +1,12 @@
 ---
 name: forensic-invariant-workflow
 description: Rigorous 4-stage engineering methodology — Forensic Deconstruction, Invariant Locking, Feasibility Gap Analysis, and Phased TDD Implementation. Use for complex interaction redesigns, WebGL/motion rewrites, and high-stakes feature migrations where regressions are forbidden.
-when_to_use: "When the user asks to deconstruct/analyze complex animations, lock invariants before changes, perform high-fidelity benchmarking (e.g. Awwwards references), or implement safe transitions without breaking existing functionality."
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash
-effort: high
 ---
 
 # Forensic Invariant Workflow (FIW)
+
+Apply within the authorized task scope and ICM stage. Use versioned L1 evidence, mechanism contracts, current P0/P1 and human approval; historical examples below are not global defaults. G4–G8 prove the scoped base, G9 revalidates generation authority, and G10 measures an operator hypothesis. A reference campaign measures declared observations/retention and cannot issue those approvals. Use Chromium headless and bounded fixtures when requested; no implicit heavy-reference runs.
 
 > **Core Philosophy:** *Evidence before opinion. Invariants before innovation. Proof before claims.*  
 > Nenhuma alteração estética, de performance ou de dinâmica pode ser executada sem antes desmontar a referência aos seus componentes atômicos, trancar formalmente todos os contratos vigentes e desenhar uma transição comprovável via testes automatizados.
@@ -31,7 +31,7 @@ Objetivo: Desmontar a referência de alta fidelidade e o código atual até às 
 ### Ações Obrigatórias:
 1. **Extração de Código-Fonte Real:**
    - Descompilar/inspecionar os scripts de produção reais (ex.: bundles minificados, shaders GLSL, listeners de evento).
-   - Extrair as equações matemáticas exatas, matrizes de transformação, constantes físicas (massa, amortecimento, rigidez, FOV, Z da câmara).
+   - Extrair equações, matrizes e constantes quando acessíveis; registrar explicitamente as partes desconhecidas e o domínio medido. Não inferir parâmetros exatos a partir de aparência semelhante.
 2. **Mapeamento de Eventos & Inputs:**
    - Como os eventos de `wheel`, `pointerdown`, `pointermove`, `touchend` e `keydown` são calculados e normalizados?
    - Qual a fórmula de amortecimento (`lerp`, `tanh`, Euler, RK4)? Existe arremesso inercial (*flick multiplier*)?
@@ -81,8 +81,8 @@ Objetivo: Implementar as mudanças cirurgicamente, garantindo que cada passo sej
 1. **RED (Unitário):** Escrever testes unitários para a nova matemática ou física em `math.spec.ts` antes de editar código de produção.
 2. **GREEN (Cirúrgico):** Aplicar as edições estritamente no arquivo responsável (ex.: material do shader, controlador de física).
 3. **BUILD & BUNDLE:** Recompilar o bundle de produção e verificar integridade de compilação (código de saída 0).
-4. **GATE BATTERY (E2E & Multi-Viewport):** Rodar a suíte completa de regressão:
-   - Vitest Math (100% verde).
-   - Playwright Gates funcionais (Abertura, Fita, Voo, Fechamento, Scroll Contínuo).
-   - Challenger Multi-Viewport (resoluções de estresse: 1440x900, 1920x1080, 1280x800, 1600x900).
+4. **GATES (E2E & Multi-Viewport):** Executar regressões pertinentes ao contrato alterado:
+   - Matemática quando a mudança afeta equações.
+   - Estados, pausas, ida/volta e scroll interno/página aplicáveis ao mecanismo.
+   - Breakpoints, touch e reduced-motion declarados no plano, incluindo limites ainda não cobertos. Ampliar a bateria apenas quando uma falha ou risco concreto justificar.
 5. **EVIDÊNCIA & HANDOFF:** Declarar conclusões rotuladas estritamente como `observed`, `inferred` ou `documented`, com logs reais de execução.

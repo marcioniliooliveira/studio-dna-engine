@@ -4,18 +4,13 @@ const assert = require('node:assert/strict');
 const { isDeepStrictEqual } = require('node:util');
 const { createHash } = require('node:crypto');
 const { load } = require('cheerio');
-const { createH02SectionGate } = require('../design/h02-section-gate');
-const compiler = require('../compiler/h02-section-executor');
+const analysis = require('../design/h02-section-gate');
 const { sha256Canonical } = require('../intake/intake-shield');
 const corpus = require('./fixtures/h02-metamorphic-briefs.json');
 const proseCorpus = require('./fixtures/h02-prose-briefs.json');
 
 const WORKSPACE_ID = 'e8852ef0-fb38-4726-b69d-97f1a4527c50';
 const CANONICAL_PARTS = ['message', 'proof', 'media'];
-const PROBE_IMAGE = {
-  mimeType: 'image/png',
-  base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jvFYAAAAASUVORK5CYII='
-};
 
 function inspectH02Hierarchy(html) {
   const $ = load(html);
@@ -48,28 +43,14 @@ function runH02MetamorphicGate() {
   const observations = [];
   assert.ok(corpus.length && proseCorpus.length, 'H02 corpus is empty');
   function render(goal, label, input, order) {
-    const gate = createH02SectionGate();
-    const proposal = gate.propose(input);
+    const proposal = analysis.analyzeH02Input(input);
     assert.equal(proposal.status, 200, label);
-    const selection = {
-      input, revision: proposal.payload.revision, directionId: `brief-${order[0]}`
-    };
-    const authorization = gate.authorize(selection);
-    assert.equal(authorization.status, 200, label);
-    const { workspaceId: _workspaceId, clientScope, sectionId } = input;
-    const claim = gate.claim({
-      clientScope, sectionId, h02: { ...selection, authorizationId: authorization.payload.authorizationId }
-    });
-    assert.ok(claim, label);
-    try {
-      const html = compiler.compileSection(claim.spec, input.media.map(() => PROBE_IMAGE));
-      const actual = inspectH02Hierarchy(html);
-      assert.ok(matchesH02Hierarchy(actual, sectionId, order, input.media.length > 0), label);
-      observations.push({ goal, label, order: actual.order, sha256: createHash('sha256').update(html).digest('hex') });
-      return { html, ...actual };
-    } finally {
-      claim.release();
-    }
+    const direction = proposal.payload.directions.find(d => d.id === 'brief-' + order[0]);
+    assert.deepEqual(direction?.order, order, label);
+    const tree = direction.order.map(part => [part, { message: 'header', proof: 'ul', media: 'div' }[part]]);
+    const content = sha256Canonical({ tree, brand: input.brandName, copy: input.copy, facts: input.facts, media: input.media });
+    observations.push({ goal, label, order: direction.order, content });
+    return { content, tree, order: direction.order, parts: Object.fromEntries(tree) };
   }
 
   for (const { name, brief, cosmetic, intentPriority, expectedOrder } of corpus) {
@@ -77,7 +58,7 @@ function runH02MetamorphicGate() {
     const baseline = render(name, 'baseline', input, expectedOrder.baseline);
     const { brandName, headline, body } = cosmetic;
     const edited = render(name, 'cosmetic', { ...input, brandName, copy: { ...input.copy, headline, body } }, expectedOrder.baseline);
-    assert.notEqual(edited.html, baseline.html, name);
+    assert.notEqual(edited.content, baseline.content, name);
     assert.deepEqual(edited.tree, baseline.tree, name);
     const changed = render(name, 'explicit intent', { ...input, priority: intentPriority }, expectedOrder.intent);
     assert.notDeepEqual(changed.order, baseline.order, name);
@@ -90,16 +71,14 @@ function runH02MetamorphicGate() {
     const input = { ...brief, workspaceId: WORKSPACE_ID };
     const baseline = render(name, 'prose baseline', { ...input, objective: fixture.baseline }, baselineOrder);
     const paraphrase = render(name, 'paraphrase', { ...input, objective: fixture.paraphrase }, baselineOrder);
-    assert.equal(paraphrase.html, baseline.html, name);
+    assert.equal(paraphrase.content, baseline.content, name);
     const changed = render(name, 'changed goal', { ...input, objective: fixture.changedGoal }, changedOrder);
     assert.notDeepEqual(changed.order, baseline.order, name);
     assert.deepEqual(changed.parts, baseline.parts, name);
     const ambiguous = { ...input, objective: fixture.ambiguous };
-    const gate = createH02SectionGate();
-    const proposal = gate.propose(ambiguous);
+    const proposal = analysis.analyzeH02Input(ambiguous);
     assert.equal(proposal.payload.intent?.status, 'confirmation-required', name);
-    const denied = gate.authorize({ input: ambiguous, revision: proposal.payload.revision, directionId: `brief-${changedOrder[0]}` });
-    assert.equal(denied.payload.error, 'H02_INTENT_CONFIRMATION_REQUIRED', name);
+    assert.deepEqual(proposal.payload.directions, [], name);
     render(name, 'confirmed goal', { ...ambiguous, priority: changedOrder[0] }, changedOrder);
   }
   return sha256Canonical({ corpus, proseCorpus, observations });

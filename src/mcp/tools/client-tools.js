@@ -65,6 +65,7 @@ function registerClientTools(server) {
     CreateClientSchema,
     async ({ brandName, refSlug = 'storeyarchitecture-co-uk', niche, toneOfVoice, whatsapp }) => {
       try {
+        require('../../quality/mechanism-readiness').denyLegacy('create_client_project');
         validateSlugSecurity(refSlug);
         getSafeRefDir(refSlug);
 
@@ -101,6 +102,7 @@ function registerClientTools(server) {
     TransmuteClientSchema,
     async ({ clientSlug }) => {
       try {
+        require('../../quality/mechanism-readiness').denyLegacy('transmute_client_site');
         const clientDir = getSafeClientDir(clientSlug);
         if (!fs.existsSync(clientDir)) {
           return {
@@ -140,6 +142,7 @@ function registerClientTools(server) {
     CompileDualstackSchema,
     async ({ clientSlug, target }) => {
       try {
+        require('../../quality/mechanism-readiness').denyLegacy('compile_dualstack');
         const clientDir = getSafeClientDir(clientSlug);
         const brandSpecPath = path.join(clientDir, 'brand-spec.json');
         const brandSpec = fs.existsSync(brandSpecPath)
@@ -229,6 +232,7 @@ function registerClientTools(server) {
     InjectSlotsSchema,
     async ({ skeletonPath, contentSlotsPath, outputPath }) => {
       try {
+        require('../../quality/mechanism-readiness').denyLegacy('inject_content_slots');
         const absOutput = path.resolve(outputPath);
         const copiasDir = path.resolve(ROOT_DIR, 'copias');
         if (absOutput === copiasDir || absOutput.startsWith(copiasDir + path.sep)) {
@@ -322,6 +326,7 @@ function registerClientTools(server) {
     UpdateSelectedElementSchema,
     async ({ slug, dsId, updatedHtml, updatedScopedCss }) => {
       try {
+        require('../../quality/mechanism-readiness').denyLegacy('update_selected_element');
         // Gate 1: Security & Traversal Validation
         validateSlugSecurity(slug);
         const clientDir = getSafeClientDir(slug);

@@ -1,31 +1,9 @@
-# Estágio 02: Especificação de Marca & DNA Lock (`02-brand-spec`)
+# Estágio 02 — direção artística e DNA Lock
 
-> **Responsável:** Designer / Frontend Specialist  
-> **Tipo:** Design DNA & Definição de Invariantes
+Entradas: L1 versionado da referência selecionada, briefing e somente DNA/marca do cliente ativo. Conflitos entre projeções legadas e a direção vigente são lacunas a resolver, não permissão para escolher valores convenientes.
 
----
+Definir a destinação de cada mecanismo, P0/P1 com origem/unidade/check, dependências, intenção, risco e aceitação. Manter estruturas, tipografia, dinâmica e conteúdo explícitos. Uma família de fonte ou curva de easing nunca vem de um default estético global.
 
-## 📥 1. Contrato de Entrada (Inputs)
-- `clientes/<client-slug>/reference-selection.json`
-- `design-vault/<selected-ref-slug>/tokens.json`
-- `design-vault/<selected-ref-slug>/brand-spec.template.json`
+Saída: direção versionada pendente e projeções de marca consistentes. Aprovação humana deve confirmar a revisão exata e sua evidência; alteração de conteúdo contratual invalida a aprovação anterior. Não gerar variantes antes de base verificada e G9 vigente.
 
-## 🚫 2. Contexto Proibido (Forbidden Context)
-- NUNCA ler `DNA.md` ou `brand-spec.json` de outros clientes.
-- NUNCA misturar paletas de cores entre clientes.
-
-## ⚙️ 3. Processo
-1. Definir os tokens de marca do cliente (Nome, Nicho, Paleta de Cores, Tipografia, WhatsApp/CTA).
-2. Declarar explicitamente as regras **P0 (Invariantes)** de layout e as regras **P1 (Variáveis)** de customização.
-3. Gerar a documentação de DNA Lock no formato padrão.
-
-## 🔍 4. Checkpoint & Auditoria
-- Validar contraste WCAG AA entre a cor de texto e cor de fundo.
-- Validar se o arquivo `brand-spec.json` possui todos os campos obrigatórios.
-
-## 📤 5. Contrato de Saída (Outputs)
-- `clientes/<client-slug>/brand-spec.json`
-- `clientes/<client-slug>/DNA.md`
-
-## ✅ 6. Definition of Done (DoD)
-- Arquivos `brand-spec.json` e `DNA.md` criados e em conformidade com o schema ICM.
+[Contrato e revisão](../../../mechanism-direction-plan.md) · [G9](../../../docs/workflow/INCREMENTO-6-USO.md) · [Hipóteses e operadores](../../../docs/workflow/INCREMENTO-7-USO.md).
